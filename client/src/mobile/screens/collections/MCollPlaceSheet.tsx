@@ -1,4 +1,10 @@
-import type { CollectionLabel, CollectionLink, CollectionPlace, CollectionStatus } from '@trek/shared';
+import type {
+  CollectionLabel,
+  CollectionLink,
+  CollectionPlace,
+  CollectionStatus,
+  CollectionTourItem,
+} from '@trek/shared';
 import { Camera, Copy, ExternalLink, Loader2, Navigation, Pencil, Trash2 } from 'lucide-react';
 import { useRef, useState } from 'react';
 import Markdown from 'react-markdown';
@@ -13,6 +19,7 @@ import { usePlaceTags } from '../../../components/Collections/usePlaceTags';
 import { getNavigationTargets, openNavigationTarget } from '../../../components/Planner/placeNavigation';
 import { NavigationMenu } from '../../../components/shared/NavigationMenu';
 import PlaceRating from '../../../components/shared/StarRating';
+import { KeptTourCard } from '../../../components/Tours/collection/KeptTourParts';
 import { useTranslation } from '../../../i18n';
 import { normalizeLinkUrl, STATUS_ORDER } from '../../../pages/collections/collectionsModel';
 import type { Category, TranslationFn } from '../../../types';
@@ -64,6 +71,9 @@ interface MCollPlaceSheetProps {
   onRate?: (rating: number | null) => Promise<void> | void;
   /** A tag, note or picture written from the sheet's own tabs, which the list shows too. */
   onPlaceChanged?: () => void;
+  /** The kept tour the place is (#2937), with the way into a trip; a plain place has none. */
+  keptTour?: CollectionTourItem | null;
+  onTakeOverTour?: (tour: CollectionTourItem) => void;
   t: TranslationFn;
 }
 
@@ -227,6 +237,8 @@ export default function MCollPlaceSheet({
   onRemove,
   onRate,
   onPlaceChanged,
+  keptTour,
+  onTakeOverTour,
   t,
 }: MCollPlaceSheetProps) {
   const imageInputRef = useRef<HTMLInputElement | null>(null);
@@ -374,6 +386,7 @@ export default function MCollPlaceSheet({
             overview={
               entry && (
                 <>
+                  {keptTour && onTakeOverTour && <KeptTourCard tour={keptTour} onTake={onTakeOverTour} />}
                   <MPlaceTagsCard tags={tags} t={t} />
                   <MPlaceOrigins
                     entry={entry}

@@ -50,7 +50,7 @@ vi.mock('./collections/useCollections', () => ({
 function makeHook(overrides: Record<string, unknown> = {}) {
   const noop = vi.fn()
   return {
-    tourMap: { layer: null, takeOver: { open: false } },
+    tourMap: { layer: null, takeOver: { open: false }, keptTourOf: () => null },
     t: (k: string) => k,
     language: 'en',
     dark: false,

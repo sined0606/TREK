@@ -16,7 +16,7 @@ import MCollEditSheet from './MCollEditSheet'
 import MCollLabelsSheet from './MCollLabelsSheet'
 import MCollTripPickerSheet from './MCollTripPickerSheet'
 import MCollListPickerSheet from './MCollListPickerSheet'
-import MCollTours, { MCollTourSheet } from './MCollTours'
+import { MCollTourSheet } from './MCollTours'
 import MCollInvites from './MCollInvites'
 import MConfirmSheet from '../settings/MConfirmSheet'
 import MCollListNav from './MCollListNav'
@@ -265,7 +265,6 @@ export default function MCollections() {
 
           {/* List view */}
           {/* The whole tours the list keeps (LIB-03) open it, as rows like its places. */}
-          {c.view === 'list' && <MCollTours search={c.search} />}
           {c.view === 'list' && (
             c.placesLoading && !hasPlaces ? (
               <MSkeleton variant="rows" count={5} className="pt-2" />
@@ -289,6 +288,7 @@ export default function MCollections() {
                   <MCollPlaceRow
                     key={p.id}
                     place={p}
+                    keptTour={c.tourMap.keptTourOf(p.id)}
                     selectMode={c.selectMode}
                     selected={c.selectedIds.includes(p.id)}
                     canEdit={c.canEdit}

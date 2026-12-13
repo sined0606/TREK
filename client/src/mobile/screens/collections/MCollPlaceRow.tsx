@@ -1,10 +1,13 @@
 import { Check, GripVertical, MapPin } from 'lucide-react'
 import type React from 'react'
-import type { CollectionPlace, CollectionStatus } from '@trek/shared'
+import { createElement } from 'react'
+import type { CollectionPlace, CollectionStatus, CollectionTourItem } from '@trek/shared'
 import type { TranslationFn } from '../../../types'
 import { nextStatus } from '../../../pages/collections/collectionsModel'
 import { categoryMeta, STATUS_SPEC, tint, UNCATEGORIZED_META } from './collectionsMobileModel'
 import EntryTagDots from '../../../components/Collections/EntryTagDots'
+import { KeptTourSubline } from '../../../components/Tours/collection/KeptTourParts'
+import { tourDayRowIcon } from '../../../components/Tours/tourDayRowIcon'
 
 interface MCollPlaceRowProps {
   place: CollectionPlace
@@ -16,6 +19,8 @@ interface MCollPlaceRowProps {
   onSetStatus: (id: number, status: CollectionStatus) => void
   /** The list's tags on the place, as dots behind its name. */
   tags?: readonly { name: string; color: string | null }[]
+  /** The kept tour the place is (#2937): its type on the tile, its measures where the address goes. */
+  keptTour?: CollectionTourItem | null
   /** The drag of the list's own order (#1457), while it may be dragged. */
   reorder?: {
     handle: React.HTMLAttributes<HTMLElement> & { draggable?: boolean }
@@ -24,6 +29,24 @@ interface MCollPlaceRowProps {
     dragging: boolean
   }
   t: TranslationFn
+}
+
+/** The row's second line: a kept tour's type and measures (#2937), else the place's address. */
+function RowSubline({ address, keptTour }: { address?: string | null; keptTour?: CollectionTourItem | null }) {
+  if (keptTour)
+    return (
+      <KeptTourSubline
+        tour={keptTour}
+        className="mt-[3px] flex min-w-0 flex-wrap items-center gap-[4px] font-geist text-caption text-m-muted"
+      />
+    )
+  if (!address) return null
+  return (
+    <span className="mt-[2px] flex items-center gap-[3px] truncate font-geist text-[0.625rem] text-m-muted">
+      <MapPin size={9} strokeWidth={2.2} className="flex-none" />
+      <span dir="auto" className="truncate">{address}</span>
+    </span>
+  )
 }
 
 /**
@@ -35,7 +58,7 @@ interface MCollPlaceRowProps {
  * and a third of a narrow window wide, which cut the names short.
  */
 export default function MCollPlaceRow({
-  place, selectMode, selected, canEdit, onOpen, onToggleSelect, onSetStatus, tags, reorder, t,
+  place, selectMode, selected, canEdit, onOpen, onToggleSelect, onSetStatus, tags, keptTour, reorder, t,
 }: MCollPlaceRowProps) {
   const cat = categoryMeta(place.category)
   const meta = cat ?? UNCATEGORIZED_META
@@ -79,19 +102,16 @@ export default function MCollPlaceRow({
           className={`flex h-10 w-10 flex-none items-center justify-center rounded-xl ${selected ? 'bg-m-act text-m-actfg' : ''}`}
           style={selected ? undefined : { background: tint(meta.color, '1f'), color: meta.color }}
         >
-          {selected ? <Check size={17} strokeWidth={2.4} /> : <TileIcon size={17} strokeWidth={2.2} />}
+          {selected
+            ? <Check size={17} strokeWidth={2.4} />
+            : createElement(keptTour ? tourDayRowIcon(keptTour.tour_type) : meta.icon, { size: 17, strokeWidth: 2.2 })}
         </span>
         <span className="min-w-0 flex-1">
           <span className="flex min-w-0 items-center gap-[6px]">
             <span dir="auto" className="truncate text-[0.78125rem] font-bold text-m-ink">{place.name}</span>
             <EntryTagDots tags={tags} />
           </span>
-          {place.address && (
-            <span className="mt-[2px] flex items-center gap-[3px] truncate font-geist text-[0.625rem] text-m-muted">
-              <MapPin size={9} strokeWidth={2.2} className="flex-none" />
-              <span dir="auto" className="truncate">{place.address}</span>
-            </span>
-          )}
+          <RowSubline address={place.address} keptTour={keptTour} />
         </span>
       </button>
 

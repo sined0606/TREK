@@ -289,11 +289,7 @@ describe('CollectionMap pins (#3073)', () => {
       [47.4211, 10.9852],
       [47.405, 10.92],
     ];
-    const tours = {
-      routes: [line],
-      starts: [{ id: 'tour:4', lat: line[0][0], lng: line[0][1], name: 'Ridge', label: '▶' }],
-      onOpenStart: vi.fn(),
-    };
+    const tours = { routes: [line], ids: [4] };
     const view = render(
       <CollectionMap places={[]} selectedPlaceId={null} onOpenPlace={vi.fn()} dark={false} underBar tours={tours} />
     );

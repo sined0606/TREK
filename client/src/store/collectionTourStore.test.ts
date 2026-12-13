@@ -66,17 +66,6 @@ describe('collectionTourStore', () => {
     expect(useCollectionTourStore.getState()).toMatchObject({ status: 'off', tours: [] });
   });
 
-  it('FE-STORE-COLLECTION-TOURS-004: removing takes the tour off at once and puts it back on a refusal', async () => {
-    vi.spyOn(collectionToursRepo, 'list').mockResolvedValue({ tours: [tour(1, 'Ridge'), tour(2, 'Lake')] });
-    await useCollectionTourStore.getState().load(3);
-    const remove = vi.spyOn(collectionToursRepo, 'remove').mockResolvedValueOnce(undefined);
-    await useCollectionTourStore.getState().remove(3, 1);
-    expect(useCollectionTourStore.getState().tours.map((kept) => kept.id)).toEqual([2]);
-    remove.mockRejectedValueOnce(new Error('403'));
-    await expect(useCollectionTourStore.getState().remove(3, 2)).rejects.toThrow('403');
-    expect(useCollectionTourStore.getState().tours.map((kept) => kept.id)).toEqual([2]);
-  });
-
   it('FE-STORE-COLLECTION-TOURS-006: of two reads of the same collection, an older answer coming last counts for nothing', async () => {
     const older = later<{ tours: CollectionTourItem[] }>();
     const newer = later<{ tours: CollectionTourItem[] }>();
@@ -88,22 +77,6 @@ describe('collectionTourStore', () => {
     older.settle({ tours: [tour(1, 'Ridge')] });
     await first;
     expect(useCollectionTourStore.getState().tours.map((kept) => kept.id)).toEqual([1, 2]);
-  });
-
-  it('FE-STORE-COLLECTION-TOURS-007: a refused removal puts back only its tour, keeping a list read meanwhile', async () => {
-    const both = [tour(1, 'Ridge'), tour(2, 'Lake')];
-    const list = vi.spyOn(collectionToursRepo, 'list').mockResolvedValue({ tours: both });
-    await useCollectionTourStore.getState().load(3);
-    const refusal = later<undefined>();
-    const refused = refusal.promise.then(() => Promise.reject(new Error('403')));
-    vi.spyOn(collectionToursRepo, 'remove').mockReturnValueOnce(refused);
-    const removing = useCollectionTourStore.getState().remove(3, 1);
-    // Another member kept a tour meanwhile; the list read for it no longer holds the tour being removed.
-    list.mockResolvedValueOnce({ tours: [tour(2, 'Lake'), tour(3, 'Summit')] });
-    await useCollectionTourStore.getState().load(3);
-    refusal.settle(undefined);
-    await expect(removing).rejects.toThrow('403');
-    expect(useCollectionTourStore.getState().tours.map((kept) => kept.id)).toEqual([1, 2, 3]);
   });
 
   it('FE-STORE-COLLECTION-TOURS-005: reads again when a member changes the open collection, and stops listening', async () => {

@@ -39,6 +39,10 @@ vi.mock('../../components/Collections/collectionFile', () => ({
   downloadCollectionGpx: vi.fn(),
   downloadCollectionKml: vi.fn(),
 }))
+// The kept tours beside the places (#2937) have their own tests; here they only stand by.
+vi.mock('../../components/Tours/collection/useCollectionTourMap', () => ({
+  useCollectionTourMap: () => ({ layer: null, takeOver: { show: vi.fn() }, keptTourOf: () => null }),
+}))
 import { downloadCollectionFile, downloadCollectionGpx, downloadCollectionKml } from '../../components/Collections/collectionFile'
 
 /** How long useCollections lets a run of collections:* events settle before it reloads. */

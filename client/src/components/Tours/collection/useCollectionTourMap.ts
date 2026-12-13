@@ -1,10 +1,9 @@
-import type { CollectionTourMapLine } from '@trek/shared';
+import type { CollectionTourItem, CollectionTourMapLine } from '@trek/shared';
 import { useEffect, useMemo, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
-import { useTranslation } from '../../../i18n';
 import { collectionToursRepo } from '../../../repo/collectionToursRepo';
-import { useCollectionTourStore } from '../../../store/collectionTourStore';
-import { tourIdOfStartPin, tourMapShapes, type CollectionTourMapLayer } from './collectionTourMap';
+import { useCollectionTourStore, watchCollectionTours } from '../../../store/collectionTourStore';
+import { tourMapLayer, type CollectionTourMapLayer } from './collectionTourMap';
 import { useCollectionTourTakeOver } from './useCollectionTourTakeOver';
 
 /** The lines read for one state of the list, so a newer list never shows an older answer. */
@@ -14,27 +13,28 @@ interface LinesAnswer {
 }
 
 /**
- * #2937: the tours a collection keeps, drawn on its map. Each kept tour with
- * a line shows that line and a pin at its start; the pin opens the same
- * take-over the tour's row in the list opens. The lines are read once the list
- * of kept tours is there, and again whenever a tour joins or leaves it, so the
- * map follows the list (and with it the other members' changes). Nothing is
- * drawn on "All saved", while the Tours addon is off or offline: the tours
- * live online only. Desktop and phone both draw from here.
+ * #2937: the tours a collection keeps, beside its places. A kept tour is a
+ * place of the list (its pin stands at its start); this adds what the tour
+ * has beyond the place: its facts for the list's rows and the place's view,
+ * read by the place's id, and its line on the map. The facts are read when a
+ * list opens and again while its members change it; the lines once the facts
+ * are there and whenever a tour with a line joins or leaves. The take-over
+ * into a trip opens from the place's view. Nothing on "All saved", while the
+ * Tours addon is off or offline: the facts live online only, and a row falls
+ * back to the place it also is. Desktop and phone both read from here.
  */
 export function useCollectionTourMap(collectionId: number | null) {
-  const { t } = useTranslation();
   const { tours, status, shownFor } = useCollectionTourStore(
     useShallow((state) => ({ tours: state.tours, status: state.status, shownFor: state.collectionId }))
   );
-  // Only ever opened from a pin of this list, so the stand-in id on "All saved" is never asked about.
+  // Only ever opened from a place of this list, so the stand-in id on "All saved" is never asked about.
   const takeOver = useCollectionTourTakeOver(collectionId ?? 0);
   const [answer, setAnswer] = useState<LinesAnswer | null>(null);
 
-  // The full map can be open without the list that reads the kept tours, so it asks for them itself.
   useEffect(() => {
-    if (collectionId === null || useCollectionTourStore.getState().collectionId === collectionId) return;
+    if (collectionId === null) return undefined;
     void useCollectionTourStore.getState().load(collectionId);
+    return watchCollectionTours();
   }, [collectionId]);
 
   const ready = collectionId !== null && shownFor === collectionId && status === 'ready';
@@ -56,18 +56,19 @@ export function useCollectionTourMap(collectionId: number | null) {
 
   const lines = answer !== null && answer.key === key ? answer.lines : null;
   // The shapes keep their identity between renders, so the map redraws its lines only when they change.
-  const shapes = useMemo(
-    () => (lines && lines.length > 0 ? tourMapShapes(lines, (type) => t(`tourTypes.${type}`)) : null),
-    [lines, t]
+  const layer = useMemo<CollectionTourMapLayer | null>(
+    () => (lines && lines.length > 0 ? tourMapLayer(lines) : null),
+    [lines]
   );
-  const layer: CollectionTourMapLayer | null = shapes && {
-    ...shapes,
-    onOpenStart: (pinId) => {
-      const id = tourIdOfStartPin(pinId);
-      const tour = tours.find((candidate) => candidate.id === id);
-      if (tour) takeOver.show(tour);
-    },
-  };
+  const byPlace = useMemo(
+    () => new Map<number, CollectionTourItem>(ready ? tours.map((tour) => [tour.id, tour]) : []),
+    [ready, tours]
+  );
 
-  return { layer, takeOver };
+  return {
+    layer,
+    takeOver,
+    /** The kept tour a place of the open list is, or null for a plain place or while the facts are not there. */
+    keptTourOf: (placeId: number | null | undefined) => (placeId == null ? null : (byPlace.get(placeId) ?? null)),
+  };
 }

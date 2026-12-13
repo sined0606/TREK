@@ -9,7 +9,7 @@ import { useToast } from '../../shared/Toast';
 /** Whether the kept tour's waypoints come along; nothing until the user says. */
 export type PointsChoice = 'with' | 'without';
 
-type DetailStatus = 'loading' | 'ready' | 'error' | 'offline';
+export type DetailStatus = 'loading' | 'ready' | 'error' | 'offline';
 
 /** An answer with the request it belongs to, so a newer request reads as loading, never as an older answer. */
 interface Answer {
@@ -28,7 +28,7 @@ interface TakenOver {
 const failure = (err: unknown): 'error' | 'offline' => (err instanceof OnlineOnlyError ? 'offline' : 'error');
 
 /** The kept tour's preview and the trips it could go into, read anew whenever another tour is chosen. */
-function useKeptTourDetail(collectionId: number, tour: CollectionTourItem | null, attempt: number) {
+export function useKeptTourDetail(collectionId: number, tour: CollectionTourItem | null, attempt: number) {
   const [answer, setAnswer] = useState<Answer | null>(null);
   const tourId = tour?.id ?? null;
   const key = `${collectionId}:${tourId ?? ''}:${attempt}`;

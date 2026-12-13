@@ -9,11 +9,10 @@ import { collectionToursRepo } from '../../../repo/collectionToursRepo';
 import { OnlineOnlyError } from '../../../repo/onlineOnly';
 import { useAddonStore } from '../../../store/addonStore';
 import { useAuthStore } from '../../../store/authStore';
-import { ALL_SAVED, useCollectionStore } from '../../../store/collectionStore';
 import { useCollectionTourStore } from '../../../store/collectionTourStore';
 import { useSaveToCollectionStore } from '../../../store/saveToCollectionStore';
 import { CollectionTourTakeOverDialog, KeptPointsStrip } from './CollectionTourTakeOverDialog';
-import { ActiveCollectionTours, CollectionToursSection } from './CollectionToursSection';
+import { KeptTourCard, KeptTourSubline } from './KeptTourParts';
 import { SaveTourToCollectionDialog } from './SaveTourToCollectionDialog';
 import { TourSaveToCollectionBarButton, TourSaveToCollectionButton } from './TourSaveToCollectionButton';
 import TourSaveToCollectionHost from './TourSaveToCollectionHost';
@@ -390,122 +389,43 @@ describe('CollectionTourTakeOverDialog', () => {
   });
 });
 
-describe('CollectionToursSection', () => {
-  it('FE-COLLECTION-TOURS-012: shows the kept tours as cards, removes one after asking, and nothing while there is none', async () => {
-    vi.spyOn(collectionToursRepo, 'list').mockResolvedValue({ tours: [kept()] });
-    const remove = vi.spyOn(collectionToursRepo, 'remove').mockResolvedValue(undefined);
-    render(<CollectionToursSection collectionId={3} canRemove />);
-    const card = await screen.findByTestId('kept-tour-4');
-    expect(card).toHaveTextContent('Ridge');
-    expect(card).toHaveTextContent('Alps');
-    expect(within(card).getByTestId('kept-tour-distance')).toHaveTextContent('8.2 km');
-    expect(within(card).getByLabelText('4 waypoints')).toBeInTheDocument();
-    // Dimmed, never hidden: a touch screen has no hover to bring it out.
-    expect(within(card).getByTestId('kept-tour-remove-4')).toHaveClass('opacity-50');
-    expect(within(card).getByTestId('kept-tour-remove-4')).not.toHaveClass('opacity-0');
-    fireEvent.click(within(card).getByTestId('kept-tour-remove-4'));
-    // The card's own button and the question's confirm share the name; the question's comes last.
-    const removeButtons = await screen.findAllByRole('button', { name: 'Remove from the collection' });
-    fireEvent.click(removeButtons[removeButtons.length - 1] as HTMLElement);
-    await waitFor(() => expect(remove).toHaveBeenCalledWith(3, 4));
-    expect(toast.success).toHaveBeenCalledWith('The tour was removed from the collection.');
-    await waitFor(() => expect(screen.queryByTestId('collection-tours')).toBeNull());
+describe('KeptTourParts', () => {
+  it('FE-COLLECTION-TOURS-012: a place that is a kept tour shows its type, measures and points where an address goes', () => {
+    render(<KeptTourSubline tour={kept()} className="s" />);
+    const line = screen.getByTestId('kept-tour-line-4');
+    expect(line).toHaveTextContent('Hike');
+    expect(within(line).getByTestId('kept-tour-distance')).toHaveTextContent('8.2 km');
+    expect(within(line).getByLabelText('4 waypoints')).toBeInTheDocument();
   });
 
-  it('FE-COLLECTION-TOURS-015: a kept tour looks as it did in its trip list: ski mark, run pace and stages', async () => {
-    vi.spyOn(collectionToursRepo, 'list').mockResolvedValue({
-      tours: [
-        kept({ id: 5, tour_type: 'ski', max_hiking_difficulty: null, ski_discipline: 'snowshoe', stage_count: 3 }),
-        kept({
+  it('FE-COLLECTION-TOURS-015: a kept tour looks as it did in its trip list: run pace and stages', () => {
+    render(<KeptTourSubline tour={kept({ id: 5, tour_type: 'ski', max_hiking_difficulty: null, stage_count: 3 })} />);
+    const ski = screen.getByTestId('kept-tour-line-5');
+    expect(within(ski).getByTestId('kept-tour-stages')).toHaveTextContent('3 stages');
+    expect(within(ski).queryByTestId('kept-tour-pace')).toBeNull();
+    render(
+      <KeptTourSubline
+        tour={kept({
           id: 6,
           tour_type: 'run',
           max_hiking_difficulty: null,
           run_profile: 'trail',
           run_pace_seconds_per_km: 360,
-        }),
-      ],
-    });
-    render(<CollectionToursSection collectionId={3} canRemove={false} />);
-    const ski = await screen.findByTestId('kept-tour-5');
-    expect(within(ski).getByTestId('tour-ski-mark')).toBeInTheDocument();
-    expect(within(ski).getByTestId('kept-tour-stages')).toHaveTextContent('3 stages');
-    expect(within(ski).queryByTestId('kept-tour-pace')).toBeNull();
-    const run = screen.getByTestId('kept-tour-6');
+        })}
+      />
+    );
+    const run = screen.getByTestId('kept-tour-line-6');
     expect(within(run).getByTestId('kept-tour-pace')).toHaveTextContent('6:00');
     expect(within(run).queryByTestId('kept-tour-stages')).toBeNull();
   });
 
-  it('FE-COLLECTION-TOURS-013: a viewer sees no remove, a failed read says so, and the Tours addon off shows nothing', async () => {
-    const list = vi.spyOn(collectionToursRepo, 'list').mockRejectedValueOnce(new Error('500'));
-    list.mockResolvedValue({ tours: [kept()] });
-    const { unmount } = render(<CollectionToursSection collectionId={3} canRemove={false} />);
-    expect(await screen.findByText('The tours of this list could not be loaded.')).toBeInTheDocument();
-    fireEvent.click(screen.getByText('Retry'));
-    const card = await screen.findByTestId('kept-tour-4');
-    expect(within(card).queryByTestId('kept-tour-remove-4')).toBeNull();
+  it('FE-COLLECTION-TOURS-013: the place view of a kept tour shows it on a map with its points and leads into a trip', async () => {
+    const onTake = vi.fn();
+    render(<KeptTourCard tour={kept()} onTake={onTake} />);
+    const card = screen.getByTestId('kept-tour-card');
+    expect(await within(card).findByTestId('kept-map')).toHaveAttribute('data-points', '2');
+    expect(collectionToursRepo.detail).toHaveBeenCalledWith(3, 4, expect.any(AbortSignal));
     fireEvent.click(within(card).getByText('Add to a trip'));
-    expect(await screen.findByTestId('kept-tour-preview')).toBeInTheDocument();
-    unmount();
-    useAddonStore.setState({ addons: [{ id: 'collections', enabled: true }] as never });
-    const off = { response: { status: 404, data: { error: 'Tours addon is not enabled' } } };
-    list.mockRejectedValue(off);
-    render(<CollectionToursSection collectionId={3} canRemove />);
-    await waitFor(() => expect(list).toHaveBeenLastCalledWith(3));
-    expect(screen.queryByTestId('collection-tours')).toBeNull();
-    expect(screen.queryByText('The tours of this list could not be loaded.')).toBeNull();
-  });
-
-  it('FE-COLLECTION-TOURS-021: with Tours off for the instance, the tours show once the server hands them over', async () => {
-    useAddonStore.setState({ addons: [{ id: 'collections', enabled: true }] as never });
-    // A trip of the user switched Tours on for itself, so the server answers.
-    vi.spyOn(collectionToursRepo, 'list').mockResolvedValue({ tours: [kept()] });
-    render(<CollectionToursSection collectionId={3} canRemove />);
-    expect(await screen.findByTestId('kept-tour-4')).toHaveTextContent('Ridge');
-  });
-
-  it('FE-COLLECTION-TOURS-022: with Tours off for the instance, a failed read shows nothing, as it always did', async () => {
-    useAddonStore.setState({ addons: [{ id: 'collections', enabled: true }] as never });
-    const list = vi.spyOn(collectionToursRepo, 'list').mockRejectedValue(new Error('500'));
-    render(<CollectionToursSection collectionId={3} canRemove />);
-    await waitFor(() => expect(list).toHaveBeenCalled());
-    expect(screen.queryByText('The tours of this list could not be loaded.')).toBeNull();
-    expect(screen.queryByTestId('collection-tours')).toBeNull();
-  });
-
-  it('FE-COLLECTION-TOURS-016: the open list shows its tours, removable by its owner or an admin only, and "All saved" none', async () => {
-    const before = useCollectionStore.getState();
-    const list = vi.spyOn(collectionToursRepo, 'list').mockResolvedValue({ tours: [kept()] });
-    try {
-      useCollectionStore.setState({ activeId: 3, collections: [{ id: 3, is_owner: false }] as never, members: [] });
-      useAuthStore.setState({ user: { id: 7 } as never });
-      const viewer = render(<ActiveCollectionTours />);
-      const card = await screen.findByTestId('kept-tour-4');
-      expect(list).toHaveBeenCalled();
-      expect(within(card).queryByTestId('kept-tour-remove-4')).toBeNull();
-      viewer.unmount();
-
-      useCollectionStore.setState({ members: [{ user_id: 7, is_owner: false, role: 'admin' }] as never });
-      const admin = render(<ActiveCollectionTours />);
-      expect(await screen.findByTestId('kept-tour-remove-4')).toBeInTheDocument();
-      admin.unmount();
-
-      useCollectionStore.setState({ activeId: ALL_SAVED });
-      render(<ActiveCollectionTours />);
-      expect(screen.queryByTestId('collection-tours')).toBeNull();
-    } finally {
-      useCollectionStore.setState(before, true);
-    }
-  });
-
-  it('FE-COLLECTION-TOURS-017: the rows follow the list search by name, and a click on the row itself starts the take-over', async () => {
-    vi.spyOn(collectionToursRepo, 'list').mockResolvedValue({ tours: [kept(), kept({ id: 5, name: 'Lake loop' })] });
-    const { rerender } = render(<CollectionToursSection collectionId={3} canRemove search="lake" />);
-    expect(await screen.findByTestId('kept-tour-5')).toBeInTheDocument();
-    expect(screen.queryByTestId('kept-tour-4')).toBeNull();
-    rerender(<CollectionToursSection collectionId={3} canRemove search="nothing" />);
-    expect(screen.queryByTestId('collection-tours')).toBeNull();
-    rerender(<CollectionToursSection collectionId={3} canRemove search="" />);
-    fireEvent.click(await screen.findByTestId('kept-tour-4'));
-    expect(await screen.findByTestId('kept-tour-preview')).toBeInTheDocument();
+    expect(onTake).toHaveBeenCalledWith(expect.objectContaining({ id: 4 }));
   });
 });

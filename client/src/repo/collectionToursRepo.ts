@@ -48,11 +48,6 @@ export const collectionToursRepo = {
     return await collectionToursApi.save(collectionId, body);
   },
 
-  async remove(collectionId: number, tourId: number): Promise<void> {
-    requireOnline();
-    await collectionToursApi.remove(collectionId, tourId);
-  },
-
   async takeOver(tripId: number, body: CollectionTourTakeOverRequest): Promise<TourCreateResponse> {
     requireOnline();
     const result = await collectionToursApi.takeOver(tripId, body);

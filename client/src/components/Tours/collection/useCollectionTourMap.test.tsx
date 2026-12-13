@@ -7,7 +7,7 @@ import { TranslationProvider } from '../../../i18n/TranslationContext';
 import { collectionToursRepo } from '../../../repo/collectionToursRepo';
 import { OnlineOnlyError } from '../../../repo/onlineOnly';
 import { useCollectionTourStore } from '../../../store/collectionTourStore';
-import { tourIdOfStartPin, tourMapFramePoints, tourMapShapes, tourStartPinId } from './collectionTourMap';
+import { tourMapFramePoints, tourMapLayer } from './collectionTourMap';
 import { useCollectionTourMap } from './useCollectionTourMap';
 
 // FE-COLLECTION-TOUR-MAP-001 to FE-COLLECTION-TOUR-MAP-006 (#2937)
@@ -57,8 +57,9 @@ function wrapper({ children }: { children: ReactNode }) {
   );
 }
 
-/** The store as the list leaves it once collection 3's tours are read. */
+/** The store as the list leaves it once collection 3's tours are read, and what a read answers from then on. */
 function listRead(tours: CollectionTourItem[]) {
+  vi.spyOn(collectionToursRepo, 'list').mockResolvedValue({ tours });
   useCollectionTourStore.setState({ collectionId: 3, tours, status: 'ready' });
 }
 
@@ -68,34 +69,35 @@ beforeEach(() => {
 afterEach(() => vi.restoreAllMocks());
 
 describe('collectionTourMap', () => {
-  it('FE-COLLECTION-TOUR-MAP-001: draws each line and pins its first point, named by the tour and its type', () => {
-    const shapes = tourMapShapes([RIDGE, { ...RIDGE, id: 5, line: [] }], (type) => `type:${type}`);
-    expect(shapes.routes).toEqual([RIDGE.line]);
-    expect(shapes.starts).toEqual([{ id: 'tour:4', lat: 47, lng: 11, name: 'Ridge', detail: 'type:hike', label: '▶' }]);
-    expect(tourMapFramePoints(shapes)).toEqual(RIDGE.line);
+  it('FE-COLLECTION-TOUR-MAP-001: draws each line, by the place its tour is, and frames the whole of it', () => {
+    const layer = tourMapLayer([RIDGE, { ...RIDGE, id: 5, line: [] }]);
+    expect(layer.routes).toEqual([RIDGE.line]);
+    expect(layer.ids).toEqual([4]);
+    expect(tourMapFramePoints(layer)).toEqual(RIDGE.line);
     expect(tourMapFramePoints(null)).toEqual([]);
-  });
-
-  it('FE-COLLECTION-TOUR-MAP-002: a start pin names its tour, and nothing else does', () => {
-    expect(tourIdOfStartPin(tourStartPinId(12))).toBe(12);
-    expect(tourIdOfStartPin('3')).toBeNull();
-    expect(tourIdOfStartPin('tour:abc')).toBeNull();
-    expect(tourIdOfStartPin('tour:0')).toBeNull();
   });
 });
 
 describe('useCollectionTourMap', () => {
-  it('FE-COLLECTION-TOUR-MAP-003: reads the lines once the list is there, and the pin opens the tour', async () => {
+  it('FE-COLLECTION-TOUR-MAP-002: a place of the list that is a kept tour answers with its tour, any other with none', async () => {
+    vi.spyOn(collectionToursRepo, 'mapLines').mockResolvedValue({ tours: [] });
+    listRead([kept()]);
+    const { result } = renderHook(() => useCollectionTourMap(3), { wrapper });
+    await waitFor(() => expect(result.current.keptTourOf(4)?.name).toBe('Ridge'));
+    expect(result.current.keptTourOf(5)).toBeNull();
+    expect(result.current.keptTourOf(null)).toBeNull();
+  });
+
+  it('FE-COLLECTION-TOUR-MAP-003: reads the lines once the list is there, and the place view opens the take-over', async () => {
     const mapLines = vi.spyOn(collectionToursRepo, 'mapLines').mockResolvedValue({ tours: [RIDGE] });
     vi.spyOn(collectionToursRepo, 'detail').mockReturnValue(new Promise(() => undefined));
     listRead([kept()]);
     const { result } = renderHook(() => useCollectionTourMap(3), { wrapper });
     await waitFor(() => expect(result.current.layer).not.toBeNull());
     expect(mapLines).toHaveBeenCalledWith(3, expect.any(AbortSignal));
-    expect(result.current.layer?.routes).toEqual([RIDGE.line]);
-    expect(result.current.layer?.starts[0]).toMatchObject({ id: 'tour:4', name: 'Ridge', detail: 'Hike' });
+    expect(result.current.layer).toEqual({ routes: [RIDGE.line], ids: [4] });
 
-    act(() => result.current.layer?.onOpenStart('tour:4'));
+    act(() => result.current.takeOver.show(kept()));
     expect(result.current.takeOver.open).toBe(true);
     expect(result.current.takeOver.tour?.id).toBe(4);
   });
@@ -104,6 +106,8 @@ describe('useCollectionTourMap', () => {
     const mapLines = vi.spyOn(collectionToursRepo, 'mapLines').mockResolvedValue({ tours: [RIDGE] });
     listRead([kept({ id: 9, has_line: false })]);
     const { result } = renderHook(() => useCollectionTourMap(3), { wrapper });
+    // The read the hook makes as the list opens settles first.
+    await act(async () => undefined);
     expect(mapLines).not.toHaveBeenCalled();
     act(() => listRead([kept({ id: 9, has_line: false }), kept()]));
     await waitFor(() => expect(result.current.layer).not.toBeNull());

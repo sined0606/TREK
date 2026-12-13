@@ -185,7 +185,7 @@ const noop = vi.fn(() => {})
 function makeHook(overrides: Hook = {}): Hook {
   const list = { id: 1, name: 'Japan', is_owner: true, color: '#6366f1', cover_image: null, description: 'trip ideas' }
   return {
-    tourMap: { layer: null, takeOver: { open: false } },
+    tourMap: { layer: null, takeOver: { open: false }, keptTourOf: () => null },
     t: (k: string) => k,
     language: 'en',
     dark: false,

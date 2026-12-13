@@ -623,6 +623,8 @@ export function useCollections({ placeLinkState }: { placeLinkState?: unknown } 
   const closeCopy = useCallback(() => setCopyIds(null), [])
 
   // What the open place's view needs from the list, the same on desktop and phone.
+  // The tours a real list keeps (#2937), each a place of it; "All saved" and the library keep none.
+  const tourMap = useCollectionTourMap(typeof activeId === 'number' ? activeId : null)
   const placeDetailProps = {
     canEdit, canDelete, categories, labels,
     onClose: handleCloseDetail,
@@ -634,6 +636,8 @@ export function useCollections({ placeLinkState }: { placeLinkState?: unknown } 
     onRemove: handleDetailRemove,
     onRate: (rating: number | null) => (selectedPlaceId == null ? undefined : handleRatePlace(selectedPlaceId, rating)),
     onPlaceChanged: handlePlaceChanged,
+    keptTour: tourMap.keptTourOf(selectedPlaceId),
+    onTakeOverTour: tourMap.takeOver.show,
   }
 
   // What the places about to be copied carry, so the picker can offer to take it along.
@@ -653,9 +657,6 @@ export function useCollections({ placeLinkState }: { placeLinkState?: unknown } 
     if (selectMode) clearSelection()
     return res
   }, [copyIds, copyToTrip, selectMode, clearSelection])
-
-  // The tours a real list keeps, on its map (#2937); "All saved" and the library keep none.
-  const tourMap = useCollectionTourMap(typeof activeId === 'number' ? activeId : null)
 
   return {
     t, language, dark, navigate, isLibrary, tourMap,

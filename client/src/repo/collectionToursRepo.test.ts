@@ -29,7 +29,6 @@ describe('collectionToursRepo', () => {
     await expect(collectionToursRepo.save(3, { source_trip_id: 2, source_place_id: 7 })).rejects.toBeInstanceOf(
       OnlineOnlyError
     );
-    await expect(collectionToursRepo.remove(3, 4)).rejects.toBeInstanceOf(OnlineOnlyError);
     await expect(
       collectionToursRepo.takeOver(6, { collection_id: 3, collection_tour_id: 4, include_waypoints: true })
     ).rejects.toBeInstanceOf(OnlineOnlyError);
@@ -43,16 +42,13 @@ describe('collectionToursRepo', () => {
     const map = vi.spyOn(collectionToursApi, 'map').mockResolvedValue({ tours: [] });
     vi.spyOn(collectionToursApi, 'detail').mockResolvedValue({ tour: {} as never, line: [], points: [], trips: [] });
     const save = vi.spyOn(collectionToursApi, 'save').mockResolvedValue({ tour: { id: 5 } as never });
-    const remove = vi.spyOn(collectionToursApi, 'remove').mockResolvedValue(undefined);
     expect(await collectionToursRepo.lists()).toBe(lists);
     expect(await collectionToursRepo.list(3)).toEqual({ tours: [] });
     expect(await collectionToursRepo.mapLines(3)).toEqual({ tours: [] });
     expect(map).toHaveBeenCalledWith(3, undefined);
     expect((await collectionToursRepo.detail(3, 4)).points).toEqual([]);
     await collectionToursRepo.save(3, { source_trip_id: 2, source_place_id: 7 });
-    await collectionToursRepo.remove(3, 4);
     expect(save).toHaveBeenCalledWith(3, { source_trip_id: 2, source_place_id: 7 });
-    expect(remove).toHaveBeenCalledWith(3, 4);
   });
 
   it('FE-REPO-COLLECTION-TOURS-003: a tour taken into a trip goes into that trip’s cache', async () => {

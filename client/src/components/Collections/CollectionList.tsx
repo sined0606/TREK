@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef } from 'react'
 import { Check, GripVertical, Info, MapPin } from 'lucide-react'
-import type { CollectionPlace, CollectionStatus, CollectionLabel } from '@trek/shared'
+import type { CollectionPlace, CollectionStatus, CollectionLabel, CollectionTourItem } from '@trek/shared'
 import type { TranslationFn } from '../../types'
 import PlaceAvatar from '../shared/PlaceAvatar'
 import StatusBadge from './StatusBadge'
@@ -8,6 +8,8 @@ import EntryTagDots from './EntryTagDots'
 import { usePlaceReorder } from './usePlaceReorder'
 import CategoryBadge from './CategoryBadge'
 import { ratingBadge } from './ratingLabel'
+import { TourGradeTile } from '../Tours/tourParts'
+import { KeptTourSubline } from '../Tours/collection/KeptTourParts'
 
 
 interface CollectionListProps {
@@ -24,6 +26,8 @@ interface CollectionListProps {
   /** It could be, but a search or filter hides places, so the list says why not. */
   reorderBlocked?: boolean
   onReorder?: (orderedIds: number[]) => void
+  /** The kept tour a place is (#2937): its row shows the tour's grade, type and measures. */
+  keptTourOf?: (placeId: number) => CollectionTourItem | null
   t: TranslationFn
 }
 
@@ -63,7 +67,7 @@ function RowAvatar({ place, t }: { place: CollectionPlace; t: TranslationFn }) {
 
 export default function CollectionList({
   places, labels, selectedPlaceId, selectMode, selectedIds, onOpenPlace, onStatusChange, onToggleSelect,
-  reorderEnabled = false, reorderBlocked = false, onReorder, t,
+  reorderEnabled = false, reorderBlocked = false, onReorder, keptTourOf, t,
 }: CollectionListProps): React.ReactElement {
   const labelsById = useMemo(() => new Map(labels.map(l => [l.id, l])), [labels])
   // Bring the selected row into view — e.g. when it was picked from the map.
@@ -84,6 +88,7 @@ export default function CollectionList({
         const selected = selectedIds.includes(place.id)
         const active = selectedPlaceId === place.id
         const placeLabels = (place.label_ids ?? []).map(id => labelsById.get(id)).filter(Boolean) as CollectionLabel[]
+        const kept = keptTourOf?.(place.id) ?? null
         return (
           <div
             key={place.id}
@@ -113,12 +118,16 @@ export default function CollectionList({
             )}
             {selectMode ? (
               <span className={`col-lcheck${selected ? ' on' : ''}`}>{selected && <Check size={14} strokeWidth={3} />}</span>
+            ) : kept ? (
+              <span className="col-lrow-tile"><TourGradeTile tour={{ ...kept, has_waypoints: kept.waypoint_count > 0 }} /></span>
             ) : (
               <RowAvatar place={place} t={t} />
             )}
             <div className="li">
               <div className="t">{place.category?.name && <CategoryBadge category={place.category} />}<span className="nm">{place.name}</span><EntryTagDots tags={placeLabels} /></div>
-              {place.address && (
+              {kept ? (
+                <KeptTourSubline tour={kept} className="s col-lrow-tourline" />
+              ) : place.address && (
                 <div className="s">
                   <MapPin size={11} />
                   <span>{place.address}</span>

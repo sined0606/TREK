@@ -1,14 +1,21 @@
-import type { CollectionTourDetailResponse, CollectionTourItem, TourCreateResponse } from '@trek/shared';
+import type {
+  CollectionPlace,
+  CollectionTourDetailResponse,
+  CollectionTourItem,
+  TourCreateResponse,
+} from '@trek/shared';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor, within } from '../../../../tests/helpers/render';
+import { useCollectionTourTakeOver } from '../../../components/Tours/collection/useCollectionTourTakeOver';
 import { collectionToursRepo } from '../../../repo/collectionToursRepo';
 import { useAddonStore } from '../../../store/addonStore';
 import { useAuthStore } from '../../../store/authStore';
-import { ALL_SAVED, useCollectionStore } from '../../../store/collectionStore';
+import { useCollectionStore } from '../../../store/collectionStore';
 import { useCollectionTourStore } from '../../../store/collectionTourStore';
-import MCollTours from './MCollTours';
+import MCollPlaceRow from './MCollPlaceRow';
+import { MCollTourSheet } from './MCollTours';
 
-// FE-M-COLLECTION-TOURS-001 to FE-M-COLLECTION-TOURS-004
+// FE-M-COLLECTION-TOURS-001 and FE-M-COLLECTION-TOURS-003
 
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
 vi.mock('../../../components/shared/Toast', () => ({ useToast: () => toast }));
@@ -76,35 +83,60 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+/** The sheet as the place view opens it: from the list's take-over, for one kept tour. */
+function SheetFor({ tour }: { tour: CollectionTourItem }) {
+  const takeOver = useCollectionTourTakeOver(3);
+  return (
+    <>
+      <button type="button" onClick={() => takeOver.show(tour)}>
+        open
+      </button>
+      <MCollTourSheet takeOver={takeOver} />
+    </>
+  );
+}
+
+const PLACE = {
+  id: 4,
+  name: 'Ridge',
+  status: 'idea',
+  address: 'Somewhere',
+  category: null,
+} as unknown as CollectionPlace;
+
 describe('MCollTours', () => {
-  it('FE-M-COLLECTION-TOURS-001: lists the kept tours as rows with their grade or type and their measures', async () => {
-    render(<MCollTours search="" />);
-    const ridge = await screen.findByTestId('m-kept-tour-4');
-    expect(ridge).toHaveTextContent('Ridge');
-    expect(ridge).toHaveTextContent('T2');
-    expect(within(ridge).getByLabelText(/8\.2 km/)).toBeInTheDocument();
-    expect(screen.getByTestId('m-kept-tour-5')).toHaveTextContent('Lake loop');
+  it('FE-M-COLLECTION-TOURS-001: a place that is a kept tour shows its type and measures where its address goes', () => {
+    const rowOf = (keptTour: CollectionTourItem | null) => (
+      <MCollPlaceRow
+        place={PLACE}
+        selectMode={false}
+        selected={false}
+        canEdit
+        onOpen={vi.fn()}
+        onToggleSelect={vi.fn()}
+        onSetStatus={vi.fn()}
+        keptTour={keptTour}
+        t={(key: string) => key}
+      />
+    );
+    const { rerender } = render(rowOf(kept()));
+    const line = screen.getByTestId('kept-tour-line-4');
+    expect(within(line).getByTestId('kept-tour-distance')).toHaveTextContent('8.2 km');
+    expect(screen.queryByText('Somewhere')).toBeNull();
+    rerender(rowOf(null));
+    expect(screen.queryByTestId('kept-tour-line-4')).toBeNull();
+    expect(screen.getByText('Somewhere')).toBeInTheDocument();
   });
 
-  it('FE-M-COLLECTION-TOURS-002: the list search narrows the tours by name, and "All saved" shows none', async () => {
-    const { rerender } = render(<MCollTours search="lake" />);
-    expect(await screen.findByTestId('m-kept-tour-5')).toBeInTheDocument();
-    expect(screen.queryByTestId('m-kept-tour-4')).toBeNull();
-    rerender(<MCollTours search="nothing" />);
-    expect(screen.queryByTestId('m-collection-tours')).toBeNull();
-    useCollectionStore.setState({ activeId: ALL_SAVED });
-    rerender(<MCollTours search="" />);
-    expect(screen.queryByTestId('m-collection-tours')).toBeNull();
-  });
-
-  it('FE-M-COLLECTION-TOURS-003: a tap opens the sheet, a trip the user may not add to is dimmed, and the tour goes in with its points', async () => {
+  it('FE-M-COLLECTION-TOURS-003: the sheet dims a trip the user may not add to, and the tour goes in with its points', async () => {
     const takeOver = vi
       .spyOn(collectionToursRepo, 'takeOver')
       .mockResolvedValue({ tour: { name: 'Ridge' } } as TourCreateResponse);
-    render(<MCollTours search="" />);
-    fireEvent.click(within(await screen.findByTestId('m-kept-tour-4')).getByText('Ridge'));
+    render(<SheetFor tour={kept()} />);
+    fireEvent.click(screen.getByText('open'));
     const coast = await screen.findByRole('radio', { name: /Coast/ });
     expect(screen.getByRole('radio', { name: /Away/ })).toBeDisabled();
+    expect(screen.queryByRole('button', { name: 'Remove from the collection' })).toBeNull();
     fireEvent.click(coast);
     fireEvent.click(screen.getByRole('radio', { name: /4 waypoints/ }));
     fireEvent.click(screen.getByRole('button', { name: /Add to a trip/ }));
@@ -117,16 +149,5 @@ describe('MCollTours', () => {
       })
     );
     expect(await screen.findByRole('button', { name: /Open trip/ })).toBeInTheDocument();
-  });
-
-  it('FE-M-COLLECTION-TOURS-004: its owner removes a tour from the sheet after the question', async () => {
-    const remove = vi.spyOn(collectionToursRepo, 'remove').mockResolvedValue(undefined);
-    render(<MCollTours search="" />);
-    fireEvent.click(within(await screen.findByTestId('m-kept-tour-4')).getByText('Ridge'));
-    await screen.findByRole('radio', { name: /Coast/ });
-    fireEvent.click(screen.getByRole('button', { name: 'Remove from the collection' }));
-    const confirms = await screen.findAllByRole('button', { name: 'Remove from the collection' });
-    fireEvent.click(confirms[confirms.length - 1] as HTMLElement);
-    await waitFor(() => expect(remove).toHaveBeenCalledWith(3, 4));
   });
 });

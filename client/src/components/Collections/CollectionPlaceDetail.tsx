@@ -1,4 +1,10 @@
-import type { CollectionLabel, CollectionLink, CollectionPlace, CollectionStatus } from '@trek/shared';
+import type {
+  CollectionLabel,
+  CollectionLink,
+  CollectionPlace,
+  CollectionStatus,
+  CollectionTourItem,
+} from '@trek/shared';
 import {
   Camera,
   Check,
@@ -32,6 +38,7 @@ import { NavigationMenu } from '../shared/NavigationMenu';
 import { NumericInput } from '../shared/NumericInput';
 import PlaceRating from '../shared/StarRating';
 import { Tooltip } from '../shared/Tooltip';
+import { KeptTourCard } from '../Tours/collection/KeptTourParts';
 import CategoryTileMenu from './CategoryTileMenu';
 import { CollectionLocationSearch } from './CollectionLocationSearch';
 import { originPairs } from './libraryPairs';
@@ -86,6 +93,9 @@ interface CollectionPlaceDetailProps {
   onRate?: (rating: number | null) => Promise<void> | void;
   /** A tag, note or picture written from the sheet's own tabs, which the list shows too. */
   onPlaceChanged?: () => void;
+  /** The kept tour the place is (#2937), with the way into a trip; a plain place has none. */
+  keptTour?: CollectionTourItem | null;
+  onTakeOverTour?: (tour: CollectionTourItem) => void;
   t: TranslationFn;
 }
 
@@ -434,6 +444,8 @@ export default function CollectionPlaceDetail({
   onRemove,
   onRate,
   onPlaceChanged,
+  keptTour,
+  onTakeOverTour,
   t,
 }: CollectionPlaceDetailProps): React.ReactElement {
   const labelId = useId();
@@ -535,6 +547,7 @@ export default function CollectionPlaceDetail({
         overview={
           entry && (
             <>
+              {keptTour && onTakeOverTour && <KeptTourCard tour={keptTour} onTake={onTakeOverTour} />}
               <PlaceTagsCard tags={tags} t={t} />
               <PlaceOrigins
                 entry={entry}

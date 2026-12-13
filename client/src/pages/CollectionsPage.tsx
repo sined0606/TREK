@@ -19,7 +19,6 @@ import CollectionPlaceDetail from '../components/Collections/CollectionPlaceDeta
 import PlacesLibraryView from '../components/Collections/PlacesLibraryView'
 import LabelManager from '../components/Collections/LabelManager'
 import BulkAssignLabelModal from '../components/Collections/BulkAssignLabelModal'
-import { ActiveCollectionTours } from '../components/Tours/collection/CollectionToursSection'
 import { CollectionTourTakeOverDialog } from '../components/Tours/collection/CollectionTourTakeOverDialog'
 import { useCollections } from './collections/useCollections'
 import EmptyState from '../components/shared/EmptyState'
@@ -90,6 +89,7 @@ function CollectionsPageDesktop(): React.ReactElement {
     <CollectionList
       places={c.visiblePlaces}
       labels={c.labels}
+      keptTourOf={c.tourMap.keptTourOf}
       selectedPlaceId={c.selectedPlaceId}
       selectMode={c.selectMode}
       selectedIds={c.selectedIds}
@@ -156,12 +156,9 @@ function CollectionsPageDesktop(): React.ReactElement {
       t={t}
     />
   ) : null
-  // The whole tours the list keeps (LIB-03) open its list, as rows like its places.
-  const tourRows = isRealList ? <ActiveCollectionTours search={c.search} /> : null
   const listColumn = (
     <>
       {filterBar}
-      {tourRows}
       {c.visiblePlaces.length > 0
         ? listEl
         : <EmptyState scene="search" title={t('collections.empty.noMatchTitle')} />}
@@ -174,7 +171,6 @@ function CollectionsPageDesktop(): React.ReactElement {
   } else if (!hasPlaces) {
     body = (
       <div className="flex flex-col items-center">
-        {tourRows && <div className="w-full pb-2">{tourRows}</div>}
         <EmptyState scene="collections" title={t('collections.empty.title')} className={canAddPlace ? 'pb-4' : undefined} />
         {canAddPlace && (
           <div className="flex flex-wrap items-center justify-center gap-2">

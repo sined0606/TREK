@@ -19,7 +19,7 @@ interface CollectionMapProps {
   /** Given, the padlock sits on the map: locked, picking a place leaves the camera where it is (#2010). */
   locked?: boolean
   onToggleLock?: () => void
-  /** The tours the list keeps (#2937): their lines, and a pin at each start that opens the tour. */
+  /** The tours the list keeps (#2937): their lines; each one's pin is its place's, at its start. */
   tours?: CollectionTourMapLayer | null
 }
 
@@ -79,15 +79,15 @@ export default function CollectionMap({ places, selectedPlaceId, onOpenPlace, on
   const pts = useMemo(() => mappablePlaces(places).map(withMarkerCategory), [places])
   const tileUrl = useTileUrl(dark ? OFM_DARK : OFM_POSITRON)
   const routes = tours?.routes
-  const starts = tours?.starts
+  const tourIds = tours?.ids
   const focusPoints = useMemo(() => framePoints(pts, routes ? { routes } : null), [pts, routes])
   // The places as a set: another list, a filter or a new place frames again, while a
   // reload, another sort order or an edited note leaves a map the user moved alone.
-  // A kept tour joining or leaving frames again too.
+  // A kept tour's line coming in frames again too.
   const focusKey = useMemo(() => {
     const placeKey = pts.map(p => p.id).sort((a, b) => a - b).join(',')
-    return starts && starts.length > 0 ? `${placeKey}|${starts.map(s => s.id).join(',')}` : placeKey
-  }, [pts, starts])
+    return tourIds && tourIds.length > 0 ? `${placeKey}|${tourIds.join(',')}` : placeKey
+  }, [pts, tourIds])
 
   return (
     // The map's own controls stand on --bottom-nav-h to clear the phone's tab bar on a
@@ -110,8 +110,6 @@ export default function CollectionMap({ places, selectedPlaceId, onOpenPlace, on
         followSelection={!locked}
         onToggleFollow={onToggleLock}
         route={routes ?? null}
-        plannerWaypoints={starts}
-        onPlannerWaypointClick={tours?.onOpenStart}
       />
     </div>
   )

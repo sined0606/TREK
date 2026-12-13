@@ -1,7 +1,7 @@
-// FE-COMP-COLLIST-001 to FE-COMP-COLLIST-011
+// FE-COMP-COLLIST-001 to FE-COMP-COLLIST-012
 import { render, screen } from '../../../tests/helpers/render';
 import userEvent from '@testing-library/user-event';
-import type { CollectionPlace } from '@trek/shared';
+import type { CollectionPlace, CollectionTourItem } from '@trek/shared';
 import { useAuthStore } from '../../store/authStore';
 import { resetAllStores, seedStore } from '../../../tests/helpers/store';
 import { buildUser } from '../../../tests/helpers/factories';
@@ -55,6 +55,7 @@ function renderList(over: Partial<{
   selectedIds: number[];
   selectedPlaceId: number | null;
   onStatusChange: ((placeId: number, status: string) => void) | undefined;
+  keptTourOf: (placeId: number) => CollectionTourItem | null;
 }> = {}, handlers?: Handlers) {
   const h = handlers ?? {
     onOpenPlace: vi.fn(),
@@ -72,6 +73,7 @@ function renderList(over: Partial<{
       onOpenPlace={h.onOpenPlace as (id: number) => void}
       onStatusChange={onStatusChange as never}
       onToggleSelect={h.onToggleSelect as (id: number) => void}
+      keptTourOf={over.keptTourOf}
       t={t}
     />,
   );
@@ -166,5 +168,16 @@ describe('CollectionList', () => {
     renderList();
 
     expect(screen.getByText('Blue Bottle Coffee').closest('.col-lrow')).toHaveAttribute('data-no-press');
+  });
+
+  it('FE-COMP-COLLIST-012: a place that is a kept tour shows its type and measures in place of its address (#2937)', () => {
+    const ridge = {
+      id: 202, collection_id: 1, name: 'Golden Gate Bridge', tour_type: 'hike', distance: 8.2, waypoint_count: 3,
+      max_hiking_difficulty: 2, wanderer_ref: null, has_line: true, source: { tripTitle: 'Alps', tourName: 'Ridge' },
+    } as unknown as CollectionTourItem;
+    renderList({ keptTourOf: id => (id === 202 ? ridge : null) });
+    expect(screen.getByTestId('kept-tour-line-202')).toHaveTextContent('8.2 km');
+    expect(screen.queryByText('Golden Gate, San Francisco')).toBeNull();
+    expect(screen.getByText('123 Market St, San Francisco')).toBeInTheDocument();
   });
 });

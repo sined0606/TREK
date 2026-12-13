@@ -149,7 +149,7 @@ const place = (id: number, name: string, over: Record<string, unknown> = {}) => 
 function makeHook(over: Record<string, unknown> = {}): Record<string, unknown> {
   const noop = vi.fn()
   const hook: Record<string, unknown> = {
-    tourMap: { layer: null, takeOver: { open: false } },
+    tourMap: { layer: null, takeOver: { open: false }, keptTourOf: () => null },
     t: (key: string) => key,
     language: 'en',
     dark: false,

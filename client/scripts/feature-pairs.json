@@ -418,15 +418,6 @@
       "mobile": ["src/mobile/screens/collections/MCollections.tsx"]
     },
     {
-      "feature": "Collection tours (LIB-03): useCollectionTours, useCollectionTourTakeOver",
-      "hooks": [
-        "src/components/Tours/collection/useCollectionTours.ts",
-        "src/components/Tours/collection/useCollectionTourTakeOver.ts"
-      ],
-      "desktop": ["src/components/Tours/collection/CollectionToursSection.tsx"],
-      "mobile": ["src/mobile/screens/collections/MCollTours.tsx"]
-    },
-    {
       "feature": "Copy collection places to a trip",
       "hooks": ["src/components/Collections/useTripCopyPicker.ts"],
       "desktop": ["src/components/Collections/CopyToTripModal.tsx"],
@@ -1229,6 +1220,7 @@
     "src/mobile/screens/atlas/MAtlas.tsx": "The phone route entry; it only renders MAtlasGlobe, which runs on useAtlasGlobe in the \"Atlas globe\" pair.",
     "src/mobile/screens/atlas/MAtlasStatsCard.tsx": "Markup only; renders the globe figures from useGlobeStats that MAtlasGlobe passes in.",
     "src/mobile/screens/collections/MCollCategoryPicker.tsx": "Phone only category dropdown; value and categories come through props from the collection sheets.",
+    "src/mobile/screens/collections/MCollTours.tsx": "Markup only: taking a kept tour into a trip as a sheet, over the useCollectionTourTakeOver state useCollections hands MCollections (through useCollectionTourMap); the desktop twin is CollectionTourTakeOverDialog.",
     "src/mobile/screens/collections/MCollInvites.tsx": "Markup only; the invites and accept and decline come through props from useCollections via MCollections.",
     "src/mobile/screens/collections/MCollLabelsSheet.tsx": "Phone label sheet; create, update, delete and assign come through props from useCollections.",
     "src/mobile/screens/collections/MCollLinksEditor.tsx": "Markup only; link rows and the change handler come through props from the collection sheets.",

@@ -1,4 +1,9 @@
-import type { CollectionTourPoint, CollectionTourTarget } from '@trek/shared';
+import type {
+  CollectionTourDetailResponse,
+  CollectionTourItem,
+  CollectionTourPoint,
+  CollectionTourTarget,
+} from '@trek/shared';
 import {
   AlertTriangle,
   ArrowRight,
@@ -36,7 +41,7 @@ import { tourPreviewFacts } from '../library/tourPreviewFacts';
 import { TourLinePreview } from '../library/tourPreviewParts';
 import { RailFacts, TourNotice } from '../tourParts';
 import { ChoiceList, ChoiceRow } from './choiceParts';
-import type { CollectionTourTakeOver, PointsChoice } from './useCollectionTourTakeOver';
+import type { CollectionTourTakeOver, DetailStatus, PointsChoice } from './useCollectionTourTakeOver';
 
 type Translate = (key: string, params?: Record<string, unknown>) => string;
 
@@ -240,18 +245,30 @@ function PointsChoices({ takeOver }: { takeOver: CollectionTourTakeOver }) {
   );
 }
 
-/** The kept tour as it would come over: on a map, its facts and its waypoints. */
-function KeptTourPreview({ takeOver }: { takeOver: CollectionTourTakeOver }) {
+/**
+ * The kept tour on a map, with its facts and its waypoints: what the take-over
+ * dialog shows of the tour it brings over, and what the tour's own view shows
+ * beside its cover. The waypoints dim while the take-over leaves them behind.
+ */
+export function KeptTourPreview({
+  tour,
+  detail,
+  status,
+  dimmed = false,
+}: {
+  tour: CollectionTourItem;
+  detail: CollectionTourDetailResponse | null;
+  status: DetailStatus | null;
+  dimmed?: boolean;
+}) {
   const { t } = useTranslation();
   const unit = useSettingsStore((state) => state.settings.distance_unit) ?? 'metric';
-  const { tour, detail } = takeOver;
-  if (!tour) return null;
   return (
     <div className="flex min-w-0 flex-col gap-3" data-testid="kept-tour-preview">
       <TourLinePreview
         line={detail?.line}
         focusKey={String(tour.id)}
-        status={takeOver.detailStatus}
+        status={status}
         failedText={t('tours.library.previewFailed')}
         emptyText={t('tours.collection.noLine')}
       />
@@ -261,9 +278,7 @@ function KeptTourPreview({ takeOver }: { takeOver: CollectionTourTakeOver }) {
           value: tour.source.tripTitle,
         })}
       />
-      {detail && detail.points.length > 0 && (
-        <KeptPointsStrip points={detail.points} dimmed={takeOver.points === 'without'} />
-      )}
+      {detail && detail.points.length > 0 && <KeptPointsStrip points={detail.points} dimmed={dimmed} />}
     </div>
   );
 }
@@ -381,7 +396,12 @@ export function CollectionTourTakeOverDialog({ takeOver }: { takeOver: Collectio
         <TakenNotice takeOver={takeOver} />
       ) : (
         <div className="grid min-h-0 grid-cols-1 gap-5 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
-          <KeptTourPreview takeOver={takeOver} />
+          <KeptTourPreview
+            tour={tour}
+            detail={takeOver.detail}
+            status={takeOver.detailStatus}
+            dimmed={takeOver.points === 'without'}
+          />
           <div className="flex min-w-0 flex-col gap-4">
             <DialogSection icon={Luggage} label={t('tours.collection.intoTrip')}>
               <DetailProblem takeOver={takeOver} />

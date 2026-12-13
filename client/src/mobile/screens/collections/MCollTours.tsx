@@ -1,24 +1,13 @@
-import type { CollectionTourItem, CollectionTourTarget } from '@trek/shared';
+import type { CollectionTourTarget } from '@trek/shared';
 import { Check, Route } from 'lucide-react';
-import { createElement } from 'react';
 import { sourceText } from '../../../components/Tours/collection/keptTourText';
 import {
-  toursMatching,
-  useActiveCollectionTourList,
-  useCollectionTours,
-} from '../../../components/Tours/collection/useCollectionTours';
-import {
-  useCollectionTourTakeOver,
   type CollectionTourTakeOver,
   type PointsChoice,
 } from '../../../components/Tours/collection/useCollectionTourTakeOver';
-import { measureBadges } from '../../../components/Tours/library/tourMeasureBadges';
-import { tourDayRowIcon } from '../../../components/Tours/tourDayRowIcon';
 import { useTranslation } from '../../../i18n';
-import { useSettingsStore } from '../../../store/settingsStore';
 import MSheet from '../../components/MSheet';
 import MSkeleton from '../../components/MSkeleton';
-import MConfirmSheet from '../settings/MConfirmSheet';
 import { formOptionClass } from '../trip/sheets/formOptionClass';
 import {
   FIELD_CLS,
@@ -28,68 +17,6 @@ import {
   FormSheetHeader,
   FormSheetSection,
 } from '../trip/sheets/PlSheetChrome';
-
-/** A kept tour's measures as the small pills of the phone's rows. */
-function MeasurePills({ tour }: { tour: CollectionTourItem }) {
-  const { t } = useTranslation();
-  const unit = useSettingsStore((state) => state.settings.distance_unit) ?? 'metric';
-  return (
-    <>
-      {measureBadges(tour, unit, t)
-        .slice(0, 2)
-        .map((badge) => (
-          <span
-            key={badge.key}
-            aria-label={badge.label}
-            className="inline-flex max-w-full items-center gap-1 rounded-full bg-m-ic px-2 py-0.5 text-caption font-medium tabular-nums text-m-ink"
-          >
-            {createElement(badge.icon, {
-              size: 12,
-              strokeWidth: 2,
-              className: 'flex-none text-m-muted',
-              'aria-hidden': true,
-            })}
-            <span className="truncate">{badge.value}</span>
-          </span>
-        ))}
-    </>
-  );
-}
-
-/**
- * A kept tour on the phone, shaped like a saved place: the type on a tinted
- * tile (a hike's grade where it has one), its name and the trip it was kept
- * from, and its time and length where a place has its status and category.
- * A tap opens the sheet that takes it into a trip.
- */
-function MCollTourRow({ tour, onOpen }: { tour: CollectionTourItem; onOpen: () => void }) {
-  const { t } = useTranslation();
-  const grade = tour.max_hiking_difficulty;
-  return (
-    <button
-      data-testid={`m-kept-tour-${tour.id}`}
-      type="button"
-      onClick={onOpen}
-      className="mt-2 flex w-full items-center gap-2.5 rounded-2xl border border-m-rowbr bg-m-sheetop px-3 py-2.5 text-start active:bg-m-ic"
-    >
-      <span
-        className="grid size-10 flex-none place-items-center rounded-xl bg-m-ic text-caption font-semibold text-m-ink"
-        aria-hidden={grade == null}
-      >
-        {grade != null ? `T${grade}` : createElement(tourDayRowIcon(tour.tour_type), { size: 17, strokeWidth: 2 })}
-      </span>
-      <span className="min-w-0 flex-1">
-        <span dir="auto" className="block truncate text-control font-semibold text-m-ink">
-          {tour.name}
-        </span>
-        <span className="block truncate text-caption text-m-muted">{t(`tourTypes.${tour.tour_type}`)}</span>
-      </span>
-      <span className="flex max-w-[42%] flex-none flex-col items-end gap-1">
-        <MeasurePills tour={tour} />
-      </span>
-    </button>
-  );
-}
 
 /** One trip the tour can go into, chosen like a radio row; one the user may not add to stays, dimmed, with the reason. */
 function TripRow({ trip, chosen, onChoose }: { trip: CollectionTourTarget; chosen: boolean; onChoose: () => void }) {
@@ -196,19 +123,10 @@ function TakeOverForm({ takeOver }: { takeOver: CollectionTourTakeOver }) {
 
 /**
  * Taking a kept tour into a trip on the phone: the same choices as the
- * desktop dialog, from the same hook, as a sheet. Removing it from the list
- * sits at its foot for the list's owner or an admin.
+ * desktop dialog, from the same hook, as a sheet. It opens from the view of
+ * the place the tour is (#2937); removing it is removing that place.
  */
-export function MCollTourSheet({
-  takeOver,
-  canRemove = false,
-  onRemove,
-}: {
-  takeOver: CollectionTourTakeOver;
-  canRemove?: boolean;
-  /** Left out where the sheet opens from the map (#2937): removing stays with the list. */
-  onRemove?: (tour: CollectionTourItem) => void;
-}) {
+export function MCollTourSheet({ takeOver }: { takeOver: CollectionTourTakeOver }) {
   const { t } = useTranslation();
   const tour = takeOver.tour;
   const title = tour?.name ?? t('tours.collection.add');
@@ -229,15 +147,6 @@ export function MCollTourSheet({
         )}
       </FormSheetBody>
       <FormSheetFooter
-        onDelete={
-          canRemove && onRemove && tour && !done
-            ? () => {
-                takeOver.close();
-                onRemove(tour);
-              }
-            : undefined
-        }
-        deleteLabel={t('tours.collection.remove')}
         onCancel={takeOver.close}
         cancelLabel={t(done ? 'common.back' : 'common.cancel')}
         cancelDisabled={takeOver.taking}
@@ -246,50 +155,5 @@ export function MCollTourSheet({
         submitDisabled={!done && !takeOver.canConfirm}
       />
     </MSheet>
-  );
-}
-
-/**
- * LIB-03 on the phone: the whole tours the open list keeps, as its first
- * rows, narrowed by the list's search like its places. Nothing while it keeps
- * none, on "All saved", or while the Tours addon is off.
- */
-export default function MCollTours({ search }: { search: string }) {
-  const { collectionId, canRemove } = useActiveCollectionTourList();
-  if (collectionId === null) return null;
-  return <MCollToursOf collectionId={collectionId} canRemove={canRemove} search={search} />;
-}
-
-function MCollToursOf({
-  collectionId,
-  canRemove,
-  search,
-}: {
-  collectionId: number;
-  canRemove: boolean;
-  search: string;
-}) {
-  const { t } = useTranslation();
-  const kept = useCollectionTours(collectionId);
-  const takeOver = useCollectionTourTakeOver(collectionId);
-  const shown = toursMatching(kept.tours, search);
-  if (shown.length === 0 && !takeOver.open && kept.removing === null) return null;
-  return (
-    <div data-testid="m-collection-tours">
-      {shown.map((tour) => (
-        <MCollTourRow key={tour.id} tour={tour} onOpen={() => takeOver.show(tour)} />
-      ))}
-      <MCollTourSheet takeOver={takeOver} canRemove={canRemove} onRemove={kept.askRemove} />
-      <MConfirmSheet
-        open={kept.removing !== null}
-        onClose={kept.cancelRemove}
-        onConfirm={() => void kept.confirmRemove()}
-        title={t('tours.collection.removeTitle')}
-        message={t('tours.collection.removeBody')}
-        confirmLabel={t('tours.collection.remove')}
-        cancelLabel={t('common.cancel')}
-        danger
-      />
-    </div>
   );
 }
