@@ -4,6 +4,7 @@ import { OFM_POSITRON } from '../../../constants/mapDefaults';
 import { useTileUrl } from '../../../hooks/useTileUrl';
 import { useTranslation } from '../../../i18n';
 import { useSettingsStore } from '../../../store/settingsStore';
+import { evenPadding } from '../../../utils/mapViewport';
 import { MapViewAuto } from '../../Map/MapViewAuto';
 import { fs } from '../../shared/DialogShell';
 import { TourDayRowPill } from '../TourDayRowFacts';
@@ -30,7 +31,7 @@ export function TourMeasurePills({ tour, testPrefix }: { tour: MeasuredTour; tes
 }
 
 /** What a preview's frame keeps clear of the line on every edge, in map pixels. */
-const PREVIEW_FIT_PADDING = { top: 24, right: 24, bottom: 24, left: 24 }; // rtl-lint-disable: pixels of the map, not sides of the text
+const PREVIEW_FIT_PADDING = evenPadding(24);
 
 /** Where a preview's answer is: on its way, there, or not to be had. */
 type PreviewStatus = 'loading' | 'ready' | 'error' | 'offline' | null;

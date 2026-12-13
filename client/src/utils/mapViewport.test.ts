@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest'
 import {
   alongShortestArc,
   computeMapViewport,
+  evenPadding,
   MAX_ZOOM_GL,
   MAX_ZOOM_RASTER,
   SINGLE_PLACE_ZOOM_RASTER,
@@ -285,5 +286,14 @@ describe('alongShortestArc', () => {
 
   it('has nothing to lay out for no places', () => {
     expect(alongShortestArc([])).toEqual([])
+  })
+})
+
+describe('evenPadding', () => {
+  it('keeps the same margin on every edge (#2937)', () => {
+    const padding = evenPadding(24)
+    expect(Object.values(padding)).toEqual([24, 24, 24, 24])
+    expect(padding.top).toBe(24)
+    expect(padding.bottom).toBe(24)
   })
 })

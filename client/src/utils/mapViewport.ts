@@ -73,6 +73,13 @@ export interface ViewportOptions {
 
 const NO_PADDING: ViewportPadding = { top: 0, right: 0, bottom: 0, left: 0 }
 
+/** The same margin on every edge: a frame that favours no side, in either reading direction. */
+export function evenPadding(px: number): ViewportPadding {
+  const padding = { ...NO_PADDING }
+  for (const edge of Object.keys(padding) as Array<keyof ViewportPadding>) padding[edge] = px
+  return padding
+}
+
 const clampLat = (lat: number): number =>
   Math.max(-MERCATOR_MAX_LAT, Math.min(MERCATOR_MAX_LAT, lat))
 
