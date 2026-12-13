@@ -40,7 +40,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 //   only ever written whole, by the save of a confirmed change).
 // + tour_activities: id, place_id, track_place_id (an assignment always names its tour and its recording).
 // + tour_activity_exclusions: id, user_id, place_id (an exclusion always names its user and its tour).
-// + collection_tours: id, collection_id, name, waypoints, tour_type, origin, source_trip_title, source_tour_name
+// + collection_tours: waypoints, tour_type, origin, source_trip_title, source_tour_name
 //   (a kept tour is only ever written whole, from the tour it was saved from).
 // + tour_source_hints: user_id (a hint is only ever written for the user whose snapshot it is about).
 // + journey_recorded_days: id, journey_id, local_date, source_kind, utc_offset_minutes, window_from,
@@ -75,7 +75,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 // + journey_entry_comments: id, entry_id, journey_id, body (a comment is only ever written whole, by the journey's comments).
 // + journey_share_subscribers: id, share_token_id, email, confirm_token, unsubscribe_token (an address is only ever
 //   written whole, when a reader follows a share link).
-const KNOWN_UNINITIALISED_NOT_NULL_SCALARS = 665;
+const KNOWN_UNINITIALISED_NOT_NULL_SCALARS = 662;
 
 describe('entity class fields never carry a NaN initialiser (task-4-review-shape.md, Important 1)', () => {
   it('CLASSFIELD-001: new X() has no own property whose value is NaN, across all 133 entities', () => {

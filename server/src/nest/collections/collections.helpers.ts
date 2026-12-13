@@ -155,6 +155,23 @@ export function hydratedPlaceOf(
   } as CollectionPlace;
 }
 
+/**
+ * What a place saved from a trip is matched against a list's places by: its
+ * name, position and provider ids. The provider ids go with it: they are
+ * carried into the insert too, so leaving them out would recognise less than
+ * the row that gets written knows about.
+ */
+export function dedupCandidateOf(place: PlaceMatchCandidate): PlaceMatchCandidate {
+  return {
+    name: place.name,
+    lat: place.lat ?? null,
+    lng: place.lng ?? null,
+    google_place_id: place.google_place_id ?? null,
+    google_ftid: place.google_ftid ?? null,
+    osm_id: place.osm_id ?? null,
+  };
+}
+
 /** A cursor as list_collection_places hands it out: the position of the last place of a page. */
 const placesCursorSchema = z.tuple([z.number().int(), z.string().max(40), z.number().int().positive()]);
 

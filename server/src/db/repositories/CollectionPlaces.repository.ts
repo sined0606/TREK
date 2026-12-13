@@ -354,28 +354,30 @@ export class CollectionPlacesRepository extends TrekRepository<CollectionPlaces>
    * projection — Kysely, the class docstring's read-side rule.
    */
   async findForCopy(id: number): Promise<CollectionPlaceCopyRow | undefined> {
-    return await this.db_()
-      .selectFrom('collection_places')
+    return await this.kysely<CollectionPlacesCopyKyselyDB>()
+      .selectFrom('collection_places as cp')
+      .leftJoin('collection_tours as kt', 'kt.collection_place_id', 'cp.id')
       .select([
-        'id',
-        'collection_id',
-        'name',
-        'description',
-        'lat',
-        'lng',
-        'address',
-        'category_id',
-        'price',
-        'currency',
-        'notes',
-        'image_url',
-        'google_place_id',
-        'google_ftid',
-        'osm_id',
-        'website',
-        'phone',
+        'cp.id',
+        'cp.collection_id',
+        'cp.name',
+        'cp.description',
+        'cp.lat',
+        'cp.lng',
+        'cp.address',
+        'cp.category_id',
+        'cp.price',
+        'cp.currency',
+        'cp.notes',
+        'cp.image_url',
+        'cp.google_place_id',
+        'cp.google_ftid',
+        'cp.osm_id',
+        'cp.website',
+        'cp.phone',
+        'kt.collection_place_id as tour_place_id',
       ])
-      .where('id', '=', id)
+      .where('cp.id', '=', id)
       .executeTakeFirst();
   }
 
@@ -514,8 +516,12 @@ export interface CollectionPlaceCopyRow {
   osm_id: string | null;
   website: string | null;
   phone: string | null;
+  /** The place's own id when it is a kept tour, else null (#2937). */
+  tour_place_id: number | null;
 }
 
 type CollectionPlacesKyselyDB = Pick<DB, 'collection_places' | 'collection_place_tags' | 'collection_place_labels'>;
+
+type CollectionPlacesCopyKyselyDB = Pick<DB, 'collection_places' | 'collection_tours'>;
 
 type CollectionPlacesMembershipKyselyDB = Pick<DB, 'collection_places' | 'collections'>;

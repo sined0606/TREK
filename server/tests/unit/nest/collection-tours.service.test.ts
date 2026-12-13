@@ -5,6 +5,7 @@
  * collection's roles decide who reads, keeps and removes one, and nothing is
  * kept in step afterwards.
  */
+import { CollectionPlaces } from '../../../src/db/entities/CollectionPlaces.entity';
 import { CollectionTours } from '../../../src/db/entities/CollectionTours.entity';
 import { DayAssignments } from '../../../src/db/entities/DayAssignments.entity';
 import { Places } from '../../../src/db/entities/Places.entity';
@@ -133,8 +134,16 @@ describe('CollectionToursService', () => {
       source: { tripTitle: 'Alps', tourName: 'Ridge' },
       saved_by: 'owner',
     });
-    const stored = await findRow(orm, CollectionTours, { id: tour.id });
-    expect(stored?.route_geometry).toBe(JSON.stringify(LINE));
+    const stored = await findRow(orm, CollectionTours, { collectionPlace: tour.id });
+    // #2937: the kept tour is a place of the list, standing at the tour's start.
+    expect(await findRow(orm, CollectionPlaces, { id: tour.id })).toMatchObject({
+      collection_id: f.list.id,
+      owner_id: f.owner.id,
+      route_geometry: JSON.stringify(LINE),
+      lat: LINE[0][0],
+      lng: LINE[0][1],
+      status: 'idea',
+    });
     const points = JSON.parse(stored?.waypoints ?? '[]') as Array<Record<string, unknown>>;
     expect(points.map((point) => [point.role, point.sequence])).toEqual([
       ['start', 0],
@@ -195,7 +204,7 @@ describe('CollectionToursService', () => {
     const f = await fixture();
     const first = await keep(f, 'First');
     const second = await keep(f, 'Second');
-    await updateRows(orm, CollectionTours, { id: first.id }, { created_at: '2020-01-01 00:00:00' });
+    await updateRows(orm, CollectionPlaces, { id: first.id }, { created_at: '2020-01-01 00:00:00' });
     expect((await service.list(f.viewer.id, f.list.id)).tours.map((tour) => tour.id)).toEqual([second.id, first.id]);
     expect(await refusal(service.list(f.outsider.id, f.list.id))).toEqual({
       status: 404,
@@ -207,7 +216,7 @@ describe('CollectionToursService', () => {
     const f = await fixture();
     const ridge = await keep(f);
     const lineless = await keep(f, 'Lineless');
-    await updateRows(orm, CollectionTours, { id: lineless.id }, { route_geometry: null });
+    await updateRows(orm, CollectionPlaces, { id: lineless.id }, { route_geometry: null });
     const { tours } = await service.mapLines(f.viewer.id, f.list.id);
     expect(tours).toEqual([
       {
@@ -372,7 +381,7 @@ describe('CollectionToursService', () => {
   it('LIB3-SVC-010: a tour type switched off since cannot be taken into a trip', async () => {
     const f = await fixture();
     const kept = await keep(f);
-    await updateRows(orm, CollectionTours, { id: kept.id }, { tourTypeRef: 'food' });
+    await updateRows(orm, CollectionTours, { collectionPlace: kept.id }, { tourTypeRef: 'food' });
     const before = await countRows(orm, Places);
     const refused = await refusal(
       service.takeOver(String(f.next.id), f.owner.id, {
@@ -401,6 +410,7 @@ describe('CollectionToursService', () => {
     await service.remove(f.owner.id, f.list.id, kept.id);
     expect(t.realtime.broadcastToUserMock).toHaveBeenCalled();
     expect(await countRows(orm, CollectionTours)).toBe(0);
+    expect(await findRow(orm, CollectionPlaces, { id: kept.id })).toBeNull();
     expect(await findRow(orm, Places, { id: made.tour.place_id })).not.toBeNull();
     expect(await refusal(service.remove(f.owner.id, f.list.id, kept.id))).toEqual({
       status: 404,

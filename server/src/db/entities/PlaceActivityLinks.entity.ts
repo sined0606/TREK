@@ -50,7 +50,7 @@ export const PlaceActivityLinksSchema = defineEntity({
     tour_place_id: p.integer().nullable().persist(false).index('idx_place_activity_links_tour_place_id'),
     collectionPlace: () => p.manyToOne(CollectionPlaces).ref().deleteRule('cascade').nullable().hidden(),
     collection_place_id: p.integer().nullable().persist(false),
-    collectionTour: () => p.manyToOne(CollectionTours).ref().deleteRule('cascade').nullable().hidden().index('idx_place_activity_links_collection_tour_id'),
+    collectionTour: () => p.manyToOne(CollectionTours).ref().joinColumn('collection_tour_id').deleteRule('cascade').nullable().hidden().index('idx_place_activity_links_collection_tour_id'),
     collection_tour_id: p.integer().nullable().persist(false).index('idx_place_activity_links_collection_tour_id'),
     linked_by: p.integer().nullable().persist(false).index('idx_place_activity_links_linked_by'),
     created_at: p.type(DbTimestampType).nullable().defaultRaw(`CURRENT_TIMESTAMP`),

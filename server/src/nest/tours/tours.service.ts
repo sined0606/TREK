@@ -535,9 +535,23 @@ export class ToursService {
     const tid = toRowId(tripId);
     if (tid === null) throw new NotFoundException('Tour not found');
     const copyId = await this.uow.transactional(async () =>
-      this.insertCopy(await read(), { tid, name }, { derivedFrom: null, sameTrip: false, takenOverFrom }),
+      this.insertFromKeptTour(tid, await read(), name, takenOverFrom),
     );
     return await this.announceCopy(tripId, copyId, socketId);
+  }
+
+  /**
+   * #2937: the write of {@link createFromKeptTour} alone, inside the caller's
+   * transaction, for a list's places copied into a trip together; the caller
+   * announces the new places and tours once the whole copy is committed.
+   */
+  async insertFromKeptTour(
+    tripId: number,
+    source: TourCopySource,
+    name: string,
+    takenOverFrom: TakenOverFrom,
+  ): Promise<number> {
+    return await this.insertCopy(source, { tid: tripId, name }, { derivedFrom: null, sameTrip: false, takenOverFrom });
   }
 
   /**

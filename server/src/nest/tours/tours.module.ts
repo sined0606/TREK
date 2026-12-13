@@ -15,6 +15,7 @@ import { Tours } from '../../db/entities/Tours.entity';
 import { AddonsModule } from '../addons/addons.module';
 import { AssignmentsDomainModule } from '../assignments/assignments-domain.module';
 import { CollectionsModule } from '../collections/collections.module';
+import { KEPT_TOUR_COPY } from '../collections/kept-tour-copy.interface';
 import { MapsModule } from '../maps/maps.module';
 import { McpSharedModule } from '../mcp-shared/mcp-shared.module';
 import { NotificationsModule } from '../notifications/notifications.module';
@@ -245,6 +246,8 @@ import { Module } from '@nestjs/common';
     TourActivitiesService,
     TourActivityStatsService,
     CollectionToursService,
+    // #2937: a list's kept tours copied into a trip as tours; the collections service looks it up at call time.
+    { provide: KEPT_TOUR_COPY, useExisting: CollectionToursService },
     TourPackingLinkService,
     WandererWatchService,
     WandererWatchJob,

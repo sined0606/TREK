@@ -8,6 +8,7 @@
  * of trip 5 whom the spy denies 'place_edit' and a viewer of the collection,
  * user 3 has no access to either.
  */
+import { CollectionPlaces } from '../../src/db/entities/CollectionPlaces.entity';
 import { CollectionTours } from '../../src/db/entities/CollectionTours.entity';
 import { DayAssignments } from '../../src/db/entities/DayAssignments.entity';
 import { Places } from '../../src/db/entities/Places.entity';
@@ -158,6 +159,7 @@ describe('Collection tours e2e (real guards + temp SQLite)', () => {
     realtime.broadcastMock.mockClear();
     realtime.broadcastToUserMock.mockClear();
     await deleteRows(orm, CollectionTours);
+    await deleteRows(orm, CollectionPlaces);
     await deleteRows(orm, DayAssignments);
     await deleteRows(orm, Places);
   });
@@ -286,6 +288,45 @@ describe('Collection tours e2e (real guards + temp SQLite)', () => {
       .send({ ...body, collection_id: collectionId + 1000 });
     expect(wrongList.status).toBe(404);
     expect(await countRows(orm, Places, { trip: 6 })).toBe(0);
+  });
+
+  it('#2937: a kept tour is a place of its list, goes into a trip as a tour with its points, and a saved trip tour keeps its line', async () => {
+    const source = await createTour();
+    const kept = (await keep(source)).body.tour as { id: number };
+    await request(server)
+      .post('/api/addons/collections/places')
+      .set(as(OWNER))
+      .send({ collection_id: collectionId, name: 'Hut', lat: 46, lng: 10 });
+
+    const list = await request(server).get(`/api/addons/collections/${collectionId}`).set(as(MEMBER));
+    expect(list.status).toBe(200);
+    expect(list.body.collection.place_count).toBe(2);
+    const places = list.body.places as Array<{ id: number; name: string; tour_place_id?: number | null; lat: number }>;
+    expect(places.find((place) => place.id === kept.id)).toMatchObject({ tour_place_id: kept.id, lat: 47, lng: 11 });
+    expect(places.find((place) => place.name === 'Hut')?.tour_place_id).toBeNull();
+
+    realtime.broadcastMock.mockClear();
+    const copied = await request(server)
+      .post('/api/addons/collections/copy-to-trip')
+      .set(as(OWNER))
+      .send({ trip_id: 6, place_ids: [kept.id] });
+    expect(copied.status).toBe(200);
+    expect(copied.body.copied).toBe(1);
+    const madeId = copied.body.created[0].id as number;
+    expect(await findRow(orm, Places, { id: madeId })).toMatchObject({ name: 'Ridge walk', lat: 47, lng: 11 });
+    expect(await countRows(orm, TourWaypoints, { place: madeId })).toBe(3);
+    expect(realtime.broadcastMock).toHaveBeenCalledWith(6, 'tours:changed', { placeIds: [madeId] }, undefined);
+
+    const saved = await request(server)
+      .post('/api/addons/collections/places/from-trip')
+      .set(as(OWNER))
+      .send({ collection_id: collectionId, source_trip_id: 5, source_place_id: source, force: true });
+    expect(saved.status).toBe(200);
+    expect(saved.body.place).toMatchObject({ name: 'Ridge walk', lat: 47, lng: 11 });
+    expect(saved.body.place.tour_place_id).toBe(saved.body.place.id);
+    const tours = await request(server).get(`/api/addons/collections/${collectionId}/tours`).set(as(OWNER));
+    expect(tours.body.tours).toHaveLength(2);
+    expect(tours.body.tours.every((tour: { has_line: boolean }) => tour.has_line)).toBe(true);
   });
 
   it('removes a kept tour for the owner only, and answers malformed ids, sessions and addons as the guards do', async () => {

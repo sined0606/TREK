@@ -132,6 +132,7 @@ describe('filePlaceOf', () => {
     category_name: 'Restaurant',
     category_color: '#ff0000',
     category_icon: 'utensils',
+    tour_place_id: null,
   };
 
   it('COLLECTIONS-HELPERS-008: a saved place as the list file carries it: no ids, the category by name, the labels given', () => {

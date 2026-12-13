@@ -917,7 +917,7 @@ export function RULE11_referencedColumns(metadata: EntityMetadata[]): Referenced
       if (!isOwningToOne(prop)) continue;
       const targetMeta = metadata.find((m) => m.className === prop.type);
       if (!targetMeta) continue; // unresolved relation target — nothing this rule can compare against
-      const targetPk = targetMeta.getPrimaryProps().flatMap((pk) => pk.fieldNames);
+      const targetPk = targetMeta.props.filter((pk) => pk.primary).flatMap((pk) => pk.fieldNames); // RULE5 renames them
       const referenced = prop.referencedColumnNames ?? [];
       const matchesTargetPk = referenced.length === targetPk.length && referenced.every((column, i) => column === targetPk[i]);
       if (matchesTargetPk) continue;

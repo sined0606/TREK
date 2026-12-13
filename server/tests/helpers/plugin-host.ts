@@ -134,7 +134,7 @@ import {
   createTestPackingTemplateCategoriesRepo,
   createTestPackingTemplateItemsRepo,
 } from './packing-repos';
-import { passThroughPlaceChanges } from './place-changes';
+import { passThroughKeptTours, passThroughPlaceChanges } from './place-changes';
 import { buildPlaceImportService } from './place-import';
 import { createTestVacayHolidayCalendarsRepo, createTestSchoolHolidayRegionsRepo } from './school-holidays-repos';
 import { createTestShareTokensRepo, createTestPluginsRepo, createTestPluginUserErasureQueueRepo } from './share-repos';
@@ -226,7 +226,7 @@ export async function createPluginRpcHostParts(
   const generalStorage = makeStorageFixture('').storage;
   const appSettings = (await sharedTestOrm(db)).repo(AppSettings);
   const usersRepo = (await sharedTestOrm(db)).repo(Users);
-  // Plan 3j Task 3 — `PluginRpcHostFactory`'s `audit` callback and `HostSurfaceRpc`'s
+  // Plan 3j Task 3 â€” `PluginRpcHostFactory`'s `audit` callback and `HostSurfaceRpc`'s
   // `budgetFor` calls now take `PluginCapabilityAuditRepository`, not a raw connection.
   const pluginAuditRepo = (await sharedTestOrm(db)).repo(PluginCapabilityAudit);
   const permissions = new PermissionsService(await createTestAppSettingsRepo(db), await createTestUnitOfWork(db));
@@ -348,14 +348,14 @@ export async function createPluginRpcHostParts(
       await createTestJourneyPhotosRepo(db),
     ),
     await createTestUnitOfWork(db),
-    // Plan 3g Task 1 — the constructor-ripple fix (R9): four journey-owned
+    // Plan 3g Task 1 â€” the constructor-ripple fix (R9): four journey-owned
     // repositories + the already-shared `TripsRepository` (AP1/`getTitle`).
     await createTestJourneysRepo(db),
     await createTestJourneyContributorsRepo(db),
     await createTestJourneyTripsRepo(db),
     await createTestJourneyEntriesRepo(db),
     await createTestTripsRepo(db),
-    // Plan 3g Task 2 — a genuine follow-up constructor-ripple (git status
+    // Plan 3g Task 2 â€” a genuine follow-up constructor-ripple (git status
     // confirmed this file clean before editing, per the task brief's own
     // allowance): `JourneyPhotosRepository`/`JourneyEntryPhotosRepository`
     // (the photos surface, JG19/JG87-116) + `PlacesRepository` (JG44's
@@ -497,6 +497,7 @@ export async function createPluginRpcHostParts(
     buildPlaceImportService(),
     places,
     passThroughPlaceChanges(),
+    passThroughKeptTours(), // KeptToursBridge: no tours module here, so a kept tour goes as the place it also is
   );
   // After accommodations: a hotel booking writes the stay's day stop through it.
   const reservations = new ReservationsService(
@@ -571,10 +572,10 @@ export async function createPluginRpcHostParts(
     await createTestTripMembersRepo(db),
     usersRepo,
   );
-  // Plan 3j Task 1 — PluginGuards' own role lookup (PG3/PG4) now goes
+  // Plan 3j Task 1 â€” PluginGuards' own role lookup (PG3/PG4) now goes
   // through UsersRepository.getRole; `usersRepo` above is the same
   // sharedTestOrm-backed repository every other service in this file uses.
-  // Plan 4 Task 2 — PluginGuards' own canAccessTrip delegate is now
+  // Plan 4 Task 2 â€” PluginGuards' own canAccessTrip delegate is now
   // TripsRepository.findAccessible directly, in the same constructor slot.
   const guards = new PluginGuards(await createTestTripsRepo(db), permissions, addons, usersRepo);
 
@@ -625,7 +626,7 @@ export async function createPluginRpcHostParts(
     new VacayRpc(vacay, guards),
     // The photo half needs storage plus the allowed-types setting and the EXIF
     // backfill; none of the tests on this harness write bytes, so they are stubs.
-    // SV8 (Plan 3i, R-survivors) — JournalRpc's demo-mode gate (addEntryPhoto)
+    // SV8 (Plan 3i, R-survivors) â€” JournalRpc's demo-mode gate (addEntryPhoto)
     // now injects DemoService, the same shared primitive mcp-test-controllers.ts
     // wires into the 4 *.mcp.ts survivor sites.
     new JournalRpc(
@@ -638,9 +639,9 @@ export async function createPluginRpcHostParts(
     ),
     new CollectionsRpc(collections, guards),
     new DbRpc(new PluginUserSettingsService(pluginOrm.repo(PluginSettingsFields), pluginOrm.repo(PluginUserConfig))),
-    // Plan 3j Task 5 — MetaRpc's own MR1–MR9 conversion: PluginEntityMetadata plus
+    // Plan 3j Task 5 â€” MetaRpc's own MR1â€“MR9 conversion: PluginEntityMetadata plus
     // one typed trip-id read per entity table (R12's dispatch, no interpolation).
-    // Plan 4 Task 2 — MetaRpc's own DatabaseService param is gone: canAccessTrip
+    // Plan 4 Task 2 â€” MetaRpc's own DatabaseService param is gone: canAccessTrip
     // now reads through the TripsRepository it already injects below.
     new MetaRpc(
       guards,
@@ -652,9 +653,9 @@ export async function createPluginRpcHostParts(
       await createTestDayAccommodationsRepo(db),
       await createTestUnitOfWork(db),
     ),
-    // Plan 3j Task 5 — HostSurfaceRpc's own HR1/HR5–HR9 conversion: the plugin-visible
+    // Plan 3j Task 5 â€” HostSurfaceRpc's own HR1/HR5â€“HR9 conversion: the plugin-visible
     // user row, the bilateral trip-sharing gate, and its own scheduler.set/cancel.
-    // Plan 4 Task 2 — its own DatabaseService param is gone the same way MetaRpc's is.
+    // Plan 4 Task 2 â€” its own DatabaseService param is gone the same way MetaRpc's is.
     new HostSurfaceRpc(
       realtime,
       notifications,
@@ -686,7 +687,7 @@ export async function createPluginRuntime(
   registry?: PluginRegistryService,
 ): Promise<PluginRuntimeService> {
   // The SAME shared ORM `createPluginRpcHostFactory` builds `permissions` from
-  // (via createTestAppSettingsRepo/createTestUnitOfWork) — one MikroORM.init
+  // (via createTestAppSettingsRepo/createTestUnitOfWork) â€” one MikroORM.init
   // per handle (task-1-2-rereview.md M-A), not a second one just for
   // AuditService. Passing this ORM as PluginRuntimeService's last arg is what
   // makes D6's request-context wrapper (task-2-review.md C3) fork from the em
@@ -696,7 +697,7 @@ export async function createPluginRuntime(
     new AuditService(orm.repo(AuditLog), orm.repo(Users)),
     await createTestAddonsService(db),
     new PluginUserSettingsService(orm.repo(PluginSettingsFields), orm.repo(PluginUserConfig)),
-    // Plan 3j Task 2 — PR1-PR53's own tables, all repository-backed now.
+    // Plan 3j Task 2 â€” PR1-PR53's own tables, all repository-backed now.
     orm.repo(Plugins),
     orm.repo(PluginErrorLog),
     orm.repo(PluginScheduledTasks),
@@ -712,7 +713,7 @@ export async function createPluginRuntime(
     orm.repo(PluginCapabilityAudit),
     orm.repo(Settings),
     orm.repo(NotificationChannelPreferences),
-    // Plan 4 Task 4: `uow` is no longer `@Optional()` — ordered ahead of
+    // Plan 4 Task 4: `uow` is no longer `@Optional()` â€” ordered ahead of
     // `registry?`/`hostFactory?` (TypeScript forbids a required parameter
     // after an optional one), matching the real constructor's own order.
     await createTestUnitOfWork(db),

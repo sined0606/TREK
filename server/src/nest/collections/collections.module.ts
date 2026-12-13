@@ -30,6 +30,7 @@ import { MAX_COVER_SIZE } from './collections.controller';
 import { CollectionsMcp } from './collections.mcp';
 import { CollectionsRpc } from './collections.rpc';
 import { CollectionsService } from './collections.service';
+import { KeptToursBridge } from './kept-tours-bridge.service';
 import { MikroOrmModule } from '@mikro-orm/nestjs';
 import { Module } from '@nestjs/common';
 import { MulterModule } from '@nestjs/platform-express';
@@ -84,6 +85,7 @@ import { MulterModule } from '@nestjs/platform-express';
   controllers: [CollectionsController],
   providers: [
     CollectionsService,
+    KeptToursBridge,
     CollectionsItemsService,
     CollectionsPlacesPageService,
     CollectionsMcp,

@@ -3,13 +3,7 @@
 import type { InsertOptional } from './columns';
 
 export interface CollectionToursTable {
-  id: InsertOptional<number>;
-  collection_id: number;
-  saved_by: InsertOptional<number | null>;
-  name: string;
-  description: InsertOptional<string | null>;
-  website: InsertOptional<string | null>;
-  route_geometry: InsertOptional<string | null>;
+  collection_place_id: InsertOptional<number>;
   waypoints: string;
   tour_type: string;
   distance: InsertOptional<number | null>;
@@ -40,6 +34,5 @@ export interface CollectionToursTable {
   track_ended_at: InsertOptional<string | null>;
   source_trip_title: string;
   source_tour_name: string;
-  created_at: InsertOptional<string>;
   ski_options: InsertOptional<string | null>;
 }

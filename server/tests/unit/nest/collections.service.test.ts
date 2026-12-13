@@ -56,7 +56,7 @@ import { Places } from '../../../src/db/entities/Places.entity';
 import { Tags } from '../../../src/db/entities/Tags.entity';
 import { Users } from '../../../src/db/entities/Users.entity';
 import { FakeRealtimeService } from '../../helpers/fake-realtime';
-import { passThroughPlaceChanges } from '../../helpers/place-changes';
+import { passThroughKeptTours, passThroughPlaceChanges } from '../../helpers/place-changes';
 
 const realtime = new FakeRealtimeService();
 const broadcastToUser = realtime.broadcastToUserMock;
@@ -134,7 +134,7 @@ beforeAll(async () => {
     tripsRepoForSpy, await createTestTripMembersRepo(testDb),
     await createTestPlacesRepo(testDb), await createTestPlaceRatingsRepo(testDb),
     await createTestTagsRepo(testDb), await createTestUsersRepo(testDb), buildPlaceImportService(),
-    placesHooks as never, passThroughPlaceChanges(),
+    placesHooks as never, passThroughPlaceChanges(), passThroughKeptTours(),
   );
   photoCache = new PlacePhotoCacheService(
     makeStorageFixture('photos/google/').storage,

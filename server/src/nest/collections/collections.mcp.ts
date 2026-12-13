@@ -436,7 +436,7 @@ export class CollectionsMcp {
   @Tool({
     name: 'copy_collection_places_to_trip',
     description:
-      "Copy one or more saved collection places into a trip (dedup precheck on the server). Ratings (#1435) travel into the trip; trip members keep voting there. A saved place's notes and tags stay in the list unless asked for: include_notes: true copies the notes, tag_ids names the tags (of those the places carry) to bring, each as a tag of the trip, reusing a trip tag of the same name. Without either field, neither is copied. The list's own tags (its labels) come along the same way: label_ids names the ones to bring, where the places carry them, each as a tag of the trip; the trip tag and the list tag are separate from then on. Requires edit access to the target trip.",
+      "Copy one or more saved collection places into a trip (dedup precheck on the server). Ratings (#1435) travel into the trip; trip members keep voting there. A saved place's notes and tags stay in the list unless asked for: include_notes: true copies the notes, tag_ids names the tags (of those the places carry) to bring, each as a tag of the trip, reusing a trip tag of the same name. Without either field, neither is copied. The list's own tags (its labels) come along the same way: label_ids names the ones to bring, where the places carry them, each as a tag of the trip; the trip tag and the list tag are separate from then on. A place that is a kept tour (tour_place_id set) goes in as a tour of the trip, with its line and control points, where the trip has Tours on. Requires edit access to the target trip.",
     inputSchema: collectionCopyToTripRequestSchema.shape,
     annotations: TOOL_ANNOTATIONS_NON_IDEMPOTENT,
     when: collectionsAddonOn,

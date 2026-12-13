@@ -3,6 +3,7 @@ import { CollectionTours } from '../../db/entities/CollectionTours.entity';
 import type { CollectionTourRow, CollectionToursRepository } from '../../db/repositories/CollectionTours.repository';
 import { AddonsService } from '../addons/addons.service';
 import { CollectionsService } from '../collections/collections.service';
+import type { KeepFromTrip, KeptTourCopyPort } from '../collections/kept-tour-copy.interface';
 import { DomainError } from '../common/domain-error';
 import { UnitOfWork } from '../database/unit-of-work';
 import { PermissionsService } from '../permissions/permissions.service';
@@ -48,7 +49,7 @@ const tourNotFound = () => new DomainError(404, 'Tour not found', { code: 'tour_
  * `place_edit`, which the caller's guard checks. Both addons have to be on.
  */
 @Injectable()
-export class CollectionToursService {
+export class CollectionToursService implements KeptTourCopyPort {
   constructor(
     @InjectRepository(CollectionTours) private readonly kept: CollectionToursRepository,
     private readonly collections: CollectionsService,
@@ -104,12 +105,13 @@ export class CollectionToursService {
     const [trip] = await this.kept.targetTrips([body.source_trip_id]);
     if (!trip) throw tourNotFound();
     const id = await this.uow.transactional(async () => {
-      const source = await this.tours.readCopySource(body.source_trip_id, body.source_place_id);
-      // A tour with neither a line nor points has nothing a later tour could be made from.
-      if (!source || !copyStart(source)) throw tourNotFound();
-      return await this.kept.insertSnapshot(
-        keptTourSnapshot(source, { collectionId, userId, name: body.name ?? source.name, tripTitle: trip.title }),
-      );
+      const kept = await this.keepSource(body.source_trip_id, body.source_place_id, trip.title, {
+        collectionId,
+        userId,
+        name: body.name,
+      });
+      if (kept === null) throw tourNotFound();
+      return kept;
     });
     await this.collections.notifyCollectionUsers(collectionId, socketId);
     return { tour: keptTourItem(await this.found(collectionId, id)) };
@@ -155,6 +157,60 @@ export class CollectionToursService {
       body.name ?? chosen.name,
       { tripTitle: chosen.source_trip_title, tourName: chosen.source_tour_name },
       socketId,
+    );
+  }
+
+  /**
+   * #2937: a list's places copied into a trip together; a kept tour among them
+   * becomes a tour of the trip with all its points, inside the copy's own
+   * transaction. The copy has checked the list and the trip already. A trip
+   * with Tours off shows no tours, so there it stays the place it also is.
+   */
+  async copyIntoTrip(
+    tripId: number,
+    collectionId: number,
+    collectionPlaceId: number,
+    name: string,
+  ): Promise<number | null> {
+    if (!(await this.addons.isEnabledForTrip(tripId, ADDON_IDS.TOURS))) return null;
+    const kept = await this.found(collectionId, collectionPlaceId);
+    // A savepoint inside the copy's transaction, so the place and its tour are one write either way.
+    return await this.uow.transactional(() =>
+      this.tours.insertFromKeptTour(tripId, keptTourCopySource(kept, true), name, {
+        tripTitle: kept.source_trip_title,
+        tourName: kept.source_tour_name,
+      }),
+    );
+  }
+
+  /**
+   * #2937: a trip's places saved into a list together; a tour among them is
+   * kept whole, inside the save's own transaction. The save has checked the
+   * list and the trip already; a trip with Tours off has no tours to keep.
+   */
+  async keepFromTrip(keep: KeepFromTrip): Promise<number | null> {
+    if (!(await this.addons.isEnabledForTrip(keep.tripId, ADDON_IDS.TOURS))) return null;
+    const [trip] = await this.kept.targetTrips([keep.tripId]);
+    if (!trip) return null;
+    // A savepoint inside the save's transaction, so the place and its tour are one write either way.
+    return await this.uow.transactional(() => this.keepSource(keep.tripId, keep.placeId, trip.title, keep));
+  }
+
+  /**
+   * Keeps a tour of a trip in a list and answers the new place's id; null when
+   * the place is no tour of that trip, or one with neither a line nor points,
+   * which has nothing a later tour could be made from.
+   */
+  private async keepSource(
+    tripId: number,
+    placeId: number,
+    tripTitle: string,
+    keep: { collectionId: number; userId: number; name?: string | null },
+  ): Promise<number | null> {
+    const source = await this.tours.readCopySource(tripId, placeId);
+    if (!source || !copyStart(source)) return null;
+    return await this.kept.insertSnapshot(
+      keptTourSnapshot(source, { ...keep, name: keep.name ?? source.name, tripTitle }),
     );
   }
 

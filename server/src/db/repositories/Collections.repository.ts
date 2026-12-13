@@ -58,6 +58,8 @@ export interface CollectionPlaceRow {
   category_name: string | null;
   category_color: string | null;
   category_icon: string | null;
+  /** The place's own id when it is a kept tour (it has a tour facet), as a trip place's `tour_place_id`; else null. */
+  tour_place_id: number | null;
 }
 
 type CollectionsKyselyDB = Pick<DB, 'collections'>;
@@ -73,7 +75,7 @@ type CollectionsInsertKyselyDB = Pick<DB, 'collections'>;
 
 type CollectionIdsKyselyDB = Pick<DB, 'collections' | 'collection_members'>;
 
-type CollectionPlacesReadKyselyDB = Pick<DB, 'collection_places' | 'categories'>;
+type CollectionPlacesReadKyselyDB = Pick<DB, 'collection_places' | 'categories' | 'collection_tours'>;
 
 /**
  * CL23's insert table: it binds `INSERT INTO collection_places (21 cols)`
@@ -341,6 +343,7 @@ export class CollectionsRepository extends TrekRepository<Collections> {
     return await this.placesReadDb()
       .selectFrom('collection_places as cp')
       .leftJoin('categories as c', 'c.id', 'cp.category_id')
+      .leftJoin('collection_tours as kt', 'kt.collection_place_id', 'cp.id')
       .select([
         'cp.id',
         'cp.collection_id',
@@ -371,6 +374,7 @@ export class CollectionsRepository extends TrekRepository<Collections> {
         'c.name as category_name',
         'c.color as category_color',
         'c.icon as category_icon',
+        'kt.collection_place_id as tour_place_id',
       ])
       .where('cp.id', '=', id)
       .executeTakeFirst();
@@ -388,6 +392,7 @@ export class CollectionsRepository extends TrekRepository<Collections> {
     return await this.placesReadDb()
       .selectFrom('collection_places as cp')
       .leftJoin('categories as c', 'c.id', 'cp.category_id')
+      .leftJoin('collection_tours as kt', 'kt.collection_place_id', 'cp.id')
       .select([
         'cp.id',
         'cp.collection_id',
@@ -418,6 +423,7 @@ export class CollectionsRepository extends TrekRepository<Collections> {
         'c.name as category_name',
         'c.color as category_color',
         'c.icon as category_icon',
+        'kt.collection_place_id as tour_place_id',
       ])
       .where('cp.collection_id', '=', collectionId)
       .orderBy((eb) => eb.fn.coalesce('cp.sort_order', eb.val(0)))

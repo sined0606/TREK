@@ -2,6 +2,7 @@ import { DomainError } from '../common/domain-error';
 import { restTripEvents, type TripBroadcast, type TripEventSink } from '../common/trip-writer';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@mikro-orm/nestjs';
+import { KeptToursBridge } from './kept-tours-bridge.service';
 import { PermissionsService } from '../permissions/permissions.service';
 import { RealtimeService } from '../realtime/realtime.service';
 import { PlacesService } from '../places/places.service';
@@ -72,8 +73,8 @@ import { PlaceImportService, type ExportedCollectionFile } from '../place-import
 import { UnitOfWork } from '../database/unit-of-work';
 import { PlaceCopiesSlot, setsCopyFacts, type FollowCopies, type PlaceCopyChanges } from '../common/place-copies.port';
 import {
-  collectionFileOf, filePlaceOf, groupByPid, hydratedPlaceOf, parseLinks, placeWriteOf, placeOrderOf, serializeLinks, tagKeyOf, tripDedupSet,
-  tagsToCarry, tripPlaceFields, tripTagIdsOf,
+  collectionFileOf, dedupCandidateOf, filePlaceOf, groupByPid, hydratedPlaceOf, parseLinks, placeWriteOf, placeOrderOf, serializeLinks, tagKeyOf,
+  tagsToCarry, tripDedupSet, tripPlaceFields, tripTagIdsOf,
 } from './collections.helpers';
 
 // Errors: a DomainError carrying a status; TrekExceptionFilter maps it to that code with an `{ error }` body.
@@ -123,6 +124,7 @@ export class CollectionsService {
     private readonly placeImport: PlaceImportService,
     private readonly places: PlacesService, // the journey hook of every place copyToTrip adds
     private readonly changes: PlaceChangesService, // PLC-14: the history of every details write, in its transaction
+    private readonly keptTours: KeptToursBridge, // #2937: a trip's tour is kept whole, and a kept tour copied as a tour
   ) {}
 
   /** The other copies of a place follow an edit (the places library registers here). */
@@ -701,7 +703,8 @@ export class CollectionsService {
       // ratings come along, so nobody harvests votes from a trip they cannot open. R6's two-layer
       // order: assertCanEdit (the entry guard, above) ran FIRST; the trip-access check (AP1) SECOND.
       const source = await this.verifiedSource(userId, body.source_trip_id, body.source_place_id);
-      const id = await this.collectionPlaces.insertSavedPlace({
+      const id = (source && await this.keptTours.keepFromTrip({ ...source, collectionId: body.collection_id, userId }))
+        ?? await this.collectionPlaces.insertSavedPlace({
         collection_id: body.collection_id, owner_id: ownerId, saved_by: userId,
         name: body.name, description: body.description ?? null, lat: body.lat ?? null, lng: body.lng ?? null, address: body.address ?? null,
         category_id: body.category_id ?? null, price: body.price ?? null, currency: body.currency ?? null, notes: body.notes ?? null,
@@ -790,27 +793,17 @@ export class CollectionsService {
       for (const placeId of placeIds) {
         const p = await this.tripPlaces.findInTrip(placeId, tripId);
         if (!p) continue;
-        const name = p.name;
-        const lat = p.lat ?? null;
-        const lng = p.lng ?? null;
-        // The provider ids go with it: they are already carried into the insert
-        // below, so leaving them out here would recognise less than the row that
-        // gets written knows about.
-        const candidate = {
-          name, lat, lng,
-          google_place_id: p.google_place_id ?? null,
-          google_ftid: p.google_ftid ?? null,
-          osm_id: p.osm_id ?? null,
-        };
-        if (!force && await this.findDuplicateCollectionPlace(collectionId, candidate)) {
-          skipped.push({ id: placeId, name });
+        if (!force && await this.findDuplicateCollectionPlace(collectionId, dedupCandidateOf(p))) {
+          skipped.push({ id: placeId, name: p.name });
           continue;
         }
-        // savePlace's insert (CL42), with `status`/`links` as the legacy literals ('idea'/null).
-        const newId = await this.collectionPlaces.insertSavedPlace({
-          collection_id: collectionId, owner_id: ownerId, saved_by: userId, ...tripPlaceFields(p),
-          status: 'idea', source_trip_id: tripId, source_place_id: placeId, links: null, sort_order: sortOrder++,
-        });
+        // A tour is kept whole (#2937), after the places before it; else savePlace's insert (CL42) with 'idea'/null.
+        const newId = await this.keptTours.keepOrSave({ tripId, placeId, collectionId, userId }, () =>
+          this.collectionPlaces.insertSavedPlace({
+            collection_id: collectionId, owner_id: ownerId, saved_by: userId, ...tripPlaceFields(p),
+            status: 'idea', source_trip_id: tripId, source_place_id: placeId, links: null, sort_order: sortOrder,
+          }));
+        sortOrder++;
         await this.copyTripRatings(placeId, newId, collectionId);
         copied++;
       }
@@ -1052,6 +1045,7 @@ export class CollectionsService {
 
     const created: CollectionCopyToTripResponse['created'] = []; // each new trip place by the saved place it came from
     const skipped: { id: number; name: string }[] = [];
+    const tours: number[] = []; // #2937: the new trip places that are tours, made from kept ones
     // The whole copy is one logical write — atomic since the post-fold quirk pass.
     await this.uow.transactional(async () => {
       if (carried) for (const t of await this.tags.listByTrip(body.trip_id)) tripTags.set(tagKeyOf(t.name), t.id);
@@ -1062,13 +1056,14 @@ export class CollectionsService {
           continue;
         }
         // CL64: a cross-domain write into `places`, behind the trip-access and permission checks above.
-        const newPlaceId = await this.tripPlaces.insertFromCollectionPlace({
+        const { id: newPlaceId, tour } = await this.keptTours.intoTrip(body.trip_id, s, () => this.tripPlaces.insertFromCollectionPlace({
           trip_id: body.trip_id, name: s.name, description: s.description, lat: s.lat, lng: s.lng,
           address: s.address, category_id: s.category_id, price: s.price, currency: s.currency,
           notes: body.include_notes === true ? s.notes : null, // a note stays in the list unless asked for (D9)
           image_url: s.image_url, google_place_id: s.google_place_id, google_ftid: s.google_ftid,
           website: s.website, phone: s.phone, osm_id: s.osm_id,
-        });
+        }));
+        if (tour) tours.push(newPlaceId);
         const tagIds = await tripTagIdsOf(carried?.[s.id] ?? [], tripTags, async (name, color) =>
           (await this.tags.createTag({ user_id: userId, trip_id: body.trip_id, name, color })).id);
         await this.tags.insertIgnore(newPlaceId, tagIds);
@@ -1080,6 +1075,7 @@ export class CollectionsService {
       }
     });
     if (tripTags.size > tagsBefore) events.emit('tripTags:changed', {});
+    if (tours.length > 0) events.emitAll('tours:changed', { placeIds: tours }); // the sender loads them too
     const rows = await Promise.all(created.map(({ id }) => this.tripPlaces.findWithTagsAndRatings(id))); // reads only
     for (const [i, place] of rows.entries()) {
       if (place) events.emit('place:created', { place }); // as the place routes send it

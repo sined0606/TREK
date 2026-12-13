@@ -159,13 +159,14 @@ export class PlaceActivityLinksRepository extends TrekRepository<PlaceActivityLi
     return row !== undefined;
   }
 
-  /** Whether `tourId` is a tour kept in the list. */
+  /** Whether `tourId` is a tour kept in the list: the id of a place of it with a tour facet. */
   async keptTourInList(collectionId: number, tourId: number): Promise<boolean> {
     const row = await this.db()
-      .selectFrom('collection_tours')
-      .select('id')
-      .where('id', '=', tourId)
-      .where('collection_id', '=', collectionId)
+      .selectFrom('collection_tours as ct')
+      .innerJoin('collection_places as kp', 'kp.id', 'ct.collection_place_id')
+      .select('kp.id')
+      .where('kp.id', '=', tourId)
+      .where('kp.collection_id', '=', collectionId)
       .executeTakeFirst();
     return row !== undefined;
   }
@@ -322,21 +323,22 @@ export class PlaceActivityLinksRepository extends TrekRepository<PlaceActivityLi
     const rows = await this.db()
       .selectFrom('place_activity_links as l')
       .innerJoin('collection_places as cp', 'cp.id', 'l.collection_place_id')
-      .innerJoin('collection_tours as ct', (join) =>
-        join.onRef('ct.id', '=', 'l.collection_tour_id').onRef('ct.collection_id', '=', 'cp.collection_id'),
+      .innerJoin('collection_tours as ct', 'ct.collection_place_id', 'l.collection_tour_id')
+      .innerJoin('collection_places as kp', (join) =>
+        join.onRef('kp.id', '=', 'ct.collection_place_id').onRef('kp.collection_id', '=', 'cp.collection_id'),
       )
-      .innerJoin('collections as c', 'c.id', 'ct.collection_id')
+      .innerJoin('collections as c', 'c.id', 'kp.collection_id')
       .select([
         'l.collection_place_id as source_id',
-        'ct.collection_id',
+        'kp.collection_id',
         'c.name as collection_name',
-        'ct.id as collection_tour_id',
-        'ct.name as title',
+        'kp.id as collection_tour_id',
+        'kp.name as title',
         'ct.tour_type',
       ])
       .where('l.collection_place_id', 'in', idsOrNone(collectionPlaceIds))
-      .orderBy((eb) => eb.fn<string>('lower', ['ct.name']))
-      .orderBy('ct.id')
+      .orderBy((eb) => eb.fn<string>('lower', ['kp.name']))
+      .orderBy('kp.id')
       .execute();
     return rows.map((row) => ({ ...row, source_id: Number(row.source_id) }));
   }
@@ -345,17 +347,18 @@ export class PlaceActivityLinksRepository extends TrekRepository<PlaceActivityLi
   async keptTours(collectionId: number): Promise<ActivityKeptTourRow[]> {
     const rows = await this.db()
       .selectFrom('collection_tours as ct')
-      .innerJoin('collections as c', 'c.id', 'ct.collection_id')
+      .innerJoin('collection_places as kp', 'kp.id', 'ct.collection_place_id')
+      .innerJoin('collections as c', 'c.id', 'kp.collection_id')
       .select([
-        'ct.collection_id',
+        'kp.collection_id',
         'c.name as collection_name',
-        'ct.id as collection_tour_id',
-        'ct.name as title',
+        'kp.id as collection_tour_id',
+        'kp.name as title',
         'ct.tour_type',
       ])
-      .where('ct.collection_id', '=', collectionId)
-      .orderBy((eb) => eb.fn<string>('lower', ['ct.name']))
-      .orderBy('ct.id')
+      .where('kp.collection_id', '=', collectionId)
+      .orderBy((eb) => eb.fn<string>('lower', ['kp.name']))
+      .orderBy('kp.id')
       .execute();
     return rows.map((row) => ({ ...row, source_id: 0 }));
   }

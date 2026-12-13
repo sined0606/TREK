@@ -29,4 +29,5 @@ export interface CollectionPlacesTable {
   sort_order: InsertOptional<number | null>;
   created_at: InsertOptional<string | null>;
   updated_at: InsertOptional<string | null>;
+  route_geometry: InsertOptional<string | null>;
 }

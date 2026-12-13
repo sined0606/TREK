@@ -1,4 +1,3 @@
-import { CollectionTours } from '../../../src/db/entities/CollectionTours.entity';
 import { Places } from '../../../src/db/entities/Places.entity';
 import { TourChangeSteps } from '../../../src/db/entities/TourChangeSteps.entity';
 import { TourWaypoints } from '../../../src/db/entities/TourWaypoints.entity';
@@ -11,6 +10,7 @@ import { proposalIdOf } from '../../../src/nest/tours/tour-change-proposal';
 import { ToursWandererService } from '../../../src/nest/tours/tours-wanderer.service';
 import { WandererService } from '../../../src/nest/wanderer/wanderer.service';
 import { makeDayAssignment } from '../../helpers/factories/itinerary';
+import { makeKeptTour } from '../../helpers/factories/place-activities';
 import { makePlace } from '../../helpers/factories/places';
 import { createRow, deleteRows, updateRows } from '../../helpers/factories/rows';
 import { addTourWaypoints, linkTourPacking, makeTour, makeTourActivity } from '../../helpers/factories/tours';
@@ -214,15 +214,14 @@ async function recordedTrack(s: Scene, app: INestApplication): Promise<number> {
 
 /** The scene's collection keeping a hike of its own, with its line and its two points. */
 async function keptTour(s: Scene, app: INestApplication): Promise<void> {
-  const row = await createRow(ormOf(app), CollectionTours, {
-    collection: s.collection.id,
+  const row = await makeKeptTour(ormOf(app), s.collection.id, {
     name: `Kept ridge ${s.n}`,
     route_geometry: JSON.stringify(HIKE_LINE),
-    waypoints: JSON.stringify(hikeBody('').waypoints),
-    tourTypeRef: 'hike',
-    origin: 'trek',
-    source_trip_title: `Alps ${s.n}`,
-    source_tour_name: `Ridge ${s.n}`,
+    tour: {
+      waypoints: JSON.stringify(hikeBody('').waypoints),
+      source_trip_title: `Alps ${s.n}`,
+      source_tour_name: `Ridge ${s.n}`,
+    },
   });
   madeFor.set(s.n, row.id);
 }

@@ -1,7 +1,7 @@
 import { COLLECTION_TOUR_WAYPOINTS } from '../../db/json-columns';
 import type { CollectionTourInsert, CollectionTourRow } from '../../db/repositories/CollectionTours.repository';
 import { encodeJson } from '../../utils/json-column';
-import { copiedColumns, type TourCopySource } from './tour-copy.helpers';
+import { copiedColumns, copyStart, type TourCopySource } from './tour-copy.helpers';
 import { parseRouteGeometry, thinnedLine } from './tours.helpers';
 import {
   COLLECTION_TOUR_MAP_POINTS,
@@ -94,7 +94,8 @@ export function keptTourPoints(row: Pick<CollectionTourRow, 'waypoints'>): Colle
 /**
  * What saving a tour into a collection keeps of it: the whole tour as its
  * copy model reads it, under the name chosen, and the trip and tour it came
- * from as they are called now. A point standing for a place of the trip
+ * from as they are called now. Its place stands where it starts, as a copied
+ * tour's place does. A point standing for a place of the trip
  * stands for nothing outside it, so that link stays behind. The points are
  * checked against their column's shape as they are encoded; a point that
  * does not fit refuses the whole snapshot before anything is written.
@@ -104,8 +105,11 @@ export function keptTourSnapshot(
   keep: { collectionId: number; userId: number; name: string; tripTitle: string },
 ): CollectionTourInsert {
   const { facet } = source;
+  const start = copyStart(source);
   return {
     collection_id: keep.collectionId,
+    lat: start ? start[0] : null,
+    lng: start ? start[1] : null,
     saved_by: keep.userId,
     name: keep.name,
     description: source.description,

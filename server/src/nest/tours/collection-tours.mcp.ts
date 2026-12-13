@@ -50,7 +50,7 @@ export class CollectionToursMcp {
   @Tool({
     name: 'list_collection_tours',
     description:
-      'List the whole tours kept in a collection (a saved-places list), the newest first: name, type, distance in km, ascent and descent in metres, the planned times, how many control points it keeps, whether it has a line, the trip and tour it was saved from and who saved it. Each is an independent snapshot; later changes to the tour it came from do not reach it. Values a tour does not have stay null.',
+      "List the whole tours kept in a collection (a saved-places list), the newest first: name, type, distance in km, ascent and descent in metres, the planned times, how many control points it keeps, whether it has a line, the trip and tour it was saved from and who saved it. Each is an independent snapshot; later changes to the tour it came from do not reach it. Values a tour does not have stay null. Each kept tour is also a place of the collection, positioned at its start: its id is that place's id, the tour_place_id the collection's places carry.",
     inputSchema: { collection_id: idSchema.describe('The collection to read') },
     annotations: TOOL_ANNOTATIONS_READONLY,
     when: keptToursOn,
@@ -127,7 +127,7 @@ export class CollectionToursMcp {
   @Tool({
     name: 'delete_collection_tour',
     description:
-      'Remove a tour kept in a collection. Only the collection’s owner or an admin of it may. Tours already made from it in trips stay as they are.',
+      'Remove a tour kept in a collection. Only the collection’s owner or an admin of it may. The place of the collection it is goes with it. Tours already made from it in trips stay as they are.',
     inputSchema: {
       collection_id: idSchema.describe('The collection the tour is kept in'),
       collection_tour_id: idSchema.describe('The kept tour to remove'),

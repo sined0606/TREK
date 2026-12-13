@@ -1,21 +1,15 @@
-import { Collection, EntityRepositoryType, type Opt, type Ref, defineEntity, p } from '@mikro-orm/core';
+import { Collection, EntityRepositoryType, PrimaryKeyProp, type Ref, defineEntity, p } from '@mikro-orm/core';
 import { CollectionToursRepository } from '../repositories/CollectionTours.repository';
 import { DbTimestampType } from '../types';
-import { Collections } from './Collections.entity';
+import { CollectionPlaces } from './CollectionPlaces.entity';
 import { PlaceActivityLinks } from './PlaceActivityLinks.entity';
 import { TourTypes } from './TourTypes.entity';
-import { Users } from './Users.entity';
 
 export class CollectionTours {
   [EntityRepositoryType]?: CollectionToursRepository;
-  id!: number & Opt;
-  collection!: Ref<Collections>;
-  collection_id!: number;
-  saved_by?: number | null;
-  name!: string;
-  description?: string | null;
-  website?: string | null;
-  route_geometry?: string | null;
+  [PrimaryKeyProp]?: 'collectionPlace';
+  collectionPlace?: Ref<CollectionPlaces> | null;
+  collection_place_id?: number | null;
   waypoints!: string;
   tour_type!: string;
   distance?: number | null;
@@ -46,10 +40,8 @@ export class CollectionTours {
   track_ended_at?: string | null;
   source_trip_title!: string;
   source_tour_name!: string;
-  created_at!: string & Opt;
   ski_options?: string | null;
   tourTypeRef!: Ref<TourTypes>;
-  savedByRef?: Ref<Users> | null;
   place_activity_links_collection = new Collection<PlaceActivityLinks>(this);
 }
 
@@ -57,14 +49,8 @@ export const CollectionToursSchema = defineEntity({
   class: CollectionTours,
   repository: () => CollectionToursRepository,
   properties: {
-    id: p.integer().primary(),
-    collection: () => p.manyToOne(Collections).ref().deleteRule('cascade').hidden().index('idx_collection_tours_collection'),
-    collection_id: p.integer().persist(false).index('idx_collection_tours_collection'),
-    saved_by: p.integer().nullable().persist(false).index('idx_collection_tours_saved_by'),
-    name: p.text(),
-    description: p.text().nullable(),
-    website: p.text().nullable(),
-    route_geometry: p.text().nullable(),
+    collectionPlace: () => p.oneToOne(CollectionPlaces).primary().ref().deleteRule('cascade').nullable().hidden(),
+    collection_place_id: p.integer().nullable().persist(false),
     waypoints: p.text(),
     tour_type: p.text().persist(false).index('idx_collection_tours_tour_type'),
     distance: p.double().nullable(),
@@ -95,10 +81,8 @@ export const CollectionToursSchema = defineEntity({
     track_ended_at: p.type(DbTimestampType).nullable(),
     source_trip_title: p.text(),
     source_tour_name: p.text(),
-    created_at: p.type(DbTimestampType).defaultRaw(`CURRENT_TIMESTAMP`),
     ski_options: p.text().nullable(),
     tourTypeRef: () => p.manyToOne(TourTypes).ref().joinColumn('tour_type').hidden().index('idx_collection_tours_tour_type'),
-    savedByRef: () => p.manyToOne(Users).ref().joinColumn('saved_by').nullable().hidden().index('idx_collection_tours_saved_by'),
     place_activity_links_collection: () => p.oneToMany(PlaceActivityLinks).mappedBy('collectionTour').hidden(),
   },
 });

@@ -1,9 +1,11 @@
 /**
  * `CollectionToursRepository` (LIB-03): the whole tours a collection keeps.
- * A kept tour is written whole (CT3), listed newest first (CT1), read only
- * within its collection (CT2) and removed only from it (CT4); the trips one
- * could go into come with their owner (CT5).
+ * A kept tour is a place of its list with a tour facet (#2937), written whole
+ * (CT3), listed newest first (CT1), read only within its collection (CT2) and
+ * removed only from it (CT4); the trips one could go into come with their
+ * owner (CT5).
  */
+import { CollectionPlaces } from '../../../../src/db/entities/CollectionPlaces.entity';
 import { CollectionTours } from '../../../../src/db/entities/CollectionTours.entity';
 import { Collections } from '../../../../src/db/entities/Collections.entity';
 import { Users } from '../../../../src/db/entities/Users.entity';
@@ -12,7 +14,7 @@ import type {
   CollectionToursRepository,
 } from '../../../../src/db/repositories/CollectionTours.repository';
 import { createSnapshotTestDb } from '../../../helpers/db-mock';
-import { makeCollection } from '../../../helpers/factories/collections';
+import { makeCollection, makeCollectionPlace } from '../../../helpers/factories/collections';
 import { deleteRows, findRow, updateRows } from '../../../helpers/factories/rows';
 import { makeTrip } from '../../../helpers/factories/trips';
 import { makeUser } from '../../../helpers/factories/users';
@@ -84,6 +86,8 @@ function snapshot(collectionId: number, savedBy: number | null, overrides: Parti
     track_ended_at: null,
     source_trip_title: 'Alps',
     source_tour_name: 'Ridge',
+    lat: 47,
+    lng: 11,
     ...overrides,
   };
   return row;
@@ -118,14 +122,34 @@ describe('CollectionToursRepository', () => {
     expect(await repo.findInCollection(other.id, id)).toBeUndefined();
   });
 
+  it("CT3: the kept tour is a place of its list, the owner's idea at its start, after the list's places (#2937)", async () => {
+    const { user, mine } = await fixture();
+    const { user: member } = await makeUser(t, { username: 'member' });
+    const first = await repo.insertSnapshot(snapshot(mine.id, member.id));
+    const second = await repo.insertSnapshot(snapshot(mine.id, member.id, { lat: null, lng: null }));
+    expect(await findRow(t, CollectionPlaces, { id: first })).toMatchObject({
+      collection_id: mine.id,
+      owner_id: user.id,
+      saved_by: member.id,
+      name: 'Ridge',
+      lat: 47,
+      lng: 11,
+      status: 'idea',
+      sort_order: 0,
+      route_geometry: '[[47,11,600],[47.01,11.01,650],[47.02,11.02,630]]',
+    });
+    expect(await findRow(t, CollectionPlaces, { id: second })).toMatchObject({ lat: null, sort_order: 1 });
+    expect(await findRow(t, CollectionTours, { collectionPlace: first })).toMatchObject({ distance: 4.2 });
+  });
+
   it('CT1: lists a collection’s tours newest first, the id breaking ties, and nothing of another', async () => {
     const { user, mine, other } = await fixture();
     const first = await repo.insertSnapshot(snapshot(mine.id, user.id, { name: 'First' }));
     const second = await repo.insertSnapshot(snapshot(mine.id, user.id, { name: 'Second' }));
     const older = await repo.insertSnapshot(snapshot(mine.id, user.id, { name: 'Older' }));
     await repo.insertSnapshot(snapshot(other.id, user.id, { name: 'Elsewhere' }));
-    await updateRows(t, CollectionTours, { id: older }, { created_at: '2020-01-01 00:00:00' });
-    await updateRows(t, CollectionTours, { id: { $in: [first, second] } }, { created_at: '2026-10-20 10:00:00' });
+    await updateRows(t, CollectionPlaces, { id: older }, { created_at: '2020-01-01 00:00:00' });
+    await updateRows(t, CollectionPlaces, { id: { $in: [first, second] } }, { created_at: '2026-10-20 10:00:00' });
     const rows = await repo.listForCollection(mine.id);
     expect(rows.map((row) => row.name)).toEqual(['Second', 'First', 'Older']);
   });
@@ -141,21 +165,30 @@ describe('CollectionToursRepository', () => {
   it('CT2: a broken point list, or one of another shape, reads as no points, the line kept as it is', async () => {
     const { user, mine } = await fixture();
     const id = await repo.insertSnapshot(snapshot(mine.id, user.id));
-    await updateRows(t, CollectionTours, { id }, { waypoints: 'not json' });
+    await updateRows(t, CollectionTours, { collectionPlace: id }, { waypoints: 'not json' });
     const row = await repo.findInCollection(mine.id, id);
     expect(row?.waypoints).toEqual([]);
     expect(row?.route_geometry).toContain('47.01');
-    await updateRows(t, CollectionTours, { id }, { waypoints: JSON.stringify([{ lat: 147, lng: 11 }]) });
+    await updateRows(
+      t,
+      CollectionTours,
+      { collectionPlace: id },
+      { waypoints: JSON.stringify([{ lat: 147, lng: 11 }]) },
+    );
     expect((await repo.listForCollection(mine.id))[0]?.waypoints).toEqual([]);
   });
 
-  it('CT4: removes a kept tour only from its own collection', async () => {
+  it('CT4: removes a kept tour with its place only from its own collection, and no plain place', async () => {
     const { user, mine, other } = await fixture();
     const id = await repo.insertSnapshot(snapshot(mine.id, user.id));
     expect(await repo.deleteInCollection(other.id, id)).toBe(false);
-    expect(await findRow(t, CollectionTours, { id })).not.toBeNull();
+    expect(await findRow(t, CollectionTours, { collectionPlace: id })).not.toBeNull();
     expect(await repo.deleteInCollection(mine.id, id)).toBe(true);
     expect(await repo.findInCollection(mine.id, id)).toBeUndefined();
+    expect(await findRow(t, CollectionPlaces, { id })).toBeNull();
+    const plain = await makeCollectionPlace(t, mine.id, user.id);
+    expect(await repo.deleteInCollection(mine.id, plain.id)).toBe(false);
+    expect(await findRow(t, CollectionPlaces, { id: plain.id })).not.toBeNull();
   });
 
   it('CT5: names the trips asked for with their owner and dates, and none for no ids', async () => {
@@ -175,6 +208,6 @@ describe('CollectionToursRepository', () => {
     const { user, mine } = await fixture();
     const id = await repo.insertSnapshot(snapshot(mine.id, user.id));
     await deleteRows(t, Collections, { id: mine.id });
-    expect(await findRow(t, CollectionTours, { id })).toBeNull();
+    expect(await findRow(t, CollectionTours, { collectionPlace: id })).toBeNull();
   });
 });

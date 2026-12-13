@@ -94,6 +94,11 @@ export const collectionPlaceSchema = z.object({
   ratings: z.array(placeRatingVoteSchema).optional(),
   rating_avg: z.number().nullable().optional(),
   rating_count: z.number().optional(),
+  /**
+   * #2937: the place's own id when it is a kept tour, a place with a tour
+   * facet, as a trip place's `tour_place_id`; null for a plain place.
+   */
+  tour_place_id: z.number().nullable().optional(),
 });
 export type CollectionPlace = z.infer<typeof collectionPlaceSchema>;
 
