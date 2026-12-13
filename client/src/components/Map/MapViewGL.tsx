@@ -19,6 +19,7 @@ import { useMarkerThumbs } from './useMarkerThumbs'
 import { placeMarkerFrame, placeMarkerLook, type PlaceMarkerFlags } from './markerLook'
 import { bottomChromePadding } from './mapChromePadding'
 import { useSelectionCameraGL } from './useSelectionCameraGL'
+import { useFocusFrameGL } from './useFocusFrameGL'
 import { markerPhotoHtml, placePhotoFull, placePhotoUrl } from './placePhoto'
 import { isStandardFamily } from './mapboxSetup'
 import { applyGl3d, glMapOptions } from './glMapOptions'
@@ -1882,36 +1883,11 @@ export function MapViewGL({
     if (routeArrivedForPendingFit) pendingRouteFitRef.current = null
   }, [fitKey, routeFitKey]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  // The caller's padding as a value, so a parent that builds the object inline on every
-  // render does not move the camera each time it renders.
-  const fitPaddingKey = fitPadding ? [fitPadding.top, fitPadding.right, fitPadding.bottom, fitPadding.left].join(' ') : ''
-  const didInitialFocusRef = useRef(false)
-  const prevFocusKeyRef = useRef(focusKey)
-
-  // Frame whatever was handed over. Nothing happens when it empties, so closing the
-  // picker leaves the map where the user left it rather than snapping back.
-  useEffect(() => {
-    const map = mapRef.current
-    if (!map || !focusPoints?.length) return
-    if (focusKey !== undefined) {
-      const shouldFit = !didInitialFocusRef.current || focusKey !== prevFocusKeyRef.current
-      prevFocusKeyRef.current = focusKey
-      if (!shouldFit) return
-      didInitialFocusRef.current = true
-    }
-    const bounds = new gl.LngLatBounds()
-    alongShortestArc(focusPoints).forEach(([lat, lng]) => bounds.extend([lng, lat]))
+  useFocusFrameGL({
+    mapRef, newBounds: () => new gl.LngLatBounds(), focusPoints, focusKey, fitPadding, paddingOpts, enableMapbox3d, mapReady,
     // A day fit still waiting on its route must not overwrite this a moment later.
-    pendingRouteFitRef.current = null
-    try {
-      map.fitBounds(bounds, {
-        padding: fitPadding ?? paddingOpts,
-        maxZoom: 15,
-        pitch: enableMapbox3d ? 45 : 0,
-        duration: mapReady ? 400 : 0, // handed over while the map is built: it opens there, no flight in
-      })
-    } catch { /* noop */ }
-  }, [focusPoints, focusKey, fitPaddingKey]) // eslint-disable-line react-hooks/exhaustive-deps
+    onFrame: () => { pendingRouteFitRef.current = null },
+  })
 
   useEffect(() => {
     if (followSelection && selectedPlaceId != null) pendingRouteFitRef.current = null
