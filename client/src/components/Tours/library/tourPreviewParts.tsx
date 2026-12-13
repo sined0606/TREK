@@ -29,6 +29,9 @@ export function TourMeasurePills({ tour, testPrefix }: { tour: MeasuredTour; tes
   );
 }
 
+/** What a preview's frame keeps clear of the line on every edge, in map pixels. */
+const PREVIEW_FIT_PADDING = { top: 24, right: 24, bottom: 24, left: 24 }; // rtl-lint-disable: pixels of the map, not sides of the text
+
 /** Where a preview's answer is: on its way, there, or not to be had. */
 type PreviewStatus = 'loading' | 'ready' | 'error' | 'offline' | null;
 
@@ -70,6 +73,9 @@ export function TourLinePreview({
           tileUrl={tileUrl}
           focusPoints={route[0]}
           focusKey={focusKey}
+          // Its own small margin: the renderers' default keeps the trip planner's side panels
+          // clear, wider than this box, so the fit gave up and the map stayed on the world (#2937).
+          fitPadding={PREVIEW_FIT_PADDING}
           followSelection={false}
         />
       )}
