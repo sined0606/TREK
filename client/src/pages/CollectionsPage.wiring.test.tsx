@@ -7,6 +7,7 @@ import { render, screen, fireEvent, cleanup } from '../../tests/helpers/render'
 import CollectionsPage from './CollectionsPage'
 
 vi.mock('../components/Layout/Navbar', () => ({ default: () => <nav data-testid="navbar" /> }))
+vi.mock('../components/Tours/collection/CollectionTourTakeOverDialog', () => ({ CollectionTourTakeOverDialog: () => null }))
 
 
 vi.mock('../components/Collections/ListsRail', () => ({
@@ -184,6 +185,7 @@ const noop = vi.fn(() => {})
 function makeHook(overrides: Hook = {}): Hook {
   const list = { id: 1, name: 'Japan', is_owner: true, color: '#6366f1', cover_image: null, description: 'trip ideas' }
   return {
+    tourMap: { layer: null, takeOver: { open: false } },
     t: (k: string) => k,
     language: 'en',
     dark: false,

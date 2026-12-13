@@ -15,6 +15,7 @@ import { Body, Controller, Delete, Get, Headers, Param, Post, UseGuards } from '
 import {
   collectionTourDetailResponseSchema,
   collectionTourListResponseSchema,
+  collectionTourMapResponseSchema,
   collectionTourSaveResponseSchema,
   successResponseSchema,
   tourCreateResponseSchema,
@@ -54,6 +55,13 @@ export class CollectionToursController {
     @Headers('x-socket-id') socketId?: string,
   ) {
     return await this.kept.save(user.id, rowId(collectionId, 'Collection not found'), body, socketId);
+  }
+
+  /** #2937: declared before ':tourId', so 'map' never reads as a tour id. */
+  @Get('map')
+  @ResponseContract(collectionTourMapResponseSchema)
+  async map(@CurrentUser() user: User, @Param('collectionId') collectionId: string) {
+    return await this.kept.mapLines(user.id, rowId(collectionId, 'Collection not found'));
   }
 
   @Get(':tourId')

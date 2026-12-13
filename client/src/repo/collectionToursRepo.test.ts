@@ -24,6 +24,7 @@ describe('collectionToursRepo', () => {
     const list = vi.spyOn(collectionToursApi, 'list');
     await expect(collectionToursRepo.lists()).rejects.toBeInstanceOf(OnlineOnlyError);
     await expect(collectionToursRepo.list(3)).rejects.toBeInstanceOf(OnlineOnlyError);
+    await expect(collectionToursRepo.mapLines(3)).rejects.toBeInstanceOf(OnlineOnlyError);
     await expect(collectionToursRepo.detail(3, 4)).rejects.toBeInstanceOf(OnlineOnlyError);
     await expect(collectionToursRepo.save(3, { source_trip_id: 2, source_place_id: 7 })).rejects.toBeInstanceOf(
       OnlineOnlyError
@@ -39,11 +40,14 @@ describe('collectionToursRepo', () => {
     const lists = [{ id: 3, owner_id: 1, name: 'Hikes' }] as Collection[];
     vi.spyOn(collectionsApi, 'list').mockResolvedValue({ collections: lists, incomingInvites: [] });
     vi.spyOn(collectionToursApi, 'list').mockResolvedValue({ tours: [] });
+    const map = vi.spyOn(collectionToursApi, 'map').mockResolvedValue({ tours: [] });
     vi.spyOn(collectionToursApi, 'detail').mockResolvedValue({ tour: {} as never, line: [], points: [], trips: [] });
     const save = vi.spyOn(collectionToursApi, 'save').mockResolvedValue({ tour: { id: 5 } as never });
     const remove = vi.spyOn(collectionToursApi, 'remove').mockResolvedValue(undefined);
     expect(await collectionToursRepo.lists()).toBe(lists);
     expect(await collectionToursRepo.list(3)).toEqual({ tours: [] });
+    expect(await collectionToursRepo.mapLines(3)).toEqual({ tours: [] });
+    expect(map).toHaveBeenCalledWith(3, undefined);
     expect((await collectionToursRepo.detail(3, 4)).points).toEqual([]);
     await collectionToursRepo.save(3, { source_trip_id: 2, source_place_id: 7 });
     await collectionToursRepo.remove(3, 4);

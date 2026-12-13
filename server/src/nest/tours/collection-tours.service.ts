@@ -12,6 +12,7 @@ import {
   keptTourCopySource,
   keptTourItem,
   keptTourLine,
+  keptTourMapLines,
   keptTourPoints,
   keptTourSnapshot,
 } from './collection-tours.helpers';
@@ -22,6 +23,7 @@ import { Injectable } from '@nestjs/common';
 import type {
   CollectionTourDetailResponse,
   CollectionTourListResponse,
+  CollectionTourMapResponse,
   CollectionTourSaveRequest,
   CollectionTourSaveResponse,
   CollectionTourTakeOverRequest,
@@ -63,6 +65,13 @@ export class CollectionToursService {
     await this.assertCollectionsOn();
     await this.collections.assertAccess(userId, collectionId);
     return { tours: (await this.kept.listForCollection(collectionId)).map(keptTourItem) };
+  }
+
+  /** #2937: the lines of the tours kept in a collection the user can see, for drawing them on its map. */
+  async mapLines(userId: number, collectionId: number): Promise<CollectionTourMapResponse> {
+    await this.assertCollectionsOn();
+    await this.collections.assertAccess(userId, collectionId);
+    return { tours: keptTourMapLines(await this.kept.listForCollection(collectionId)) };
   }
 
   /** One kept tour with what taking it into a trip asks about: its line, its points and the trips it could go into. */

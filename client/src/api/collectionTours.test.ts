@@ -27,11 +27,13 @@ describe('collectionToursApi', () => {
   it('FE-API-COLLECTION-TOURS-001: lists, reads, keeps and removes the tours of a collection', async () => {
     server.use(
       http.get(BASE, record({ tours: [] })),
+      http.get(`${BASE}/map`, record({ tours: [] })),
       http.get(`${BASE}/4`, record({ tour: { id: 4 }, line: [], points: [], trips: [] })),
       http.post(BASE, record({ tour: { id: 5 } })),
       http.delete(`${BASE}/4`, record({ success: true }))
     );
     expect(await collectionToursApi.list(3)).toEqual({ tours: [] });
+    expect(await collectionToursApi.map(3)).toEqual({ tours: [] });
     expect((await collectionToursApi.detail(3, 4)).tour).toEqual({ id: 4 });
     expect(await collectionToursApi.save(3, { source_trip_id: 2, source_place_id: 7, name: 'Kept' })).toEqual({
       tour: { id: 5 },
@@ -39,6 +41,7 @@ describe('collectionToursApi', () => {
     expect(await collectionToursApi.remove(3, 4)).toBeUndefined();
     expect(calls).toEqual([
       { method: 'GET', path: BASE, body: null },
+      { method: 'GET', path: `${BASE}/map`, body: null },
       { method: 'GET', path: `${BASE}/4`, body: null },
       { method: 'POST', path: BASE, body: { source_trip_id: 2, source_place_id: 7, name: 'Kept' } },
       { method: 'DELETE', path: `${BASE}/4`, body: null },

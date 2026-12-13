@@ -5,6 +5,7 @@ import type { CollectionPlace } from '@trek/shared'
 import type { TranslationFn } from '../../types'
 import CollectionMap from './CollectionMap'
 import CollectionLabelFilter, { type LabelOption } from './CollectionLabelFilter'
+import type { CollectionTourMapLayer } from '../Tours/collection/collectionTourMap'
 
 interface CollectionMapPanelProps {
   places: CollectionPlace[]
@@ -32,6 +33,8 @@ interface CollectionMapPanelProps {
   /** The padlock on the desktop map (#2010); the phone has no hover to look around with. */
   mapLocked?: boolean
   onToggleMapLocked?: () => void
+  /** The tours the list keeps, drawn on the map (#2937). */
+  tours?: CollectionTourMapLayer | null
   t: TranslationFn
 }
 
@@ -43,7 +46,7 @@ interface CollectionMapPanelProps {
 export default function CollectionMapPanel({
   places, selectedPlaceId, onSelect, onDeselect, dark, overlay, view, onToggleView,
   search, onSearch, labelOptions = [], labelFilter = [], onLabelFilter, canManageLabels = false,
-  onManageLabels, mapLocked = false, onToggleMapLocked, t,
+  onManageLabels, mapLocked = false, onToggleMapLocked, tours, t,
 }: CollectionMapPanelProps): React.ReactElement {
   const showLabels = onLabelFilter != null && (labelOptions.length > 0 || canManageLabels)
   return (
@@ -57,6 +60,7 @@ export default function CollectionMapPanel({
         underBar={overlay}
         locked={overlay && mapLocked}
         onToggleLock={overlay ? onToggleMapLocked : undefined}
+        tours={tours}
       />
       {overlay && (
         <div className="col-map-topbar">

@@ -15,6 +15,11 @@ vi.mock('../../../../src/pages/collections/useCollections', () => ({
 const touch = vi.hoisted(() => ({ isTouch: false, bridge: vi.fn() }))
 vi.mock('../../../../src/hooks/useIsTouch', () => ({ useIsTouch: () => touch.isTouch }))
 vi.mock('../../../../src/hooks/useTouchDragBridge', () => ({ useTouchDragBridge: touch.bridge }))
+// The map's tour sheet (#2937) is MCollTours' own; its tests cover it.
+vi.mock('../../../../src/mobile/screens/collections/MCollTours', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../../../src/mobile/screens/collections/MCollTours')>()),
+  MCollTourSheet: () => null,
+}))
 
 // Keep the Leaflet/MapLibre stack out of jsdom, but keep its contract.
 vi.mock('../../../../src/components/Collections/CollectionMap', () => ({
@@ -144,6 +149,7 @@ const place = (id: number, name: string, over: Record<string, unknown> = {}) => 
 function makeHook(over: Record<string, unknown> = {}): Record<string, unknown> {
   const noop = vi.fn()
   const hook: Record<string, unknown> = {
+    tourMap: { layer: null, takeOver: { open: false } },
     t: (key: string) => key,
     language: 'en',
     dark: false,

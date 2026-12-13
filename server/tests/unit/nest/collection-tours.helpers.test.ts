@@ -8,6 +8,7 @@ import {
   keptTourCopySource,
   keptTourItem,
   keptTourLine,
+  keptTourMapLines,
   keptTourPoints,
   keptTourSnapshot,
 } from '../../../src/nest/tours/collection-tours.helpers';
@@ -134,6 +135,29 @@ describe('collection tour helpers (LIB-03)', () => {
     const long = JSON.stringify(Array.from({ length: 900 }, (_, i) => [47 + i / 1000, 11]));
     expect(keptTourLine({ route_geometry: long })).toHaveLength(400);
     expect(keptTourLine({ route_geometry: null })).toEqual([]);
+  });
+
+  it("LIB3-HLP-008: the map draws every kept tour with a line, each thinned to the map's share (#2937)", () => {
+    const long = JSON.stringify(Array.from({ length: 900 }, (_, i) => [47 + i / 1000, 11]));
+    const lines = keptTourMapLines([
+      row,
+      { id: 5, name: 'Old town', tour_type: 'walk', route_geometry: null },
+      { id: 6, name: 'Long', tour_type: 'hike', route_geometry: long },
+      { id: 7, name: 'Broken', tour_type: 'hike', route_geometry: '{not json' },
+    ]);
+    expect(lines.map((line) => line.id)).toEqual([4, 6]);
+    expect(lines[0]).toEqual({
+      id: 4,
+      name: 'Ridge',
+      tour_type: 'bike',
+      line: [
+        [47, 11],
+        [47.02, 11.02],
+      ],
+    });
+    expect(lines[1]?.line).toHaveLength(150);
+    expect(lines[1]?.line[0]).toEqual([47, 11]);
+    expect(lines[1]?.line.at(-1)).toEqual([47.899, 11]);
   });
 
   it('LIB3-HLP-004: a tour made from it carries everything, its points only when asked for', () => {

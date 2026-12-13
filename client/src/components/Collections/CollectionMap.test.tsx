@@ -281,4 +281,29 @@ describe('CollectionMap pins (#3073)', () => {
     const html = view.container.querySelector('.leaflet-marker-icon')?.innerHTML ?? '';
     expect(html.toLowerCase()).toContain('#7c3aed');
   });
+
+  it('FE-COMP-COLMAP-010: a kept tour draws its line and frames it whole, even in a list without a place (#2937)', async () => {
+    // A ridge walk from the Eibsee up to the Zugspitze and over to Ehrwald.
+    const line: [number, number][] = [
+      [47.4575, 10.9918],
+      [47.4211, 10.9852],
+      [47.405, 10.92],
+    ];
+    const tours = {
+      routes: [line],
+      starts: [{ id: 'tour:4', lat: line[0][0], lng: line[0][1], name: 'Ridge', label: '▶' }],
+      onOpenStart: vi.fn(),
+    };
+    const view = render(
+      <CollectionMap places={[]} selectedPlaceId={null} onOpenPlace={vi.fn()} dark={false} underBar tours={tours} />
+    );
+    await waitFor(() => expect(view.container.querySelector('.leaflet-container')).not.toBeNull());
+    const map = maps[maps.length - 1];
+
+    await waitFor(() =>
+      expect(view.container.querySelectorAll('.leaflet-overlay-pane path').length).toBeGreaterThan(0)
+    );
+    const asPlaces = line.map(([lat, lng], i) => place(90 + i, 'Ridge', lat, lng));
+    await waitFor(() => expectEveryPinClear(map, asPlaces, BAR));
+  });
 });

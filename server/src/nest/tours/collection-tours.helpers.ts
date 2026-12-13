@@ -4,10 +4,12 @@ import { encodeJson } from '../../utils/json-column';
 import { copiedColumns, type TourCopySource } from './tour-copy.helpers';
 import { parseRouteGeometry, thinnedLine } from './tours.helpers';
 import {
+  COLLECTION_TOUR_MAP_POINTS,
   COLLECTION_TOUR_PREVIEW_POINTS,
   walkStationFacts,
   type BikeProfile,
   type CollectionTourItem,
+  type CollectionTourMapLine,
   type CollectionTourPoint,
   type RunProfile,
   type SkiDiscipline,
@@ -58,10 +60,28 @@ export function keptTourItem(row: CollectionTourRow): CollectionTourItem {
   };
 }
 
-/** The kept line thinned for the preview, as plain points. */
-export function keptTourLine(row: Pick<CollectionTourRow, 'route_geometry'>): Array<[number, number]> {
+/** The kept line thinned to at most `most` points (the preview's by default), as plain points. */
+export function keptTourLine(
+  row: Pick<CollectionTourRow, 'route_geometry'>,
+  most: number = COLLECTION_TOUR_PREVIEW_POINTS,
+): Array<[number, number]> {
   const line = parseRouteGeometry(row.route_geometry).map((point): [number, number] => [point[0], point[1]]);
-  return thinnedLine(line, COLLECTION_TOUR_PREVIEW_POINTS);
+  return thinnedLine(line, most);
+}
+
+/**
+ * #2937: the kept tours of a collection as its map draws them, each line
+ * thinned for drawing them all at once. A tour without a drawable line (a city
+ * walk kept with its stations only, or a stored line that no longer parses)
+ * has nothing to draw and is left out.
+ */
+export function keptTourMapLines(
+  rows: ReadonlyArray<Pick<CollectionTourRow, 'id' | 'name' | 'tour_type' | 'route_geometry'>>,
+): CollectionTourMapLine[] {
+  return rows.flatMap((row) => {
+    const line = keptTourLine(row, COLLECTION_TOUR_MAP_POINTS);
+    return line.length > 0 ? [{ id: row.id, name: row.name, tour_type: row.tour_type as TourTypeKey, line }] : [];
+  });
 }
 
 /** The kept control points in route order, as the preview names them. */

@@ -203,6 +203,35 @@ describe('CollectionToursService', () => {
     });
   });
 
+  it('LIB3-SVC-014: the map has the line of every kept tour that has one, for every member, and refuses whoever cannot see the list (#2937)', async () => {
+    const f = await fixture();
+    const ridge = await keep(f);
+    const lineless = await keep(f, 'Lineless');
+    await updateRows(orm, CollectionTours, { id: lineless.id }, { route_geometry: null });
+    const { tours } = await service.mapLines(f.viewer.id, f.list.id);
+    expect(tours).toEqual([
+      {
+        id: ridge.id,
+        name: 'Ridge',
+        tour_type: 'hike',
+        line: [
+          [47, 11],
+          [47.01, 11.01],
+          [47.02, 11.02],
+        ],
+      },
+    ]);
+    expect(await refusal(service.mapLines(f.outsider.id, f.list.id))).toEqual({
+      status: 404,
+      error: 'Collection not found',
+    });
+    await setAddonEnabled(orm, 'collections', false);
+    expect(await refusal(service.mapLines(f.owner.id, f.list.id))).toEqual({
+      status: 404,
+      error: 'Collections addon is not enabled',
+    });
+  });
+
   it('LIB3-SVC-005: the detail has the line, the points in order and every trip, each saying whether a tour may go there', async () => {
     const f = await fixture();
     const tour = await keep(f);

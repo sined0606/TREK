@@ -20,6 +20,7 @@ import PlacesLibraryView from '../components/Collections/PlacesLibraryView'
 import LabelManager from '../components/Collections/LabelManager'
 import BulkAssignLabelModal from '../components/Collections/BulkAssignLabelModal'
 import { ActiveCollectionTours } from '../components/Tours/collection/CollectionToursSection'
+import { CollectionTourTakeOverDialog } from '../components/Tours/collection/CollectionTourTakeOverDialog'
 import { useCollections } from './collections/useCollections'
 import EmptyState from '../components/shared/EmptyState'
 import '../styles/dashboard.css'
@@ -120,6 +121,7 @@ function CollectionsPageDesktop(): React.ReactElement {
       onSearch={c.setSearch}
       mapLocked={c.mapLocked}
       onToggleMapLocked={c.toggleMapLocked}
+      tours={c.tourMap.layer}
       t={t}
     />
   )
@@ -530,6 +532,9 @@ function CollectionsPageDesktop(): React.ReactElement {
         confirmLabel={t('common.delete')}
         cancelLabel={t('common.cancel')}
       />
+
+      {/* A kept tour's start pin on the map opens the same take-over as its row (#2937). */}
+      <CollectionTourTakeOverDialog takeOver={c.tourMap.takeOver} />
     </>
   )
 }

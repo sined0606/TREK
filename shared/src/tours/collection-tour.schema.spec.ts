@@ -1,6 +1,7 @@
 import {
   collectionTourDetailResponseSchema,
   collectionTourListResponseSchema,
+  collectionTourMapResponseSchema,
   collectionTourSaveRequestSchema,
   collectionTourTakeOverRequestSchema,
 } from './collection-tour.schema';
@@ -80,6 +81,31 @@ describe('collection tour contracts (LIB-03)', () => {
         ...detail,
         points: [{ role: 'middle', name: null, shaping: false }],
       }).success,
+    ).toBe(false);
+  });
+
+  it('draws every kept tour on the map by its line, its type and the name its start pin shows', () => {
+    const map = collectionTourMapResponseSchema.parse({
+      tours: [
+        {
+          id: 4,
+          name: 'Kramerplateauweg',
+          tour_type: 'hike',
+          line: [
+            [47.4, 11.1],
+            [47.41, 11.12],
+          ],
+        },
+      ],
+    });
+    expect(map.tours[0]?.line).toHaveLength(2);
+    expect(collectionTourMapResponseSchema.parse({ tours: [] }).tours).toEqual([]);
+    expect(
+      collectionTourMapResponseSchema.safeParse({ tours: [{ id: 4, name: 'x', tour_type: 'sail', line: [] }] }).success,
+    ).toBe(false);
+    expect(
+      collectionTourMapResponseSchema.safeParse({ tours: [{ id: 4, name: 'x', tour_type: 'hike', line: [[47.4]] }] })
+        .success,
     ).toBe(false);
   });
 });

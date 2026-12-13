@@ -1,6 +1,6 @@
 import { idSchema } from '../common/primitives.schema';
 import { tourOriginSchema } from './tour-provenance.schema';
-import { tourListItemSchema, tourNameSchema, tourWaypointRoleSchema } from './tours.schema';
+import { tourListItemSchema, tourNameSchema, tourTypeKeySchema, tourWaypointRoleSchema } from './tours.schema';
 
 import { z } from 'zod';
 
@@ -127,3 +127,25 @@ export const collectionTourDetailResponseSchema = z.object({
   trips: z.array(collectionTourTargetSchema),
 });
 export type CollectionTourDetailResponse = z.infer<typeof collectionTourDetailResponseSchema>;
+
+/**
+ * The most points one tour's line carries on the collection's map, thinned
+ * evenly along it: every kept tour is drawn at once there, so each gets fewer
+ * than the preview of one.
+ */
+export const COLLECTION_TOUR_MAP_POINTS = 150;
+
+/** One kept tour as the collection's map draws it: its line from start to end, thinned, and what its start pin says. */
+export const collectionTourMapLineSchema = z.object({
+  id: idSchema,
+  name: z.string(),
+  tour_type: tourTypeKeySchema,
+  line: z.array(z.tuple([z.number(), z.number()])),
+});
+export type CollectionTourMapLine = z.infer<typeof collectionTourMapLineSchema>;
+
+/** The lines of every kept tour of a collection that has one; a tour kept without a line is left out. */
+export const collectionTourMapResponseSchema = z.object({
+  tours: z.array(collectionTourMapLineSchema),
+});
+export type CollectionTourMapResponse = z.infer<typeof collectionTourMapResponseSchema>;

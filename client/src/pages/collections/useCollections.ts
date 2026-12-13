@@ -23,6 +23,7 @@ import type { Collection, CollectionStatus, CollectionFile } from '@trek/shared'
 import type { Category, Place } from '../../types'
 import { filterPlaces, sortPlaces, statusCounts, distinctStatusCounts, mappablePlaces, presentCategories, presentLabels } from './collectionsModel'
 import type { CollectionLabelUpdateRequest } from '@trek/shared'
+import { useCollectionTourMap } from '../../components/Tours/collection/useCollectionTourMap'
 
 /** Quiet time after the last collections:* event before the page reloads. */
 const WS_RELOAD_SETTLE_MS = 400
@@ -653,8 +654,11 @@ export function useCollections({ placeLinkState }: { placeLinkState?: unknown } 
     return res
   }, [copyIds, copyToTrip, selectMode, clearSelection])
 
+  // The tours a real list keeps, on its map (#2937); "All saved" and the library keep none.
+  const tourMap = useCollectionTourMap(typeof activeId === 'number' ? activeId : null)
+
   return {
-    t, language, dark, navigate, isLibrary,
+    t, language, dark, navigate, isLibrary, tourMap,
     isWide, heroRef: hero.ref, heroHeight: hero.height,
     listColRef: listCol.ref, listColRect: listCol.rect, mapColRef: mapCol.ref, mapColRect: mapCol.rect, categories,
     mapLocked, toggleMapLocked,

@@ -5,6 +5,7 @@ import { mappablePlaces, withMarkerCategory } from '../../pages/collections/coll
 import { useTileUrl } from '../../hooks/useTileUrl'
 import { OFM_DARK, OFM_POSITRON } from '../../constants/mapDefaults'
 import type { ViewportPadding } from '../../utils/mapViewport'
+import { tourMapFramePoints, type CollectionTourMapLayer } from '../Tours/collection/collectionTourMap'
 
 interface CollectionMapProps {
   places: CollectionPlace[]
@@ -18,6 +19,8 @@ interface CollectionMapProps {
   /** Given, the padlock sits on the map: locked, picking a place leaves the camera where it is (#2010). */
   locked?: boolean
   onToggleLock?: () => void
+  /** The tours the list keeps (#2937): their lines, and a pin at each start that opens the tour. */
+  tours?: CollectionTourMapLayer | null
 }
 
 /** How far a pin reaches from its point: half a selected pin (44 px) and the rating badge on its corner. */
@@ -45,10 +48,10 @@ function framePadding(underBar: boolean): ViewportPadding {
  * The coordinates the map frames. A lone place, or several on one spot, has no extent
  * to fit, so a small square around it stands in.
  */
-function framePoints(places: CollectionPlace[]): [number, number][] {
+function framePoints(places: CollectionPlace[], tours?: Pick<CollectionTourMapLayer, 'routes'> | null): [number, number][] {
   const points = places.flatMap(p => (
     typeof p.lat === 'number' && typeof p.lng === 'number' ? [[p.lat, p.lng] as [number, number]] : []
-  ))
+  )).concat(tourMapFramePoints(tours))
   if (points.length === 0) return points
   const [lat, lng] = points[0]
   if (points.some(([a, b]) => a !== lat || b !== lng)) return points
@@ -72,13 +75,19 @@ function framePoints(places: CollectionPlace[]): [number, number][] {
  * box instead, clear of the edges and of the controls floating over it, and lands
  * while the map is built rather than flying in.
  */
-export default function CollectionMap({ places, selectedPlaceId, onOpenPlace, onDeselect, dark, underBar = false, locked = false, onToggleLock }: CollectionMapProps): React.ReactElement {
+export default function CollectionMap({ places, selectedPlaceId, onOpenPlace, onDeselect, dark, underBar = false, locked = false, onToggleLock, tours }: CollectionMapProps): React.ReactElement {
   const pts = useMemo(() => mappablePlaces(places).map(withMarkerCategory), [places])
   const tileUrl = useTileUrl(dark ? OFM_DARK : OFM_POSITRON)
-  const focusPoints = useMemo(() => framePoints(pts), [pts])
+  const routes = tours?.routes
+  const starts = tours?.starts
+  const focusPoints = useMemo(() => framePoints(pts, routes ? { routes } : null), [pts, routes])
   // The places as a set: another list, a filter or a new place frames again, while a
   // reload, another sort order or an edited note leaves a map the user moved alone.
-  const focusKey = useMemo(() => pts.map(p => p.id).sort((a, b) => a - b).join(','), [pts])
+  // A kept tour joining or leaving frames again too.
+  const focusKey = useMemo(() => {
+    const placeKey = pts.map(p => p.id).sort((a, b) => a - b).join(',')
+    return starts && starts.length > 0 ? `${placeKey}|${starts.map(s => s.id).join(',')}` : placeKey
+  }, [pts, starts])
 
   return (
     // The map's own controls stand on --bottom-nav-h to clear the phone's tab bar on a
@@ -100,6 +109,9 @@ export default function CollectionMap({ places, selectedPlaceId, onOpenPlace, on
         fitPadding={framePadding(underBar)}
         followSelection={!locked}
         onToggleFollow={onToggleLock}
+        route={routes ?? null}
+        plannerWaypoints={starts}
+        onPlannerWaypointClick={tours?.onOpenStart}
       />
     </div>
   )

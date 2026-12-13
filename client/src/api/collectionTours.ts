@@ -1,6 +1,7 @@
 import type {
   CollectionTourDetailResponse,
   CollectionTourListResponse,
+  CollectionTourMapResponse,
   CollectionTourSaveRequest,
   CollectionTourSaveResponse,
   CollectionTourTakeOverRequest,
@@ -14,6 +15,9 @@ const base = (collectionId: number) => `/addons/collections/${collectionId}/tour
 export const collectionToursApi = {
   list: (collectionId: number, signal?: AbortSignal): Promise<CollectionTourListResponse> =>
     apiClient.get(base(collectionId), { signal }).then((r) => r.data),
+  /** #2937: every kept tour's line, thinned for drawing them all on the collection's map. */
+  map: (collectionId: number, signal?: AbortSignal): Promise<CollectionTourMapResponse> =>
+    apiClient.get(`${base(collectionId)}/map`, { signal }).then((r) => r.data),
   detail: (collectionId: number, tourId: number, signal?: AbortSignal): Promise<CollectionTourDetailResponse> =>
     apiClient.get(`${base(collectionId)}/${tourId}`, { signal }).then((r) => r.data),
   save: (collectionId: number, body: CollectionTourSaveRequest): Promise<CollectionTourSaveResponse> =>

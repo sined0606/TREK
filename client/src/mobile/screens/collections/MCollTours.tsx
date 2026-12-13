@@ -199,14 +199,15 @@ function TakeOverForm({ takeOver }: { takeOver: CollectionTourTakeOver }) {
  * desktop dialog, from the same hook, as a sheet. Removing it from the list
  * sits at its foot for the list's owner or an admin.
  */
-function MCollTourSheet({
+export function MCollTourSheet({
   takeOver,
-  canRemove,
+  canRemove = false,
   onRemove,
 }: {
   takeOver: CollectionTourTakeOver;
-  canRemove: boolean;
-  onRemove: (tour: CollectionTourItem) => void;
+  canRemove?: boolean;
+  /** Left out where the sheet opens from the map (#2937): removing stays with the list. */
+  onRemove?: (tour: CollectionTourItem) => void;
 }) {
   const { t } = useTranslation();
   const tour = takeOver.tour;
@@ -229,7 +230,7 @@ function MCollTourSheet({
       </FormSheetBody>
       <FormSheetFooter
         onDelete={
-          canRemove && tour && !done
+          canRemove && onRemove && tour && !done
             ? () => {
                 takeOver.close();
                 onRemove(tour);

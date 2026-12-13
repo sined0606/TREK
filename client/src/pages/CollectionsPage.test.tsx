@@ -12,6 +12,7 @@ import CollectionsPage from './CollectionsPage'
 // (the Add button is rendered by the page itself, not by any child). This also
 // keeps the Leaflet/Mapbox map out of jsdom.
 vi.mock('../components/Layout/Navbar', () => ({ default: () => <nav /> }))
+vi.mock('../components/Tours/collection/CollectionTourTakeOverDialog', () => ({ CollectionTourTakeOverDialog: () => null }))
 vi.mock('../components/Collections/ListsRail', () => ({ default: () => <div /> }))
 vi.mock('../components/Collections/ListEditorModal', () => ({ default: () => null }))
 vi.mock('../components/Collections/CollectionHero', () => ({ default: () => <div /> }))
@@ -49,6 +50,7 @@ vi.mock('./collections/useCollections', () => ({
 function makeHook(overrides: Record<string, unknown> = {}) {
   const noop = vi.fn()
   return {
+    tourMap: { layer: null, takeOver: { open: false } },
     t: (k: string) => k,
     language: 'en',
     dark: false,

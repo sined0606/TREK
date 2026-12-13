@@ -2,6 +2,7 @@ import type {
   Collection,
   CollectionTourDetailResponse,
   CollectionTourListResponse,
+  CollectionTourMapResponse,
   CollectionTourSaveRequest,
   CollectionTourSaveResponse,
   CollectionTourTakeOverRequest,
@@ -29,6 +30,12 @@ export const collectionToursRepo = {
   async list(collectionId: number, signal?: AbortSignal): Promise<CollectionTourListResponse> {
     requireOnline();
     return await collectionToursApi.list(collectionId, signal);
+  },
+
+  /** #2937: the kept tours' lines for the collection's map. */
+  async mapLines(collectionId: number, signal?: AbortSignal): Promise<CollectionTourMapResponse> {
+    requireOnline();
+    return await collectionToursApi.map(collectionId, signal);
   },
 
   async detail(collectionId: number, tourId: number, signal?: AbortSignal): Promise<CollectionTourDetailResponse> {

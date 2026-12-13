@@ -28,6 +28,7 @@ const user = { id: 2, role: 'user', email: 'u@example.test' } as User;
 function fakeService() {
   return {
     list: vi.fn().mockResolvedValue({ tours: [] }),
+    mapLines: vi.fn().mockResolvedValue({ tours: [] }),
     detail: vi.fn().mockResolvedValue({ tour: {}, line: [], points: [], trips: [] }),
     save: vi.fn().mockResolvedValue({ tour: { id: 4 } }),
     remove: vi.fn().mockResolvedValue(undefined),
@@ -65,7 +66,11 @@ describe('CollectionToursController', () => {
     const proto = CollectionToursController.prototype;
     expect(route(proto, 'list')).toMatchObject({ path: '/', verb: RequestMethod.GET });
     expect(route(proto, 'save')).toMatchObject({ path: '/', verb: RequestMethod.POST });
+    expect(route(proto, 'map')).toMatchObject({ path: 'map', verb: RequestMethod.GET });
     expect(route(proto, 'detail')).toMatchObject({ path: ':tourId', verb: RequestMethod.GET });
+    // Nest registers the handlers in declaration order: 'map' has to come before ':tourId' to be reached.
+    const order = Object.getOwnPropertyNames(proto);
+    expect(order.indexOf('map')).toBeLessThan(order.indexOf('detail'));
     expect(route(proto, 'remove')).toMatchObject({ path: ':tourId', verb: RequestMethod.DELETE });
   });
 
@@ -74,10 +79,12 @@ describe('CollectionToursController', () => {
     const controller = new CollectionToursController(service as unknown as CollectionToursService);
     const body = { source_trip_id: 5, source_place_id: 7 };
     await controller.list(user, '3');
+    await controller.map(user, '3');
     await controller.save(user, '3', body, 'sock');
     await controller.detail(user, '3', '4');
     expect(await controller.remove(user, '3', '4', 'sock')).toEqual({ success: true });
     expect(service.list).toHaveBeenCalledWith(2, 3);
+    expect(service.mapLines).toHaveBeenCalledWith(2, 3);
     expect(service.save).toHaveBeenCalledWith(2, 3, body, 'sock');
     expect(service.detail).toHaveBeenCalledWith(user, 3, 4);
     expect(service.remove).toHaveBeenCalledWith(2, 3, 4, 'sock');
@@ -87,9 +94,11 @@ describe('CollectionToursController', () => {
     const service = fakeService();
     const controller = new CollectionToursController(service as unknown as CollectionToursService);
     expect(await notFound(() => controller.list(user, 'abc'))).toBe('Collection not found');
+    expect(await notFound(() => controller.map(user, '0x3'))).toBe('Collection not found');
     expect(await notFound(() => controller.detail(user, '3', '1e3'))).toBe('Tour not found');
     expect(await notFound(() => controller.remove(user, '-1', '4'))).toBe('Collection not found');
     expect(service.list).not.toHaveBeenCalled();
+    expect(service.mapLines).not.toHaveBeenCalled();
     expect(service.detail).not.toHaveBeenCalled();
     expect(service.remove).not.toHaveBeenCalled();
   });

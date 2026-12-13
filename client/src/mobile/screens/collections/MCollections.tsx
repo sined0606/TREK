@@ -16,7 +16,7 @@ import MCollEditSheet from './MCollEditSheet'
 import MCollLabelsSheet from './MCollLabelsSheet'
 import MCollTripPickerSheet from './MCollTripPickerSheet'
 import MCollListPickerSheet from './MCollListPickerSheet'
-import MCollTours from './MCollTours'
+import MCollTours, { MCollTourSheet } from './MCollTours'
 import MCollInvites from './MCollInvites'
 import MConfirmSheet from '../settings/MConfirmSheet'
 import MCollListNav from './MCollListNav'
@@ -323,6 +323,7 @@ export default function MCollections() {
                   onOpenPlace={c.setSelectedPlaceId}
                   onDeselect={() => c.setSelectedPlaceId(null)}
                   dark={c.dark}
+                  tours={c.tourMap.layer}
                 />
               </div>
             )
@@ -419,6 +420,8 @@ export default function MCollections() {
         danger
         onConfirm={c.handleDeleteList}
       />
+      {/* A kept tour's start pin on the map opens the same sheet as its row (#2937). */}
+      <MCollTourSheet takeOver={c.tourMap.takeOver} />
     </div>
   )
 }

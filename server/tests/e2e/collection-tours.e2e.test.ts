@@ -203,6 +203,23 @@ describe('Collection tours e2e (real guards + temp SQLite)', () => {
     expect(detail.body.trips).toEqual([{ id: 5, title: 'Alps', start_date: null, end_date: null, can_add: false }]);
   });
 
+  it('draws the line of every kept tour on the collection map for every member, and only for them (#2937)', async () => {
+    const source = await createTour();
+    const kept = (await keep(source, OWNER, { name: 'Ridge, kept' })).body.tour as { id: number };
+    const path = `/api/addons/collections/${collectionId}/tours/map`;
+
+    const map = await request(server).get(path).set(as(MEMBER));
+    expect(map.status).toBe(200);
+    expect(map.body).toEqual({
+      tours: [{ id: kept.id, name: 'Ridge, kept', tour_type: 'hike', line: GEOMETRY.map(([lat, lng]) => [lat, lng]) }],
+    });
+
+    const stranger = await request(server).get(path).set(as(OUTSIDER));
+    expect(stranger.status).toBe(404);
+    expect(stranger.body).toEqual({ error: 'Collection not found' });
+    expect((await request(server).get(path)).status).toBe(401);
+  });
+
   it('takes a kept tour into a trip with its points, or with its line only, and changes neither source', async () => {
     const source = await createTour();
     const kept = (await keep(source)).body.tour as { id: number };
