@@ -170,13 +170,16 @@ describe('CollectionList', () => {
     expect(screen.getByText('Blue Bottle Coffee').closest('.col-lrow')).toHaveAttribute('data-no-press');
   });
 
-  it('FE-COMP-COLLIST-012: a place that is a kept tour shows its type and measures in place of its address (#2937)', () => {
+  it('FE-COMP-COLLIST-012: a place that is a kept tour shows its type, grade and measures in place of its address (#2937)', () => {
     const ridge = {
       id: 202, collection_id: 1, name: 'Golden Gate Bridge', tour_type: 'hike', distance: 8.2, waypoint_count: 3,
       max_hiking_difficulty: 2, wanderer_ref: null, has_line: true, source: { tripTitle: 'Alps', tourName: 'Ridge' },
     } as unknown as CollectionTourItem;
     renderList({ keptTourOf: id => (id === 202 ? ridge : null) });
     expect(screen.getByTestId('kept-tour-line-202')).toHaveTextContent('8.2 km');
+    // The grade stands beside the measures; the tile stays the place's picture, as for every place.
+    expect(screen.getByTestId('kept-tour-grade')).toHaveTextContent('T2');
+    expect(screen.queryByText('T2', { selector: '.col-lrow-avatar *' })).toBeNull();
     expect(screen.queryByText('Golden Gate, San Francisco')).toBeNull();
     expect(screen.getByText('123 Market St, San Francisco')).toBeInTheDocument();
   });

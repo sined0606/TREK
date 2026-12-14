@@ -8,7 +8,6 @@ import EntryTagDots from './EntryTagDots'
 import { usePlaceReorder } from './usePlaceReorder'
 import CategoryBadge from './CategoryBadge'
 import { ratingBadge } from './ratingLabel'
-import { TourGradeTile } from '../Tours/tourParts'
 import { KeptTourSubline } from '../Tours/collection/KeptTourParts'
 
 
@@ -26,7 +25,7 @@ interface CollectionListProps {
   /** It could be, but a search or filter hides places, so the list says why not. */
   reorderBlocked?: boolean
   onReorder?: (orderedIds: number[]) => void
-  /** The kept tour a place is (#2937): its row shows the tour's grade, type and measures. */
+  /** The kept tour a place is (#2937): its row shows the tour's type, grade and measures where a place shows its address. */
   keptTourOf?: (placeId: number) => CollectionTourItem | null
   t: TranslationFn
 }
@@ -118,8 +117,6 @@ export default function CollectionList({
             )}
             {selectMode ? (
               <span className={`col-lcheck${selected ? ' on' : ''}`}>{selected && <Check size={14} strokeWidth={3} />}</span>
-            ) : kept ? (
-              <span className="col-lrow-tile"><TourGradeTile tour={{ ...kept, has_waypoints: kept.waypoint_count > 0 }} /></span>
             ) : (
               <RowAvatar place={place} t={t} />
             )}

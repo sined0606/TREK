@@ -21,7 +21,7 @@ import type { ActiveCollectionId } from '../../store/collectionStore'
 import { categoriesApi } from '../../api/client'
 import type { Collection, CollectionStatus, CollectionFile } from '@trek/shared'
 import type { Category, Place } from '../../types'
-import { filterPlaces, sortPlaces, statusCounts, distinctStatusCounts, mappablePlaces, presentCategories, presentLabels } from './collectionsModel'
+import { filterPlaces, sortPlaces, tourListIds, statusCounts, distinctStatusCounts, mappablePlaces, presentCategories, presentLabels } from './collectionsModel'
 import type { CollectionLabelUpdateRequest } from '@trek/shared'
 import { useCollectionTourMap } from '../../components/Tours/collection/useCollectionTourMap'
 
@@ -623,8 +623,8 @@ export function useCollections({ placeLinkState }: { placeLinkState?: unknown } 
   const closeCopy = useCallback(() => setCopyIds(null), [])
 
   // What the open place's view needs from the list, the same on desktop and phone.
-  // The tours a real list keeps (#2937), each a place of it; "All saved" and the library keep none.
-  const tourMap = useCollectionTourMap(typeof activeId === 'number' ? activeId : null)
+  // The tours the open list keeps (#2937), each a place of it; on "All saved" those of every list it shows one of.
+  const tourMap = useCollectionTourMap(tourListIds(activeId, places))
   const placeDetailProps = {
     canEdit, canDelete, categories, labels,
     onClose: handleCloseDetail,

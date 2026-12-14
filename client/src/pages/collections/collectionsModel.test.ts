@@ -1,4 +1,4 @@
-// FE-COLLECTIONS-MODEL-001 to FE-COLLECTIONS-MODEL-030
+// FE-COLLECTIONS-MODEL-001 to FE-COLLECTIONS-MODEL-031
 // Pure-function tests for the Collections page data-shaping helpers. No React,
 // no network — plain vitest over collectionsModel.ts.
 import type { CollectionPlace, CollectionStatus } from '@trek/shared';
@@ -14,6 +14,7 @@ import {
   nextStatus,
   STATUS_META,
   STATUS_ORDER,
+  tourListIds,
 } from './collectionsModel';
 import type { CollectionLabel } from '@trek/shared';
 
@@ -480,5 +481,14 @@ describe('collectionsModel', () => {
         { id: 12, name: 'Unused', color: null, count: 0 },
       ]);
     });
+  });
+
+  it('FE-COLLECTIONS-MODEL-031: reads the open list’s tours, on "All saved" those of each list one of its places is (#2937)', () => {
+    const at = (id: number, collection_id: number, tour_place_id: number | null) =>
+      ({ id, collection_id, tour_place_id }) as CollectionPlace;
+    const places = [at(1, 3, null), at(2, 4, 2), at(5, 4, 5), at(6, 7, 6), at(8, 9, null)];
+    expect(tourListIds(3, places)).toEqual([3]);
+    expect(tourListIds('all', places)).toEqual([4, 7]);
+    expect(tourListIds(null, places)).toEqual([]);
   });
 });

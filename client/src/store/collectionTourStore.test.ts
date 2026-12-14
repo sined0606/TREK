@@ -8,7 +8,7 @@ import { OnlineOnlyError } from '../repo/onlineOnly';
 import type { WebSocketEvent } from '../types';
 import { useCollectionTourStore, watchCollectionTours } from './collectionTourStore';
 
-// FE-STORE-COLLECTION-TOURS-001 to FE-STORE-COLLECTION-TOURS-007
+// FE-STORE-COLLECTION-TOURS-001 to FE-STORE-COLLECTION-TOURS-009
 
 const tour = (id: number, name: string) => ({ id, collection_id: 3, name }) as CollectionTourItem;
 
@@ -30,8 +30,8 @@ afterEach(() => vi.restoreAllMocks());
 describe('collectionTourStore', () => {
   it('FE-STORE-COLLECTION-TOURS-001: reads a collection’s tours and says how far it got', async () => {
     vi.spyOn(collectionToursRepo, 'list').mockResolvedValue({ tours: [tour(1, 'Ridge')] });
-    const loading = useCollectionTourStore.getState().load(3);
-    expect(useCollectionTourStore.getState()).toMatchObject({ collectionId: 3, status: 'loading', tours: [] });
+    const loading = useCollectionTourStore.getState().load([3]);
+    expect(useCollectionTourStore.getState()).toMatchObject({ collectionIds: [3], status: 'loading', tours: [] });
     await loading;
     expect(useCollectionTourStore.getState()).toMatchObject({ status: 'ready', tours: [tour(1, 'Ridge')] });
   });
@@ -41,20 +41,20 @@ describe('collectionTourStore', () => {
     vi.spyOn(collectionToursRepo, 'list')
       .mockReturnValueOnce(slow.promise)
       .mockResolvedValueOnce({ tours: [tour(2, 'Lake')] });
-    const first = useCollectionTourStore.getState().load(3);
-    await useCollectionTourStore.getState().load(4);
+    const first = useCollectionTourStore.getState().load([3]);
+    await useCollectionTourStore.getState().load([4]);
     slow.settle({ tours: [tour(1, 'Ridge')] });
     await first;
-    expect(useCollectionTourStore.getState()).toMatchObject({ collectionId: 4, tours: [tour(2, 'Lake')] });
+    expect(useCollectionTourStore.getState()).toMatchObject({ collectionIds: [4], tours: [tour(2, 'Lake')] });
   });
 
   it('FE-STORE-COLLECTION-TOURS-003: offline and failed reads say so', async () => {
     vi.spyOn(collectionToursRepo, 'list')
       .mockRejectedValueOnce(new OnlineOnlyError())
       .mockRejectedValueOnce(new Error('500'));
-    await useCollectionTourStore.getState().load(3);
+    await useCollectionTourStore.getState().load([3]);
     expect(useCollectionTourStore.getState().status).toBe('offline');
-    await useCollectionTourStore.getState().load(3);
+    await useCollectionTourStore.getState().load([3]);
     expect(useCollectionTourStore.getState().status).toBe('error');
   });
 
@@ -62,7 +62,7 @@ describe('collectionTourStore', () => {
     vi.spyOn(collectionToursRepo, 'list').mockRejectedValueOnce({
       response: { status: 404, data: { error: 'Tours addon is not enabled' } },
     });
-    await useCollectionTourStore.getState().load(3);
+    await useCollectionTourStore.getState().load([3]);
     expect(useCollectionTourStore.getState()).toMatchObject({ status: 'off', tours: [] });
   });
 
@@ -70,8 +70,8 @@ describe('collectionTourStore', () => {
     const older = later<{ tours: CollectionTourItem[] }>();
     const newer = later<{ tours: CollectionTourItem[] }>();
     vi.spyOn(collectionToursRepo, 'list').mockReturnValueOnce(older.promise).mockReturnValueOnce(newer.promise);
-    const first = useCollectionTourStore.getState().load(3);
-    const second = useCollectionTourStore.getState().load(3);
+    const first = useCollectionTourStore.getState().load([3]);
+    const second = useCollectionTourStore.getState().load([3]);
     newer.settle({ tours: [tour(1, 'Ridge'), tour(2, 'Lake')] });
     await second;
     older.settle({ tours: [tour(1, 'Ridge')] });
@@ -79,9 +79,19 @@ describe('collectionTourStore', () => {
     expect(useCollectionTourStore.getState().tours.map((kept) => kept.id)).toEqual([1, 2]);
   });
 
+  it('FE-STORE-COLLECTION-TOURS-009: reads the tours of several lists side by side, once each, for "All saved"', async () => {
+    const list = vi
+      .spyOn(collectionToursRepo, 'list')
+      .mockImplementation(async (id: number) => ({ tours: [{ ...tour(id * 10, `Tour ${id}`), collection_id: id }] }));
+    await useCollectionTourStore.getState().load([5, 3, 5]);
+    expect(list.mock.calls.map(([id]) => id)).toEqual([3, 5]);
+    expect(useCollectionTourStore.getState()).toMatchObject({ collectionIds: [3, 5], status: 'ready' });
+    expect(useCollectionTourStore.getState().tours.map((kept) => kept.id)).toEqual([30, 50]);
+  });
+
   it('FE-STORE-COLLECTION-TOURS-005: reads again when a member changes the open collection, and stops listening', async () => {
     const list = vi.spyOn(collectionToursRepo, 'list').mockResolvedValue({ tours: [] });
-    await useCollectionTourStore.getState().load(3);
+    await useCollectionTourStore.getState().load([3]);
     list.mockClear();
     const stop = watchCollectionTours();
     const onEvent = vi.mocked(addListener).mock.calls[0]?.[0] as (event: WebSocketEvent) => void;

@@ -263,7 +263,7 @@ describe('useCollectionTourTakeOver', () => {
 
   it('FE-COLLECTION-TOURS-007: takes it into a trip it may add to, only once the waypoints are decided, then opens that trip', async () => {
     const takeOver = vi.spyOn(collectionToursRepo, 'takeOver').mockResolvedValue(answer);
-    const { result } = renderHook(() => ({ flow: useCollectionTourTakeOver(3), location: useLocation() }), {
+    const { result } = renderHook(() => ({ flow: useCollectionTourTakeOver(), location: useLocation() }), {
       wrapper,
     });
     act(() => result.current.flow.show(kept()));
@@ -294,7 +294,7 @@ describe('useCollectionTourTakeOver', () => {
     vi.spyOn(collectionToursRepo, 'takeOver')
       .mockRejectedValueOnce(new Error('500'))
       .mockRejectedValueOnce(new OnlineOnlyError());
-    const { result } = renderHook(() => useCollectionTourTakeOver(3), { wrapper });
+    const { result } = renderHook(() => useCollectionTourTakeOver(), { wrapper });
     act(() => result.current.show(kept({ has_line: false })));
     expect(result.current.points).toBe('with');
     act(() => result.current.choosePoints('without'));
@@ -313,7 +313,7 @@ describe('useCollectionTourTakeOver', () => {
 
   it('FE-COLLECTION-TOURS-009: a preview that cannot be read says so and can be asked again', async () => {
     vi.mocked(collectionToursRepo.detail).mockRejectedValueOnce(new OnlineOnlyError());
-    const { result } = renderHook(() => useCollectionTourTakeOver(3), { wrapper });
+    const { result } = renderHook(() => useCollectionTourTakeOver(), { wrapper });
     act(() => result.current.show(kept()));
     await waitFor(() => expect(result.current.detailStatus).toBe('offline'));
     act(() => result.current.retry());
@@ -323,7 +323,7 @@ describe('useCollectionTourTakeOver', () => {
 
 describe('CollectionTourTakeOverDialog', () => {
   function Harness({ tour = kept() }: { tour?: CollectionTourItem }) {
-    const flow = useCollectionTourTakeOver(3);
+    const flow = useCollectionTourTakeOver();
     return (
       <>
         <button type="button" onClick={() => flow.show(tour)}>

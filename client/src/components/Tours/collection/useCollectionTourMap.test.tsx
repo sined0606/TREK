@@ -10,7 +10,7 @@ import { useCollectionTourStore } from '../../../store/collectionTourStore';
 import { tourMapFramePoints, tourMapLayer } from './collectionTourMap';
 import { useCollectionTourMap } from './useCollectionTourMap';
 
-// FE-COLLECTION-TOUR-MAP-001 to FE-COLLECTION-TOUR-MAP-006 (#2937)
+// FE-COLLECTION-TOUR-MAP-001 to FE-COLLECTION-TOUR-MAP-007 (#2937)
 
 vi.mock('../../shared/Toast', () => ({ useToast: () => ({ success: vi.fn(), error: vi.fn() }) }));
 
@@ -60,7 +60,7 @@ function wrapper({ children }: { children: ReactNode }) {
 /** The store as the list leaves it once collection 3's tours are read, and what a read answers from then on. */
 function listRead(tours: CollectionTourItem[]) {
   vi.spyOn(collectionToursRepo, 'list').mockResolvedValue({ tours });
-  useCollectionTourStore.setState({ collectionId: 3, tours, status: 'ready' });
+  useCollectionTourStore.setState({ collectionIds: [3], tours, status: 'ready' });
 }
 
 beforeEach(() => {
@@ -82,7 +82,7 @@ describe('useCollectionTourMap', () => {
   it('FE-COLLECTION-TOUR-MAP-002: a place of the list that is a kept tour answers with its tour, any other with none', async () => {
     vi.spyOn(collectionToursRepo, 'mapLines').mockResolvedValue({ tours: [] });
     listRead([kept()]);
-    const { result } = renderHook(() => useCollectionTourMap(3), { wrapper });
+    const { result } = renderHook(() => useCollectionTourMap([3]), { wrapper });
     await waitFor(() => expect(result.current.keptTourOf(4)?.name).toBe('Ridge'));
     expect(result.current.keptTourOf(5)).toBeNull();
     expect(result.current.keptTourOf(null)).toBeNull();
@@ -92,7 +92,7 @@ describe('useCollectionTourMap', () => {
     const mapLines = vi.spyOn(collectionToursRepo, 'mapLines').mockResolvedValue({ tours: [RIDGE] });
     vi.spyOn(collectionToursRepo, 'detail').mockReturnValue(new Promise(() => undefined));
     listRead([kept()]);
-    const { result } = renderHook(() => useCollectionTourMap(3), { wrapper });
+    const { result } = renderHook(() => useCollectionTourMap([3]), { wrapper });
     await waitFor(() => expect(result.current.layer).not.toBeNull());
     expect(mapLines).toHaveBeenCalledWith(3, expect.any(AbortSignal));
     expect(result.current.layer).toEqual({ routes: [RIDGE.line], ids: [4] });
@@ -105,7 +105,7 @@ describe('useCollectionTourMap', () => {
   it('FE-COLLECTION-TOUR-MAP-004: reads again when a tour joins the list, never for one without a line', async () => {
     const mapLines = vi.spyOn(collectionToursRepo, 'mapLines').mockResolvedValue({ tours: [RIDGE] });
     listRead([kept({ id: 9, has_line: false })]);
-    const { result } = renderHook(() => useCollectionTourMap(3), { wrapper });
+    const { result } = renderHook(() => useCollectionTourMap([3]), { wrapper });
     // The read the hook makes as the list opens settles first.
     await act(async () => undefined);
     expect(mapLines).not.toHaveBeenCalled();
@@ -116,22 +116,38 @@ describe('useCollectionTourMap', () => {
     expect(mapLines).toHaveBeenCalledTimes(1);
   });
 
-  it('FE-COLLECTION-TOUR-MAP-005: asks for the list itself when the map opens first, and nothing on "All saved"', async () => {
+  it('FE-COLLECTION-TOUR-MAP-005: asks for the list itself when the map opens first, and nothing with no list open', async () => {
     const list = vi.spyOn(collectionToursRepo, 'list').mockResolvedValue({ tours: [kept()] });
     vi.spyOn(collectionToursRepo, 'mapLines').mockResolvedValue({ tours: [RIDGE] });
-    const { result: none } = renderHook(() => useCollectionTourMap(null), { wrapper });
+    const { result: none } = renderHook(() => useCollectionTourMap([]), { wrapper });
     expect(none.current.layer).toBeNull();
     expect(list).not.toHaveBeenCalled();
 
-    const { result } = renderHook(() => useCollectionTourMap(3), { wrapper });
+    const { result } = renderHook(() => useCollectionTourMap([3]), { wrapper });
     await waitFor(() => expect(result.current.layer).not.toBeNull());
     expect(list).toHaveBeenCalledWith(3);
+  });
+
+  it('FE-COLLECTION-TOUR-MAP-007: on "All saved" reads the tours and lines of every list it shows one of', async () => {
+    const lake = kept({ id: 8, collection_id: 6, name: 'Lake' });
+    const list = vi
+      .spyOn(collectionToursRepo, 'list')
+      .mockImplementation(async (id: number) => ({ tours: id === 6 ? [lake] : [kept()] }));
+    const mapLines = vi
+      .spyOn(collectionToursRepo, 'mapLines')
+      .mockImplementation(async (id: number) => ({ tours: id === 6 ? [{ ...RIDGE, id: 8 }] : [RIDGE] }));
+    const { result } = renderHook(() => useCollectionTourMap([6, 3]), { wrapper });
+    await waitFor(() => expect(result.current.layer?.ids).toEqual([4, 8]));
+    expect(list.mock.calls.map(([id]) => id)).toEqual([3, 6]);
+    expect(mapLines.mock.calls.map(([id]) => id)).toEqual([3, 6]);
+    expect(result.current.keptTourOf(8)?.name).toBe('Lake');
+    expect(result.current.keptTourOf(4)?.name).toBe('Ridge');
   });
 
   it('FE-COLLECTION-TOUR-MAP-006: offline or refused, the map keeps its places alone', async () => {
     vi.spyOn(collectionToursRepo, 'mapLines').mockRejectedValue(new OnlineOnlyError());
     listRead([kept()]);
-    const { result } = renderHook(() => useCollectionTourMap(3), { wrapper });
+    const { result } = renderHook(() => useCollectionTourMap([3]), { wrapper });
     await waitFor(() => expect(collectionToursRepo.mapLines).toHaveBeenCalled());
     await act(async () => undefined);
     expect(result.current.layer).toBeNull();

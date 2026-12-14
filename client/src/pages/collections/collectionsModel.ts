@@ -1,5 +1,5 @@
 import type { CollectionPlace, CollectionLabel, CollectionStatus } from '@trek/shared'
-import type { StatusFilter, CollectionSortMode } from '../../store/collectionStore'
+import type { ActiveCollectionId, StatusFilter, CollectionSortMode } from '../../store/collectionStore'
 import { textMatchesSearch } from '../../utils/placeSearch'
 import { copyKey } from '../../store/collectionUnion'
 
@@ -136,4 +136,15 @@ export function normalizeLinkUrl(url: string): string {
   const u = url.trim()
   if (!u) return ''
   return /^https?:\/\//i.test(u) ? u : `https://${u.replace(/^\/+/, '')}`
+}
+
+/**
+ * #2937: the lists whose kept tours the open view shows: the open list, or on
+ * "All saved" every list one of the shown places is a kept tour of, so a list
+ * without one is never asked.
+ */
+export function tourListIds(activeId: ActiveCollectionId, places: CollectionPlace[]): number[] {
+  if (typeof activeId === 'number') return [activeId]
+  if (activeId === null) return []
+  return [...new Set(places.filter(p => p.tour_place_id != null).map(p => p.collection_id))]
 }

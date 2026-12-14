@@ -85,7 +85,7 @@ afterEach(() => {
 
 /** The sheet as the place view opens it: from the list's take-over, for one kept tour. */
 function SheetFor({ tour }: { tour: CollectionTourItem }) {
-  const takeOver = useCollectionTourTakeOver(3);
+  const takeOver = useCollectionTourTakeOver();
   return (
     <>
       <button type="button" onClick={() => takeOver.show(tour)}>

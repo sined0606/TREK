@@ -1,5 +1,5 @@
 import type { CollectionTourItem } from '@trek/shared';
-import { CopyPlus, Gauge, Moon, Waypoints } from 'lucide-react';
+import { CopyPlus, Gauge, Moon, Mountain, Waypoints } from 'lucide-react';
 import { createElement } from 'react';
 import { useTranslation } from '../../../i18n';
 import { useSettingsStore } from '../../../store/settingsStore';
@@ -13,6 +13,23 @@ import { sourceText } from './keptTourText';
 import { useKeptTourDetail } from './useCollectionTourTakeOver';
 
 const BADGE_ICON = 'flex-none text-content-faint';
+
+/**
+ * #2937: a kept tour's grade (T1 to T6) as a badge beside its measures, its
+ * tooltip naming the grade; the row's tile shows the place's picture.
+ */
+function KeptTourGrade({ level }: { level: number | null | undefined }) {
+  const { t } = useTranslation();
+  if (level == null) return null;
+  const label = t(`tours.planner.difficulty.t${level}`);
+  return (
+    <Tooltip label={label}>
+      <span className="inline-flex" data-testid="kept-tour-grade" aria-label={label}>
+        <WhiteBadge icon={<Mountain size={10} strokeWidth={2.2} className={BADGE_ICON} />}>{`T${level}`}</WhiteBadge>
+      </span>
+    </Tooltip>
+  );
+}
 
 /**
  * What a trip's list shows of a tour beyond its measures: a run's pace, a
@@ -54,7 +71,7 @@ function KeptTourBadges({ tour }: { tour: CollectionTourItem }) {
 
 /**
  * #2937: the second line of a list row whose place is a kept tour, as a day
- * row of a trip shows its tour: the type, then the measures and badges, where
+ * row of a trip shows its tour: the type, the grade, then the measures and badges, where
  * a place shows its address. Desktop and phone rows both show it.
  */
 export function KeptTourSubline({ tour, className }: { tour: CollectionTourItem; className?: string }) {
@@ -67,6 +84,7 @@ export function KeptTourSubline({ tour, className }: { tour: CollectionTourItem;
           <span>{t(`tourTypes.${tour.tour_type}`)}</span>
         </span>
       </Tooltip>
+      <KeptTourGrade level={tour.max_hiking_difficulty} />
       <TourMeasurePills tour={tour} testPrefix="kept-tour" />
       <KeptTourBadges tour={tour} />
     </span>
@@ -87,7 +105,7 @@ export function KeptTourCard({
   onTake: (tour: CollectionTourItem) => void;
 }) {
   const { t } = useTranslation();
-  const detail = useKeptTourDetail(tour.collection_id, tour, 0);
+  const detail = useKeptTourDetail(tour, 0);
   return (
     <section aria-label={t('tours.title')} className="flex min-w-0 flex-col gap-3" data-testid="kept-tour-card">
       <KeptTourPreview tour={tour} detail={detail.data} status={detail.status} />

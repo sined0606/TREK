@@ -28,12 +28,13 @@ interface TakenOver {
 const failure = (err: unknown): 'error' | 'offline' => (err instanceof OnlineOnlyError ? 'offline' : 'error');
 
 /** The kept tour's preview and the trips it could go into, read anew whenever another tour is chosen. */
-export function useKeptTourDetail(collectionId: number, tour: CollectionTourItem | null, attempt: number) {
+export function useKeptTourDetail(tour: CollectionTourItem | null, attempt: number) {
   const [answer, setAnswer] = useState<Answer | null>(null);
   const tourId = tour?.id ?? null;
+  const collectionId = tour?.collection_id ?? null;
   const key = `${collectionId}:${tourId ?? ''}:${attempt}`;
   useEffect(() => {
-    if (tourId === null) return undefined;
+    if (tourId === null || collectionId === null) return undefined;
     const controller = new AbortController();
     collectionToursRepo
       .detail(collectionId, tourId, controller.signal)
@@ -55,7 +56,7 @@ export function useKeptTourDetail(collectionId: number, tour: CollectionTourItem
  * Nothing is written before the confirm; afterwards the dialog says where the
  * new tour is and offers to open that trip.
  */
-export function useCollectionTourTakeOver(collectionId: number) {
+export function useCollectionTourTakeOver() {
   const { t } = useTranslation();
   const toast = useToast();
   const navigate = useNavigate();
@@ -66,7 +67,7 @@ export function useCollectionTourTakeOver(collectionId: number) {
   const [taking, setTaking] = useState(false);
   const [done, setDone] = useState<TakenOver | null>(null);
   const [attempt, setAttempt] = useState(0);
-  const detail = useKeptTourDetail(collectionId, tour, attempt);
+  const detail = useKeptTourDetail(tour, attempt);
   const trips = detail.data?.trips ?? [];
   const trip = trips.find((candidate) => candidate.id === tripId && candidate.can_add) ?? null;
 
@@ -95,7 +96,7 @@ export function useCollectionTourTakeOver(collectionId: number) {
     setTaking(true);
     try {
       const result = await collectionToursRepo.takeOver(trip.id, {
-        collection_id: collectionId,
+        collection_id: tour.collection_id,
         collection_tour_id: tour.id,
         include_waypoints: points === 'with',
         name: chosenName,
