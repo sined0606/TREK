@@ -539,7 +539,7 @@ const help: TranslationStrings = {
   'help.ctx.collections.bullet.4':
     'Wiersze miejsc: zdjęcie, nazwa i adres, etykiety i kategoria, a po prawej pigułka statusu. Jedno kliknięcie w pigułkę zmienia status na następny.',
   'help.ctx.collections.bullet.5':
-    'Mapa po prawej: pinezka dla każdego miejsca ze współrzędnymi. Na górnym pasku jest „Powiększ mapę” („Pokaż listę”, gdy mapa zajmuje cały widok), filtr etykiet z przyciskiem do zarządzania etykietami i pole „Szukaj miejsc”. Kliknij pinezkę, żeby otworzyć miejsce. Kłódka w lewym dolnym rogu, nad przyciskiem stylu mapy, zostawia mapę w miejscu, gdy przeglądasz miejsca.',
+    'Mapa po prawej: pinezka dla każdego miejsca ze współrzędnymi oraz linia każdej zachowanej wycieczki, której pinezka oznacza jej początek. Na górnym pasku jest „Powiększ mapę” („Pokaż listę”, gdy mapa zajmuje cały widok), filtr etykiet z przyciskiem do zarządzania etykietami i pole „Szukaj miejsc”. Kliknij pinezkę, żeby otworzyć miejsce. Kłódka w lewym dolnym rogu, nad przyciskiem stylu mapy, zostawia mapę w miejscu, gdy przeglądasz miejsca.',
   'help.ctx.collections.bullet.6':
     'Kliknij wiersz, a miejsce otworzy się z okładką, statusem, oceną i etykietami oraz kartami Przegląd, Notatki, Rezerwacje, Pliki i Zmiany. Przegląd wymienia jego podróże, listy i twoje wizyty. Na dole są Edytuj, Nawigacja, Kopiuj do podróży i Usuń z listy.',
   // create-list
@@ -725,7 +725,7 @@ const help: TranslationStrings = {
   'help.guide.collection-map-lock.result':
     'Mapa zostaje na wybranym fragmencie, gdy otwierasz jedno miejsce po drugim.',
   'help.guide.all-saved.tip.1':
-    'Etykiety i zapisane wycieczki należą do konkretnej listy, więc w „Wszystkie zapisane” nie są dostępne.',
+    'Etykiety należą do konkretnej listy, więc w „Wszystkie zapisane” nie są dostępne. Zapisane wycieczki widać tu tak samo jak na ich własnej liście.',
 
   // ── Screen: journey ───────────────────────────────────────────────────────────────────
   'help.ctx.journey.title': 'Dziennik podróży',
@@ -4569,7 +4569,7 @@ const help: TranslationStrings = {
   'help.guide.tour-collection-add-to-trip.step.3':
     'W sekcji „Punkty trasy” wybierz kafelek z punktami, żeby dodać start, przystanki i koniec w ich kolejności, albo „Tylko linia”, żeby dodać samą zapisaną linię.',
   'help.guide.tour-collection-manage.step.1':
-    'Otwórz listę. Przy każdej zapisanej wycieczce widać stopień trudności lub typ, podróż, z której ją zapisano, czas, dystans, przewyższenie i liczbę punktów trasy. Najedź na nazwę podróży, żeby sprawdzić, kto ją zapisał.',
+    'Otwórz listę. Zapisana wycieczka to wiersz jak miejsce, z jej zdjęciem; druga linia pokazuje typ wycieczki, stopień trudności, czas, dystans, przewyższenie i liczbę punktów trasy. Najedź na typ, żeby zobaczyć, z której podróży ją zapisano i kto ją zachował.',
   'help.guide.entry-draft.step.1': 'W edytorze włącz „Szkic” w prawej kolumnie.',
   'help.guide.journey-map-layers.step.3':
     'Kliknij pustą pinezkę albo małą kropkę na mapie. Karta pokaże, co to jest: zaplanowane miejsce i jego dzień albo pobyt z przyciskiem „Otwórz wpis”, który prowadzi do relacji dnia, do której należy.',
@@ -5285,7 +5285,7 @@ const help: TranslationStrings = {
   'help.guide.tour-collection-add-to-trip.tip.1':
     'Nowa wycieczka nie jest jeszcze przypisana do żadnego dnia i nie dodaje miejsc. Ani lista, ani oryginalna wycieczka się nie zmieniają.',
   'help.guide.tour-collection-manage.step.3':
-    'Kliknij kosz na końcu wiersza wycieczki i potwierdź przyciskiem „Usuń z kolekcji”.',
+    'Kliknij wycieczkę, żeby ją otworzyć, a potem kosz na dole, „Usuń z listy”.',
   'help.ctx.journey-detail.bullet.7':
     'Po połączeniu z Dawarich nagłówek dnia pokazuje też „Przejmij nagranie” (albo dystans trasy zapisanej dla tego dnia) i „Przejmij dzień”. W dniu z oczekującymi pobytami są one zebrane w jednym wierszu na końcu dnia.',
   'help.guide.entry-draft.tip.1':
@@ -6365,7 +6365,7 @@ const help: TranslationStrings = {
   'help.guide.tour-activity-stats.tip.2':
     'Powiąż ślad, którym faktycznie przeszedłeś trasę, za pomocą „Dodaj rzeczywistą trasę” w szczegółach wycieczki, a jego nagrane wartości zastąpią tu planowane. Wycieczka zaplanowana na kilka dni liczy się raz.',
   'help.ctx.collections.bullet.7':
-    'Zachowane wycieczki: wycieczki zachowane z podróży są pierwszymi wierszami listy, z poziomem trudności, rodzajem, podróżą, z której pochodzą, i parametrami. „Dodaj do podróży” tworzy z wybranej nową wycieczkę, a ikona kosza usuwa ją z listy.',
+    'Zachowane wycieczki: wycieczka zachowana z podróży staje się miejscem listy, w swoim punkcie początkowym. Jej wiersz pokazuje typ, poziom trudności i parametry tam, gdzie miejsce ma adres; najedź na typ, żeby zobaczyć, z której podróży pochodzi. Otwórz ją, żeby zobaczyć wycieczkę na małej mapie i „Dodaj do podróży”, co tworzy z niej nową wycieczkę. „Kopiuj do podróży” zabiera ją jako wycieczkę, a „Usuń z listy” usuwa ją jak każde miejsce.',
   'help.guide.move-to-list.title': 'Przenoszenie lub duplikowanie miejsc na inną listę',
   'help.guide.copy-to-trip.tip.2':
     'Miejsca, które już są w podróży, zostaną pominięte, a TREK pokaże, ile ich pominięto.',
@@ -6376,7 +6376,7 @@ const help: TranslationStrings = {
   'help.guide.tour-collection-add-to-trip.result':
     'Okno potwierdza, że wycieczka należy teraz do tej podróży. „Otwórz podróż” przenosi Cię do niej, a „Zamknij” zostawia Cię w „Kolekcjach”.',
   'help.guide.tour-collection-manage.tip.3':
-    'Zachowane wycieczki są widoczne tylko na swojej liście, a nie w „Wszystkie zapisane”.',
+    'Zachowane wycieczki są widoczne na swojej liście i w „Wszystkie zapisane”, ale nie w „Wszystkie miejsca”, tak samo jak wycieczki podróży.',
   'help.guide.search-journey.step.3':
     'Kliknij dzień, aby do niego przewinąć, albo jego strzałkę, aby zobaczyć listę wpisów z tego dnia i wybrać jeden.',
   'help.guide.journey-map-layers.goal':
@@ -6758,9 +6758,10 @@ const help: TranslationStrings = {
   'help.guide.accept-list-invite.result':
     'Lista pojawia się w sekcji Udostępniona na pasku i otwiera się razem z miejscami. Zmiany wprowadzane przez jej członków widać na żywo.',
   'help.guide.tour-collection-add-to-trip.step.1':
-    'Otwórz listę. Zachowane wycieczki są w pierwszych wierszach, nad miejscami. Kliknij Dodaj do podróży przy wycieczce albo sam wiersz.',
+    'Otwórz listę i kliknij wiersz wycieczki; jego druga linia pokazuje typ wycieczki i parametry. Pod małą mapą wycieczki kliknij „Dodaj do podróży”.',
   'help.guide.tour-collection-manage.title': 'Znajdź i usuń zachowane wycieczki',
-  'help.guide.tour-collection-manage.result': 'Wycieczka znika z listy, a krótki komunikat to potwierdza.',
+  'help.guide.tour-collection-manage.result':
+    'Wycieczka i jej wiersz znikają z listy, a mapa nie rysuje już jej linii.',
   'help.guide.entry-draft.title': 'Zachowaj wpis jako szkic',
   'help.guide.journey-map-layers.step.1':
     'Na górze mapy pasek warstw zawiera Plan, Nagrane, Wpisy i Zdjęcia, każdą z liczbą. Kliknij warstwę, aby ją ukryć lub pokazać.',

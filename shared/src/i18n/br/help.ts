@@ -539,7 +539,7 @@ const help: TranslationStrings = {
   'help.ctx.collections.bullet.4':
     'Linhas de lugares: foto, nome e endereço, rótulos e categoria, e a pílula de status à direita. Um clique na pílula muda para o próximo status.',
   'help.ctx.collections.bullet.5':
-    'Mapa à direita: um alfinete para cada lugar com coordenadas. A barra superior tem “Ampliar mapa” (“Mostrar lista” quando o mapa ocupa tudo), o filtro de rótulos com o botão para gerenciá-los e a caixa “Buscar lugares”. Clique em um alfinete para abrir o lugar. O cadeado no canto inferior esquerdo, acima do botão de estilo do mapa, mantém o mapa onde está enquanto você passa pelos lugares.',
+    'Mapa à direita: um alfinete para cada lugar com coordenadas e a linha de cada passeio guardado, cujo alfinete marca o início. A barra superior tem “Ampliar mapa” (“Mostrar lista” quando o mapa ocupa tudo), o filtro de rótulos com o botão para gerenciá-los e a caixa “Buscar lugares”. Clique em um alfinete para abrir o lugar. O cadeado no canto inferior esquerdo, acima do botão de estilo do mapa, mantém o mapa onde está enquanto você passa pelos lugares.',
   'help.ctx.collections.bullet.6':
     'Clique numa linha e o lugar abre com capa, status, nota e etiquetas, e as abas Visão geral, Notas, Reservas, Arquivos e Alterações. Visão geral cita as viagens e listas dele e suas visitas. Embaixo ficam Editar, Navegação, Copiar para viagem e Remover da lista.',
   // create-list
@@ -726,7 +726,7 @@ const help: TranslationStrings = {
   'help.guide.collection-map-lock.result':
     'O mapa fica na parte que você escolheu enquanto você abre um lugar depois do outro.',
   'help.guide.all-saved.tip.1':
-    'Rótulos e passeios guardados pertencem a uma lista só, então nenhum dos dois aparece em “Todos os salvos”.',
+    'Rótulos pertencem a uma lista só, então não aparecem em “Todos os salvos”. Os passeios guardados aparecem lá como na própria lista.',
 
   // ── Screen: journey ───────────────────────────────────────────────────────────────────
   'help.ctx.journey.title': 'Jornada',
@@ -4586,7 +4586,7 @@ const help: TranslationStrings = {
   'help.guide.tour-collection-add-to-trip.step.3':
     'Em “Pontos de caminho”, escolha o bloco com os pontos para adicionar início, paradas e fim na ordem, ou “Só a linha” para adicionar apenas a linha salva.',
   'help.guide.tour-collection-manage.step.1':
-    'Abra uma lista. Cada passeio salvo mostra o grau ou o tipo, a viagem de onde foi salvo, o tempo, a distância, a subida e quantos pontos de caminho tem. Passe o mouse sobre o nome da viagem para ver quem o salvou.',
+    'Abra uma lista. Um passeio guardado é uma linha como um lugar, com a sua imagem; a segunda linha mostra o tipo, o grau, o tempo, a distância, a subida e quantos pontos de caminho ele tem. Passe o mouse sobre o tipo para ver a viagem de onde foi salvo e quem o guardou.',
   'help.guide.entry-draft.step.1': 'No editor, ative Rascunho na coluna da direita.',
   'help.guide.journey-map-layers.step.3':
     'Clique em um alfinete vazado ou em um pontinho no mapa. Um cartão mostra o que é: um lugar planejado e o dia dele, ou uma estadia com “Abrir registro”, que leva ao relato do dia a que ela pertence.',
@@ -5306,7 +5306,7 @@ const help: TranslationStrings = {
   'help.guide.tour-collection-add-to-trip.tip.1':
     'O novo passeio ainda não está em nenhum dia e não adiciona lugares. Nem a lista nem o passeio original mudam.',
   'help.guide.tour-collection-manage.step.3':
-    'Clique na lixeira no fim da linha do passeio e confirme com “Tirar da coleção”.',
+    'Clique no passeio para abri-lo e depois na lixeira, embaixo, “Remover da lista”.',
   'help.ctx.journey-detail.bullet.7':
     'Com o Dawarich conectado, o cabeçalho de um dia também mostra “Trazer a gravação” (ou a distância da rota salva para o dia) e “Importar dia”. Em um dia com estadias aguardando, elas aparecem agrupadas em uma linha no fim do dia.',
   'help.guide.entry-draft.tip.1':
@@ -6386,7 +6386,7 @@ const help: TranslationStrings = {
   'help.guide.tour-activity-stats.tip.2':
     'Vincule o traçado que você realmente fez com “Adicionar trilha real” nos detalhes do passeio, e os valores gravados substituem os planejados aqui. Um passeio planejado em vários dias conta uma vez só.',
   'help.ctx.collections.bullet.7':
-    'Passeios guardados: os passeios que você guardou de uma viagem são as primeiras linhas de uma lista, com grau, tipo, a viagem de origem e as medidas. “Adicionar a uma viagem” cria um passeio novo a partir de um deles, e o ícone de lixeira o remove da lista.',
+    'Passeios guardados: um passeio que você guarda de uma viagem vira um lugar da lista, no ponto de partida. A linha mostra o tipo, o grau e as medidas do passeio onde um lugar tem o endereço; passe o mouse sobre o tipo para ver a viagem de origem. Abra-o para ver o passeio em um mapa pequeno e “Adicionar a uma viagem”, que cria um passeio novo a partir dele. “Copiar para viagem” o leva como passeio, e “Remover da lista” o remove como qualquer lugar.',
   'help.guide.move-to-list.title': 'Mover ou duplicar lugares para outra lista',
   'help.guide.copy-to-trip.tip.2':
     'Lugares que a viagem já tem são ignorados, e o TREK informa quantos foram ignorados.',
@@ -6397,7 +6397,7 @@ const help: TranslationStrings = {
   'help.guide.tour-collection-add-to-trip.result':
     'A janela confirma que o passeio agora pertence a essa viagem. “Abrir viagem” leva você até lá. Encerrar mantém você em Coleções.',
   'help.guide.tour-collection-manage.tip.3':
-    'Passeios guardados aparecem só na própria lista, não em “Todos os salvos”.',
+    'Passeios guardados aparecem na própria lista e em “Todos os salvos”, mas não em “Todos os lugares”, assim como os passeios de uma viagem.',
   'help.guide.search-journey.step.3':
     'Clique em um dia para rolar até ele, ou na seta dele para listar as entradas desse dia e escolher uma.',
   'help.guide.journey-map-layers.goal':
@@ -6777,9 +6777,10 @@ const help: TranslationStrings = {
   'help.guide.accept-list-invite.result':
     'A lista aparece em Compartilhada, no painel, e abre com os lugares. As alterações feitas pelos membros aparecem ao vivo.',
   'help.guide.tour-collection-add-to-trip.step.1':
-    'Abra a lista. Os passeios guardados são as primeiras linhas, acima dos lugares. Clique em “Adicionar a uma viagem” no passeio, ou na própria linha.',
+    'Abra a lista e clique na linha do passeio; a segunda linha mostra o tipo e as medidas do passeio. Abaixo do mapa pequeno do passeio, clique em “Adicionar a uma viagem”.',
   'help.guide.tour-collection-manage.title': 'Encontrar e remover passeios guardados',
-  'help.guide.tour-collection-manage.result': 'O passeio sai da lista, e uma breve mensagem confirma.',
+  'help.guide.tour-collection-manage.result':
+    'O passeio e a sua linha somem da lista, e o mapa não desenha mais o trajeto dele.',
   'help.guide.entry-draft.title': 'Manter uma entrada como rascunho',
   'help.guide.journey-map-layers.step.1':
     'No topo do mapa, a barra de camadas tem Planejado, Gravado, Entradas e Fotos, cada uma com sua contagem. Clique em uma para ocultá-la ou mostrá-la.',

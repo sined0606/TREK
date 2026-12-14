@@ -544,7 +544,7 @@ const help: TranslationStrings = {
   'help.ctx.collections.bullet.4':
     'Plaatsrijen: foto, naam en adres, labels en categorie, en rechts de statuspil. Eén klik op de pil zet de status op de volgende stap.',
   'help.ctx.collections.bullet.5':
-    'Kaart rechts: een speld voor elke plaats met coördinaten. In de balk bovenaan staan ‘Kaart vergroten’ (‘Lijst tonen’ zodra de kaart het hele scherm vult), het labelfilter met de knop om labels te beheren, en het zoekvak ‘Plaatsen zoeken’. Klik op een speld om die plaats te openen. Het hangslot linksonder, boven de knop voor de kaartstijl, houdt de kaart op zijn plek terwijl je door plaatsen klikt.',
+    'Kaart rechts: een speld voor elke plaats met coördinaten en de lijn van elke bewaarde tocht, waarvan de speld het begin aanwijst. In de balk bovenaan staan ‘Kaart vergroten’ (‘Lijst tonen’ zodra de kaart het hele scherm vult), het labelfilter met de knop om labels te beheren, en het zoekvak ‘Plaatsen zoeken’. Klik op een speld om die plaats te openen. Het hangslot linksonder, boven de knop voor de kaartstijl, houdt de kaart op zijn plek terwijl je door plaatsen klikt.',
   'help.ctx.collections.bullet.6':
     'Klik op een rij en de plek opent met omslag, status, beoordeling en labels, en de tabbladen Overzicht, Notities, Boekingen, Bestanden en Wijzigingen. Overzicht noemt zijn reizen en lijsten en je bezoeken. Onderaan staan Bewerken, Navigatie, Naar reis kopiëren en Uit lijst verwijderen.',
   // create-list
@@ -734,7 +734,7 @@ const help: TranslationStrings = {
   'help.guide.collection-map-lock.result':
     'De kaart blijft op het stuk dat je hebt gekozen terwijl je de ene plaats na de andere opent.',
   'help.guide.all-saved.tip.1':
-    'Labels en bewaarde tochten horen bij één lijst, dus je vindt ze niet bij ‘Alle opgeslagen’.',
+    'Labels horen bij één lijst, dus je vindt ze niet bij ‘Alle opgeslagen’. Bewaarde tochten zie je er net zo als in hun eigen lijst.',
 
   // ── Screen: journey ───────────────────────────────────────────────────────────────────
   'help.ctx.journey.title': 'Reisverslag',
@@ -4628,7 +4628,7 @@ const help: TranslationStrings = {
   'help.guide.tour-collection-add-to-trip.step.3':
     'Kies onder ‘Waypoints’ de tegel met de waypoints om start, stops en eindpunt in hun volgorde toe te voegen, of ‘Alleen de lijn’ om alleen de opgeslagen lijn toe te voegen.',
   'help.guide.tour-collection-manage.step.1':
-    'Open een lijst. Bij elke opgeslagen tocht zie je de moeilijkheidsgraad of het type, de reis waaruit hij is opgeslagen, de tijd, de afstand en hoogtemeters, en het aantal waypoints. Ga met de muis over de reisnaam om te zien wie hem heeft opgeslagen.',
+    'Open een lijst. Een bewaarde tocht is een rij zoals een plaats, met zijn afbeelding; de tweede regel toont het type, de moeilijkheidsgraad, de tijd, de afstand en hoogtemeters, en het aantal waypoints. Ga met de muis over het type om te zien uit welke reis hij is opgeslagen en wie hem heeft bewaard.',
   'help.guide.entry-draft.step.1': 'Zet in de editor ‘Concept’ aan in de rechterkolom.',
   'help.guide.journey-map-layers.step.3':
     'Klik op een holle speld of een kleine stip op de kaart. Een kaartje laat zien wat het is: een geplande plaats met zijn dag, of een bezoek met ‘Verhaal openen’, dat je naar het bijbehorende dagverslag brengt.',
@@ -5355,7 +5355,7 @@ const help: TranslationStrings = {
   'help.guide.tour-collection-add-to-trip.tip.1':
     'De nieuwe tocht staat nog op geen enkele dag en voegt geen plaatsen toe. De lijst en de oorspronkelijke tocht veranderen niet.',
   'help.guide.tour-collection-manage.step.3':
-    'Klik op de prullenbak aan het eind van de rij van de tocht en bevestig met ‘Uit de collectie halen’.',
+    'Klik op de tocht om hem te openen en klik onderaan op de prullenbak, ‘Uit lijst verwijderen’.',
   'help.ctx.journey-detail.bullet.7':
     'Is Dawarich gekoppeld, dan toont een dagkop ook ‘Opname overnemen’ (of de afstand van de route die voor die dag is opgeslagen) en ‘Dag overnemen’. Op een dag met wachtende bezoeken staan die bezoeken samen in één rij aan het eind van de dag.',
   'help.guide.entry-draft.tip.1':
@@ -6443,7 +6443,7 @@ const help: TranslationStrings = {
   'help.guide.tour-activity-stats.tip.2':
     'Koppel de route die je echt hebt afgelegd via ‘Werkelijke track toevoegen’ in de details van de tocht. De opgenomen waarden vervangen hier dan de geplande. Een tocht die over meerdere dagen is gepland, telt één keer mee.',
   'help.ctx.collections.bullet.7':
-    'Bewaarde tochten: tochten die je uit een reis hebt bewaard, staan bovenaan een lijst, met moeilijkheidsgraad, soort, de reis waar ze vandaan komen en hun gegevens. Met ‘Aan een reis toevoegen’ maak je er een nieuwe tocht van, met de prullenbak haal je hem van de lijst.',
+    'Bewaarde tochten: een tocht die je uit een reis bewaart, wordt een plaats van de lijst, op zijn beginpunt. Zijn rij toont het type, de moeilijkheidsgraad en de gegevens op de plek waar een plaats haar adres heeft; ga met de muis over het type om te zien uit welke reis hij komt. Open hem om de tocht op een kleine kaart te zien en ‘Aan een reis toevoegen’, waarmee je er een nieuwe tocht van maakt. ‘Naar reis kopiëren’ neemt hem mee als tocht, en ‘Uit lijst verwijderen’ verwijdert hem zoals elke plaats.',
   'help.guide.move-to-list.title': 'Plaatsen naar een andere lijst verplaatsen of dupliceren',
   'help.guide.copy-to-trip.tip.2':
     'Plaatsen die al in de reis staan, worden overgeslagen. TREK laat zien hoeveel dat er waren.',
@@ -6454,7 +6454,7 @@ const help: TranslationStrings = {
   'help.guide.tour-collection-add-to-trip.result':
     'Het venster bevestigt dat de tocht nu bij die reis hoort. Met ‘Reis openen’ ga je erheen, met ‘Sluiten’ blijf je in Collecties.',
   'help.guide.tour-collection-manage.tip.3':
-    'Bewaarde tochten staan alleen in hun eigen lijst, niet in ‘Alle opgeslagen’.',
+    'Bewaarde tochten staan in hun eigen lijst en bij ‘Alle opgeslagen’, maar niet bij ‘Alle plekken’, net zoals de tochten van een reis.',
   'help.guide.search-journey.step.3':
     'Klik op een dag om ernaartoe te scrollen, of op het pijltje om de vermeldingen van die dag te zien en er een te kiezen.',
   'help.guide.journey-map-layers.goal':
@@ -6836,9 +6836,10 @@ const help: TranslationStrings = {
   'help.guide.accept-list-invite.result':
     'De lijst verschijnt onder Gedeeld in de balk en opent met de plaatsen erin. Wijzigingen van de andere leden zie je meteen.',
   'help.guide.tour-collection-add-to-trip.step.1':
-    'Open de lijst. Bewaarde tochten staan bovenaan, boven de plaatsen. Klik bij de tocht op ‘Aan een reis toevoegen’, of klik op de rij zelf.',
+    'Open de lijst en klik op de rij van de tocht; de tweede regel toont het type en de gegevens. Klik onder de kleine kaart van de tocht op ‘Aan een reis toevoegen’.',
   'help.guide.tour-collection-manage.title': 'Bewaarde tochten vinden en verwijderen',
-  'help.guide.tour-collection-manage.result': 'De tocht is uit de lijst verwijderd en een korte melding bevestigt dat.',
+  'help.guide.tour-collection-manage.result':
+    'De tocht en zijn rij zijn uit de lijst verdwenen en de kaart tekent zijn lijn niet meer.',
   'help.guide.entry-draft.title': 'Een vermelding als concept bewaren',
   'help.guide.journey-map-layers.step.1':
     "Bovenaan de kaart staan in de lagenbalk Planning, Opgenomen, Vermeldingen en Foto's, elk met het aantal erbij. Klik op een laag om die te verbergen of te tonen.",

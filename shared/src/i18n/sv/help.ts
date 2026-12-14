@@ -531,7 +531,7 @@ const help: TranslationStrings = {
   'help.ctx.collections.bullet.4':
     'Platsrader: foto, namn och adress, etiketter och kategori, och statuspillret till höger. Ett klick på pillret byter till nästa status.',
   'help.ctx.collections.bullet.5':
-    'Kartan till höger: en nål för varje plats med koordinater. Det övre fältet har Förstora karta (Visa lista när kartan är förstorad), etikettfiltret med knappen för att hantera etiketter och rutan Sök platser. Klicka på en nål för att öppna platsen. Hänglåset längst ned till vänster, ovanför knappen för kartstil, håller kartan där den är medan du klickar dig igenom platser.',
+    'Kartan till höger: en nål för varje plats med koordinater och linjen för varje sparad tur, vars nål markerar dess start. Det övre fältet har Förstora karta (Visa lista när kartan är förstorad), etikettfiltret med knappen för att hantera etiketter och rutan Sök platser. Klicka på en nål för att öppna platsen. Hänglåset längst ned till vänster, ovanför knappen för kartstil, håller kartan där den är medan du klickar dig igenom platser.',
   'help.ctx.collections.bullet.6':
     'Klicka på en rad så öppnas platsen med omslag, status, betyg och etiketter och flikarna Översikt, Anteckningar, Bokningar, Filer och Ändringar. Översikt nämner dess resor och listor och dina besök. Längst ner finns Redigera, Navigering, Kopiera till resa och Ta bort från lista.',
   // create-list
@@ -717,7 +717,8 @@ const help: TranslationStrings = {
     'Webbläsaren kommer ihåg låset, och det är samma lås som på en resas karta: är det låst här är resans karta också låst.',
   'help.guide.collection-map-lock.result':
     'Kartan stannar kvar på den del du valde medan du öppnar en plats efter en annan.',
-  'help.guide.all-saved.tip.1': 'Etiketter och sparade turer hör till en lista, så ingen av dem finns på Alla sparade.',
+  'help.guide.all-saved.tip.1':
+    'Etiketter hör till en lista, så de erbjuds inte på Alla sparade. Sparade turer visas där som i sin egen lista.',
 
   // ── Screen: journey ───────────────────────────────────────────────────────────────────
   'help.ctx.journey.title': 'Journey', // same-as-en
@@ -4545,7 +4546,7 @@ const help: TranslationStrings = {
   'help.guide.tour-collection-add-to-trip.step.3':
     'Under Vägpunkter väljer du rutan med vägpunkterna för att lägga till start, stopp och mål i rätt ordning, eller ”Bara linjen” för att bara lägga till den sparade linjen.',
   'help.guide.tour-collection-manage.step.1':
-    'Öppna en lista. Varje sparad tur visar svårighetsgrad eller typ, resan den sparades från, tid, sträcka och stigning samt hur många vägpunkter den har. Håll pekaren över resans namn för att se vem som sparade den.',
+    'Öppna en lista. En sparad tur är en rad som en plats, med sin bild; dess andra rad visar turtyp, svårighetsgrad, tid, sträcka och stigning samt hur många vägpunkter den har. Håll pekaren över typen för att se resan den sparades från och vem som sparade den.',
   'help.guide.entry-draft.step.1': 'Slå på Utkast i högra kolumnen i redigeraren.',
   'help.guide.journey-map-layers.step.3':
     'Klicka på en ihålig nål eller en liten prick på kartan. Ett kort visar vad det är: en planerad plats och dess dag, eller en vistelse med ”Öppna inlägg”, som tar dig till dagsrapporten den hör till.',
@@ -5251,7 +5252,7 @@ const help: TranslationStrings = {
   'help.guide.tour-collection-add-to-trip.tip.1':
     'Den nya turen ligger ännu inte på någon dag och lägger inte till några platser. Varken listan eller originalturen ändras.',
   'help.guide.tour-collection-manage.step.3':
-    'Klicka på papperskorgen i slutet av turens rad och bekräfta med Ta bort från samlingen.',
+    'Klicka på turen för att öppna den och klicka sedan på papperskorgen längst ned, Ta bort från lista.',
   'help.ctx.journey-detail.bullet.7':
     'Med Dawarich kopplat visar en dagrubrik också Ta över inspelningen (eller avståndet för den rutt som sparats för dagen) och Ta över dag. På en dag med väntande vistelser samlas vistelserna på en rad i slutet av dagen.',
   'help.guide.entry-draft.tip.1':
@@ -6313,7 +6314,7 @@ const help: TranslationStrings = {
   'help.guide.tour-activity-stats.tip.2':
     'Länka spåret du faktiskt tog med Lägg till faktiskt spår i turens detaljer, så ersätter spårets inspelade värden de planerade här. En tur som är planerad på flera dagar räknas en gång.',
   'help.ctx.collections.bullet.7':
-    'Sparade turer: turer som du sparat från en resa ligger först i en lista, med svårighetsgrad, typ, resan de kom från och sina mått. Lägg till i en resa skapar en ny tur av en av dem, och papperskorgen tar bort den från listan.',
+    'Sparade turer: en tur som du sparar från en resa blir en plats i listan, vid sin start. Dess rad visar turtyp, svårighetsgrad och mått där en plats har sin adress; håll pekaren över typen för att se resan den kom från. Öppna den för att se turen på en liten karta och Lägg till i en resa, som skapar en ny tur av den. Kopiera till resa tar med den som en tur, och Ta bort från lista tar bort den som vilken plats som helst.',
   'help.guide.move-to-list.title': 'Flytta eller duplicera platser till en annan lista',
   'help.guide.copy-to-trip.tip.2':
     'En plats som resan redan har hoppas över, och TREK visar hur många som hoppades över.',
@@ -6323,7 +6324,8 @@ const help: TranslationStrings = {
     'Skapa en ny tur i en av dina resor utifrån en tur som sparats i en lista, med eller utan dess vägpunkter.',
   'help.guide.tour-collection-add-to-trip.result':
     'Dialogen bekräftar att turen nu hör till den resan. Öppna resan tar dig dit. Stäng lämnar dig kvar i Samlingar.',
-  'help.guide.tour-collection-manage.tip.3': 'Sparade turer visas bara i sin egen lista, inte under Alla sparade.',
+  'help.guide.tour-collection-manage.tip.3':
+    'Sparade turer visas i sin egen lista och under Alla sparade, men inte under Alla platser, precis som turerna i en resa inte gör.',
   'help.guide.search-journey.step.3':
     'Klicka på en dag för att rulla dit, eller på pilen vid den för att lista dagens inlägg och välja ett.',
   'help.guide.journey-map-layers.goal':
@@ -6692,9 +6694,10 @@ const help: TranslationStrings = {
   'help.guide.accept-list-invite.result':
     'Listan visas under Delad i spalten och öppnas med sina platser. Ändringar som medlemmarna gör visas direkt.',
   'help.guide.tour-collection-add-to-trip.step.1':
-    'Öppna listan. Sparade turer ligger först, ovanför platserna. Klicka på Lägg till i en resa vid turen, eller på själva raden.',
+    'Öppna listan och klicka på turens rad; dess andra rad visar turtyp och mått. Under turens lilla karta klickar du på Lägg till i en resa.',
   'help.guide.tour-collection-manage.title': 'Hitta och ta bort sparade turer',
-  'help.guide.tour-collection-manage.result': 'Turen tas bort från listan, och ett kort meddelande bekräftar det.',
+  'help.guide.tour-collection-manage.result':
+    'Turen och dess rad är borta från listan, och kartan ritar inte längre dess linje.',
   'help.guide.entry-draft.title': 'Behåll ett inlägg som utkast',
   'help.guide.journey-map-layers.step.1':
     'Överst på kartan finns lagerfältet med Planering, Inspelat, Inlägg och Foton, var och en med sitt antal. Klicka på ett lager för att dölja eller visa det.',

@@ -551,7 +551,7 @@ const help: TranslationStrings = {
   'help.ctx.collections.bullet.4':
     'Les lignes de lieux : photo, nom et adresse, libellés et catégorie, et la pastille de statut à droite. Un clic sur la pastille la fait passer au statut suivant.',
   'help.ctx.collections.bullet.5':
-    'La carte à droite : une épingle pour chaque lieu doté de coordonnées. Sa barre supérieure contient « Agrandir la carte » (« Afficher la liste » une fois la carte en plein écran), le filtre par libellé avec le bouton de gestion des libellés, et le champ « Rechercher des lieux ». Cliquez sur une épingle pour ouvrir le lieu. Le cadenas en bas à gauche, au-dessus du bouton de style de carte, garde la carte en place pendant que vous parcourez les lieux.',
+    'La carte à droite : une épingle pour chaque lieu doté de coordonnées, et le tracé de chaque sortie enregistrée, dont l’épingle marque le départ. Sa barre supérieure contient « Agrandir la carte » (« Afficher la liste » une fois la carte en plein écran), le filtre par libellé avec le bouton de gestion des libellés, et le champ « Rechercher des lieux ». Cliquez sur une épingle pour ouvrir le lieu. Le cadenas en bas à gauche, au-dessus du bouton de style de carte, garde la carte en place pendant que vous parcourez les lieux.',
   'help.ctx.collections.bullet.6':
     'Cliquez sur une ligne et le lieu s’ouvre avec sa couverture, son statut, sa note et ses étiquettes, et les onglets Aperçu, Notes, Réservations, Fichiers et Modifications. Aperçu cite ses voyages, ses listes et vos visites. En bas se trouvent Modifier, Navigation, Copier vers un voyage et Retirer de la liste.',
   // create-list
@@ -746,7 +746,7 @@ const help: TranslationStrings = {
   'help.guide.collection-map-lock.result':
     'La carte reste sur la zone choisie pendant que vous ouvrez un lieu après l’autre.',
   'help.guide.all-saved.tip.1':
-    'Les libellés et les sorties enregistrées sont propres à chaque liste : ni les uns ni les autres ne sont proposés dans « Tous les enregistrés ».',
+    'Les libellés sont propres à chaque liste : ils ne sont donc pas proposés dans « Tous les enregistrés ». Les sorties enregistrées s’y affichent comme dans leur propre liste.',
 
   // ── Screen: journey ───────────────────────────────────────────────────────────────────
   'help.ctx.journey.title': 'Journal de voyage',
@@ -4695,7 +4695,7 @@ const help: TranslationStrings = {
   'help.guide.tour-collection-add-to-trip.step.3':
     'Sous « Points de passage », choisissez la tuile avec les points de passage pour ajouter le départ, les étapes et l’arrivée dans l’ordre, ou « Tracé seul » pour n’ajouter que la ligne enregistrée.',
   'help.guide.tour-collection-manage.step.1':
-    'Ouvrez une liste. Chaque sortie enregistrée affiche sa difficulté ou son type, le voyage d’où elle provient, sa durée, sa distance, son dénivelé et son nombre de points de passage. Survolez le nom du voyage pour voir qui l’a enregistrée.',
+    'Ouvrez une liste. Une sortie enregistrée est une ligne comme un lieu, avec son image ; sa deuxième ligne affiche le type de sortie, la difficulté, la durée, la distance, le dénivelé et son nombre de points de passage. Survolez le type pour voir le voyage d’où elle a été enregistrée et qui l’a enregistrée.',
   'help.guide.entry-draft.step.1': 'Dans l’éditeur, activez « Brouillon » dans la colonne de droite.',
   'help.guide.journey-map-layers.step.3':
     'Cliquez sur une épingle creuse ou un petit point de la carte. Une fiche indique de quoi il s’agit : un lieu prévu et son jour, ou un séjour avec « Ouvrir le récit », qui vous emmène au récit du jour correspondant.',
@@ -5433,7 +5433,7 @@ const help: TranslationStrings = {
   'help.guide.tour-collection-add-to-trip.tip.1':
     'La nouvelle sortie n’est encore sur aucun jour et n’ajoute aucun lieu. Ni la liste ni la sortie d’origine ne sont modifiées.',
   'help.guide.tour-collection-manage.step.3':
-    'Cliquez sur la corbeille en bout de ligne de la sortie et confirmez avec « Retirer de la collection ».',
+    'Cliquez sur la sortie pour l’ouvrir, puis sur la corbeille en bas, « Retirer de la liste ».',
   'help.ctx.journey-detail.bullet.7':
     'Si Dawarich est connecté, l’en-tête d’un jour affiche aussi « Reprendre l’enregistrement » (ou la distance du trajet enregistré pour ce jour) et « Reprendre la journée ». Un jour avec des séjours en attente les regroupe sur une seule ligne, en fin de journée.',
   'help.guide.entry-draft.tip.1':
@@ -6539,7 +6539,7 @@ const help: TranslationStrings = {
   'help.guide.tour-activity-stats.tip.2':
     'Liez la trace réellement parcourue avec « Ajouter la trace réelle » dans le détail de la sortie : ses valeurs enregistrées remplacent ici les valeurs prévues. Une sortie planifiée sur plusieurs jours n’est comptée qu’une fois.',
   'help.ctx.collections.bullet.7':
-    'Sorties enregistrées : les sorties conservées depuis un voyage forment les premières lignes d’une liste, avec leur difficulté, leur type, le voyage dont elles proviennent et leurs mesures. « Ajouter à un voyage » crée une nouvelle sortie à partir de l’une d’elles, et l’icône de corbeille la retire de la liste.',
+    'Sorties enregistrées : une sortie conservée depuis un voyage devient un lieu de la liste, à son départ. Sa ligne affiche le type de sortie, la difficulté et les mesures là où un lieu a son adresse ; survolez le type pour voir le voyage dont elle provient. Ouvrez-la pour voir la sortie sur une petite carte et « Ajouter à un voyage », qui en crée une nouvelle sortie. « Copier vers un voyage » l’emporte comme sortie, et « Retirer de la liste » la retire comme n’importe quel lieu.',
   'help.guide.move-to-list.title': 'Déplacer ou dupliquer des lieux vers une autre liste',
   'help.guide.copy-to-trip.tip.2': 'Un lieu déjà présent dans le voyage est ignoré, et TREK indique combien l’ont été.',
   'help.guide.accept-list-invite.tip.2':
@@ -6549,7 +6549,7 @@ const help: TranslationStrings = {
   'help.guide.tour-collection-add-to-trip.result':
     'La boîte de dialogue confirme que la sortie fait désormais partie de ce voyage. « Ouvrir le voyage » vous y emmène, « Fermer » vous laisse dans Collections.',
   'help.guide.tour-collection-manage.tip.3':
-    'Les sorties enregistrées n’apparaissent que dans leur propre liste, pas dans « Tous les enregistrés ».',
+    'Les sorties enregistrées apparaissent dans leur propre liste et dans « Tous les enregistrés », mais pas dans « Tous les lieux », comme les sorties d’un voyage.',
   'help.guide.search-journey.step.3':
     'Cliquez sur un jour pour y aller, ou sur sa flèche pour lister les entrées de ce jour et en choisir une.',
   'help.guide.journey-map-layers.goal':
@@ -6937,9 +6937,10 @@ const help: TranslationStrings = {
   'help.guide.accept-list-invite.result':
     'La liste apparaît sous « Partagée » dans la colonne et s’ouvre avec ses lieux. Les modifications de ses membres s’affichent en temps réel.',
   'help.guide.tour-collection-add-to-trip.step.1':
-    'Ouvrez la liste. Les sorties enregistrées forment les premières lignes, au-dessus des lieux. Cliquez sur « Ajouter à un voyage » sur la sortie, ou sur la ligne elle-même.',
+    'Ouvrez la liste et cliquez sur la ligne de la sortie ; sa deuxième ligne affiche le type de sortie et les mesures. Sous la petite carte de la sortie, cliquez sur « Ajouter à un voyage ».',
   'help.guide.tour-collection-manage.title': 'Retrouver et retirer des sorties enregistrées',
-  'help.guide.tour-collection-manage.result': 'La sortie est retirée de la liste, et un court message le confirme.',
+  'help.guide.tour-collection-manage.result':
+    'La sortie et sa ligne disparaissent de la liste, et la carte ne trace plus son itinéraire.',
   'help.guide.entry-draft.title': 'Garder une entrée en brouillon',
   'help.guide.journey-map-layers.step.1':
     'En haut de la carte, la barre des couches comporte « Prévu », « Enregistré », « Entrées » et « Photos », chacune avec son nombre. Cliquez sur l’une d’elles pour la masquer ou l’afficher.',

@@ -641,11 +641,11 @@ const help: TranslationStrings = {
   'help.ctx.collections.bullet.4':
     'Place rows: photo, name and address, labels and category, and the status pill on the right. One click on the pill changes it to the next status.',
   'help.ctx.collections.bullet.5':
-    'Map on the right: a pin for each place with coordinates. Its top bar has Expand map (Show list once the map is full), the label filter with the button that manages labels, and the Search places box. Click a pin to open that place. The padlock at the bottom left, above the map style button, keeps the map where it is while you click through places.',
+    'Map on the right: a pin for each place with coordinates, and the line of each kept tour, whose pin marks its start. Its top bar has Expand map (Show list once the map is full), the label filter with the button that manages labels, and the Search places box. Click a pin to open that place. The padlock at the bottom left, above the map style button, keeps the map where it is while you click through places.',
   'help.ctx.collections.bullet.6':
     'Click a row and the place opens with its cover, status, rating and labels and the tabs Overview, Notes, Bookings, Files and Changes. Overview names its trips and lists and your visits. At the bottom are Edit, navigation, Copy to trip and Remove from list.',
   'help.ctx.collections.bullet.7':
-    'Kept tours: tours you kept from a trip are the first rows of a list, with their grade, type, the trip they came from and their measures. Add to a trip makes a new tour from one, and the bin icon removes it from the list.',
+    'Kept tours: a tour you keep from a trip becomes a place of the list, at its start. Its row shows the tour type, grade and measures where a place has its address; hover the type to see the trip it came from. Open it to see the tour on a small map and Add to a trip, which makes a new tour from it. Copy to trip takes it along as a tour, and Remove from list removes it like any place.',
   'help.guide.create-list.title': 'Create a list',
   'help.guide.create-list.goal': 'Create a new named list, with a colour and a cover, ready for places.',
   'help.guide.create-list.step.1': 'Click New list at the top of the lists sidebar.',
@@ -825,7 +825,8 @@ const help: TranslationStrings = {
     'Click All saved in the lists rail. It shows the places of every list you own or co-own in one view.',
   'help.guide.all-saved.step.2':
     'Type into Search places above the map and use the filters as on any list. Select works here too: move, duplicate, copy to a trip or delete across lists.',
-  'help.guide.all-saved.tip.1': 'Labels and kept tours belong to one list, so neither is offered on All saved.',
+  'help.guide.all-saved.tip.1':
+    'Labels belong to one list, so they are not offered on All saved. Kept tours show here as they do in their own list.',
   'help.guide.all-saved.result':
     'This view shows all your saved places together. You cannot add or import places here, because there is no single list to add them to.',
   'help.guide.collection-map-lock.title': 'Lock the map',
@@ -844,7 +845,7 @@ const help: TranslationStrings = {
   'help.guide.tour-collection-add-to-trip.goal':
     'Make a new tour in one of your trips from a tour saved in a list, with or without its waypoints.',
   'help.guide.tour-collection-add-to-trip.step.1':
-    'Open the list. Kept tours are the first rows, above the places. Click Add to a trip on the tour, or click the row itself.',
+    "Open the list and click the tour's row; its second line shows the tour type and measures. Below the small map of the tour, click Add to a trip.",
   'help.guide.tour-collection-add-to-trip.step.2':
     'Under Into the trip, pick the trip. A trip you may not add tours to is dimmed.',
   'help.guide.tour-collection-add-to-trip.step.3':
@@ -862,16 +863,18 @@ const help: TranslationStrings = {
   'help.guide.tour-collection-manage.goal':
     'See which tours a list contains and where they came from, and remove the ones you no longer need.',
   'help.guide.tour-collection-manage.step.1':
-    'Open a list. Each saved tour shows its grade or type, the trip it was saved from, its time, distance and climb, and how many waypoints it has. Hover the trip name to see who saved it.',
+    'Open a list. A kept tour is a row like a place, with its picture; its second line shows the tour type, the grade, its time, distance and climb, and how many waypoints it has. Hover the type to see the trip it was saved from and who kept it.',
   'help.guide.tour-collection-manage.step.2':
     'Type into Search places. It narrows the tours by name together with the places.',
   'help.guide.tour-collection-manage.step.3':
-    "Click the bin at the end of the tour's row and confirm with Remove from the collection.",
+    'Click the tour to open it, then click the bin at the bottom, Remove from list.',
   'help.guide.tour-collection-manage.tip.1':
     'Removing a tour from the list does not change the tours already made from it in your trips.',
   'help.guide.tour-collection-manage.tip.2': 'Only the owner and the admins of the list see the bin.',
-  'help.guide.tour-collection-manage.tip.3': 'Kept tours appear only in their own list, not in All saved.',
-  'help.guide.tour-collection-manage.result': 'The tour is removed from the list, and a short message confirms it.',
+  'help.guide.tour-collection-manage.tip.3':
+    'Kept tours appear in their own list and in All saved, but not in All places, just as the tours of a trip do not.',
+  'help.guide.tour-collection-manage.result':
+    'The tour and its row are gone from the list, and the map no longer draws its line.',
 
   // ── Screen: journey ─────────────────────────────────────────────────────────
   'help.ctx.journey.title': 'Journey',

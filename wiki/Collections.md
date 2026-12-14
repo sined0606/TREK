@@ -29,7 +29,7 @@ The dashboard also gains a **Collections widget** that surfaces your lists as co
 
 ## All places
 
-**All places** is the first entry of the lists rail: every place of the trips you can open and of your lists, one row per place even when several trips and lists hold a copy of it. Each row names where the place comes from, and a filter row narrows the view by **All**, **Trips** or **Lists**, by status, category, rating and tag, with **Search all places** and a sort by name, **Last changed** or **Best rated**. It needs a connection.
+**All places** is the first entry of the lists rail: every place of the trips you can open and of your lists, one row per place even when several trips and lists hold a copy of it. Each row names where the place comes from, and a filter row narrows the view by **All**, **Trips** or **Lists**, by status, category, rating and tag, with **Search all places** and a sort by name, **Last changed** or **Best rated**. It needs a connection. Tours, both a trip's and those kept in lists, are left out here.
 
 Opening a place shows the same place view as a list (see [Place detail](#place-detail)), with **Open in the trip** and **Open in the list** for each copy, **Save to Collection** for a place only a trip holds and **Copy to trip** for a place of a list.
 
@@ -147,11 +147,14 @@ A file that is neither a TREK list nor a GPX is refused with a reason. A single 
 
 ## Whole tours
 
-With the Tours addon on as well, a list can keep whole tours beside its places.
+With the Tours addon on as well, a list can keep whole tours. A kept tour is a place of the list, positioned at the tour's start.
 
-- **Keeping a tour**: open a saved tour in a trip (its detail, or the planner) and use the bookmark button, **Keep in a collection**. Pick a list you may add to (a list you can only read is shown dimmed) and the name it is kept under. The list keeps an independent copy: the line, the tour type, every measure and setting, and its waypoints in order with their start, stop and end roles. Its days, its links to places of the trip and the obstacle decisions taken there stay in the trip. Later changes to the tour do not reach the kept copy, and the trip is not changed.
-- **On the list**: kept tours show as cards above the places, with their measures, how many waypoints they keep and the trip they were saved from. The owner or an admin of the list can remove one; tours already made from it stay as they are.
-- **Taking it into a trip**: **Add to a trip** on a card shows the kept tour on a map and lists your trips; a trip you may not add tours to is dimmed. Say whether the waypoints come along: **With its waypoints** brings them in their order with their roles, **Line only** keeps just the line as it was saved and adds no waypoints. A tour kept without a line (a city walk whose way was not planned yet) has to bring its waypoints. The new tour is a tour of its own in that trip, with no days, and names the trip and tour it was first saved from. Neither the list nor the original tour changes.
+- **Keeping a tour**: open a saved tour in a trip (its detail, or the planner) and use the bookmark button, **Keep in a collection**. Pick a list you may add to (a list you can only read is shown dimmed) and the name it is kept under. Saving a place of a trip that is a tour into a list keeps the whole tour the same way. The list keeps an independent copy: the line, the tour type, every measure and setting, and its waypoints in order with their start, stop and end roles. Its days, its links to places of the trip and the obstacle decisions taken there stay in the trip. Later changes to the tour do not reach the kept copy, and the trip is not changed.
+- **On the list**: a kept tour is a row like any place, with the place's picture. Where a place shows its address, the second line shows the tour type, the grade (T1 to T6 for hikes), time, distance and climb, and how many waypoints it has. Hover the type to see the trip and tour it was saved from and who kept it. The collection map draws the line of each kept tour, and the place's pin marks its start.
+- **Taking it into a trip**: opening the tour shows the place view with a tour card: a small map of the line, its facts and points, and **Add to a trip**. In the dialog, pick the trip under **Into the trip** (a trip you may not add tours to is dimmed) and say whether the waypoints come along: **With its waypoints** brings them in their order with their roles, **Line only** keeps just the line as it was saved and adds no waypoints. A tour kept without a line (a city walk whose way was not planned yet) has to bring its waypoints. Change **Name in the trip** if you like, then confirm with **Add to a trip**. The new tour is a tour of its own in that trip, with no days, and names the trip and tour it was first saved from. Neither the list nor the original tour changes.
+- **Copy to trip**: on such a place, alone or in a selection, takes it into the trip as a tour, with its line and waypoints, where the trip has Tours on. Otherwise it goes in as the place it also is.
+- **Moving and removing**: moving a kept tour to another list moves the tour with it. Removing works like any place: the bin, **Remove from list**, in the place view, shown only to the list's owner and admins, removes it at once. Tours already made from it in trips stay as they are.
+- **Where it shows**: kept tours appear in **All saved** as in their own list, but not in **All places**.
 
 ## See also
 

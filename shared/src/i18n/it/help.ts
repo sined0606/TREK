@@ -547,7 +547,7 @@ const help: TranslationStrings = {
   'help.ctx.collections.bullet.4':
     'Le righe dei luoghi: foto, nome e indirizzo, etichette e categoria, e la pillola dello stato a destra. Un clic sulla pillola passa allo stato successivo.',
   'help.ctx.collections.bullet.5':
-    'La mappa a destra: un segnaposto per ogni luogo con coordinate. La barra in alto contiene «Espandi mappa» («Mostra elenco» quando la mappa è a tutto schermo), il filtro per etichette con il pulsante per gestirle e la casella «Cerca luoghi». Clicca su un segnaposto per aprire quel luogo. Il lucchetto in basso a sinistra, sopra il pulsante dello stile della mappa, tiene la mappa ferma mentre scorri i luoghi.',
+    'La mappa a destra: un segnaposto per ogni luogo con coordinate e il tracciato di ogni escursione salvata, il cui segnaposto indica la partenza. La barra in alto contiene «Espandi mappa» («Mostra elenco» quando la mappa è a tutto schermo), il filtro per etichette con il pulsante per gestirle e la casella «Cerca luoghi». Clicca su un segnaposto per aprire quel luogo. Il lucchetto in basso a sinistra, sopra il pulsante dello stile della mappa, tiene la mappa ferma mentre scorri i luoghi.',
   'help.ctx.collections.bullet.6':
     'Clicca una riga e il luogo si apre con copertina, stato, valutazione ed etichette, e le schede Panoramica, Note, Prenotazioni, File e Modifiche. Panoramica nomina i suoi viaggi e liste e le tue visite. In basso ci sono Modifica, Navigazione, Copia nel viaggio e Rimuovi dalla lista.',
   // create-list
@@ -737,7 +737,7 @@ const help: TranslationStrings = {
   'help.guide.collection-map-lock.result':
     "La mappa resta sulla zona che hai scelto mentre apri un luogo dopo l'altro.",
   'help.guide.all-saved.tip.1':
-    'Le etichette e le escursioni salvate appartengono a una sola lista, quindi in «Tutti i salvati» non sono disponibili.',
+    'Le etichette appartengono a una sola lista, quindi in «Tutti i salvati» non sono disponibili. Le escursioni salvate vi compaiono come nella loro lista.',
 
   // ── Screen: journey ───────────────────────────────────────────────────────────────────
   'help.ctx.journey.title': 'Diario di viaggio',
@@ -4630,7 +4630,7 @@ const help: TranslationStrings = {
   'help.guide.tour-collection-add-to-trip.step.3':
     'Sotto «Waypoint», scegli la casella con i waypoint per aggiungere partenza, tappe e arrivo nel loro ordine, oppure «Solo la linea» per aggiungere solo la linea salvata.',
   'help.guide.tour-collection-manage.step.1':
-    "Apri una lista. Ogni escursione salvata mostra grado o tipo, il viaggio da cui è stata salvata, tempo, distanza e dislivello, e quanti waypoint ha. Passa con il mouse sul nome del viaggio per vedere chi l'ha salvata.",
+    "Apri una lista. Un'escursione salvata è una riga come un luogo, con la sua immagine; la seconda riga mostra tipo, grado, tempo, distanza e dislivello, e quanti waypoint ha. Passa con il mouse sul tipo per vedere da quale viaggio è stata salvata e chi l'ha salvata.",
   'help.guide.entry-draft.step.1': "Nell'editor, attiva «Bozza» nella colonna di destra.",
   'help.guide.journey-map-layers.step.3':
     'Clicca su un segnaposto vuoto o su un puntino sulla mappa. Una scheda ti dice di cosa si tratta: un luogo pianificato con il suo giorno, oppure una sosta con «Apri la voce», che ti porta al resoconto del giorno corrispondente.',
@@ -5362,7 +5362,7 @@ const help: TranslationStrings = {
   'help.guide.tour-collection-add-to-trip.tip.1':
     "La nuova escursione non è ancora assegnata a nessun giorno e non aggiunge luoghi. Né la lista né l'escursione originale cambiano.",
   'help.guide.tour-collection-manage.step.3':
-    "Clicca sul cestino alla fine della riga dell'escursione e conferma con «Togli dalla raccolta».",
+    "Clicca sull'escursione per aprirla, poi sul cestino in basso, «Rimuovi dalla lista».",
   'help.ctx.journey-detail.bullet.7':
     "Con Dawarich collegato, l'intestazione di un giorno mostra anche «Riprendi la registrazione» (o la distanza del percorso salvato per quel giorno) e «Riprendi giornata». Nei giorni con soste in attesa, le soste sono raggruppate in un'unica riga alla fine del giorno.",
   'help.guide.entry-draft.tip.1':
@@ -6458,7 +6458,7 @@ const help: TranslationStrings = {
   'help.guide.tour-activity-stats.tip.2':
     "Collega la traccia che hai percorso davvero con «Aggiungi traccia effettiva» nei dettagli dell'escursione: qui i valori registrati sostituiranno quelli pianificati. Un'escursione pianificata su più giorni viene contata una volta sola.",
   'help.ctx.collections.bullet.7':
-    "Escursioni salvate: le escursioni salvate da un viaggio sono le prime righe di una lista, con difficoltà, tipo, viaggio di provenienza e misure. «Aggiungi a un viaggio» crea una nuova escursione a partire da una di queste, e l'icona del cestino la toglie dalla lista.",
+    "Escursioni salvate: un'escursione che salvi da un viaggio diventa un luogo della lista, nel suo punto di partenza. La sua riga mostra tipo, grado e misure là dove un luogo ha l'indirizzo; passa il mouse sul tipo per vedere da quale viaggio proviene. Aprila per vedere l'escursione su una piccola mappa e «Aggiungi a un viaggio», che ne crea una nuova. «Copia nel viaggio» la porta con sé come escursione, e «Rimuovi dalla lista» la rimuove come qualsiasi luogo.",
   'help.guide.move-to-list.title': "Spostare o duplicare luoghi in un'altra lista",
   'help.guide.copy-to-trip.tip.2': 'I luoghi già presenti nel viaggio vengono saltati, e TREK indica quanti.',
   'help.guide.accept-list-invite.tip.2':
@@ -6468,7 +6468,7 @@ const help: TranslationStrings = {
   'help.guide.tour-collection-add-to-trip.result':
     "La finestra conferma che l'escursione ora appartiene a quel viaggio. «Apri il viaggio» ti porta lì, «Chiudi» ti lascia in «Raccolte».",
   'help.guide.tour-collection-manage.tip.3':
-    'Le escursioni salvate compaiono solo nella loro lista, non in «Tutti i salvati».',
+    'Le escursioni salvate compaiono nella loro lista e in «Tutti i salvati», ma non in «Tutti i luoghi», proprio come le escursioni di un viaggio.',
   'help.guide.search-journey.step.3':
     'Clicca su un giorno per scorrere fin lì, oppure sulla sua freccia per vedere le voci di quel giorno e sceglierne una.',
   'help.guide.journey-map-layers.goal':
@@ -6853,9 +6853,10 @@ const help: TranslationStrings = {
   'help.guide.accept-list-invite.result':
     'La lista compare sotto «Condivisa» nella barra e si apre con i suoi luoghi. Le modifiche dei membri compaiono in tempo reale.',
   'help.guide.tour-collection-add-to-trip.step.1':
-    "Apri la lista. Le escursioni salvate sono le prime righe, sopra i luoghi. Clicca su «Aggiungi a un viaggio» sull'escursione, oppure sulla riga stessa.",
+    "Apri la lista e clicca sulla riga dell'escursione; la seconda riga mostra tipo e misure. Sotto la piccola mappa dell'escursione, clicca su «Aggiungi a un viaggio».",
   'help.guide.tour-collection-manage.title': 'Trovare e rimuovere le escursioni salvate',
-  'help.guide.tour-collection-manage.result': "L'escursione viene tolta dalla lista, e un breve messaggio lo conferma.",
+  'help.guide.tour-collection-manage.result':
+    "L'escursione e la sua riga spariscono dalla lista, e la mappa non ne disegna più il tracciato.",
   'help.guide.entry-draft.title': 'Conservare una voce come bozza',
   'help.guide.journey-map-layers.step.1':
     'In cima alla mappa, la barra dei livelli contiene «Pianificato», «Registrato», «Voci» e «Foto», ciascuno con il suo conteggio. Clicca su uno per nasconderlo o mostrarlo.',

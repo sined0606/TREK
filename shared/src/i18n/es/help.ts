@@ -547,7 +547,7 @@ const help: TranslationStrings = {
   'help.ctx.collections.bullet.4':
     'Filas de lugares: foto, nombre y dirección, etiquetas y categoría, y la píldora de estado a la derecha. Un clic en la píldora la pasa al siguiente estado.',
   'help.ctx.collections.bullet.5':
-    'Mapa a la derecha: un marcador por cada lugar con coordenadas. Su barra superior tiene «Ampliar mapa» («Mostrar lista» cuando el mapa ocupa toda la vista), el filtro de etiquetas con el botón para gestionarlas y el cuadro «Buscar lugares». Haz clic en un marcador para abrir ese lugar. El candado de la esquina inferior izquierda, encima del botón del estilo de mapa, mantiene el mapa donde está mientras pasas por los lugares.',
+    'Mapa a la derecha: un marcador por cada lugar con coordenadas y la línea de cada excursión guardada, cuyo marcador señala su inicio. Su barra superior tiene «Ampliar mapa» («Mostrar lista» cuando el mapa ocupa toda la vista), el filtro de etiquetas con el botón para gestionarlas y el cuadro «Buscar lugares». Haz clic en un marcador para abrir ese lugar. El candado de la esquina inferior izquierda, encima del botón del estilo de mapa, mantiene el mapa donde está mientras pasas por los lugares.',
   'help.ctx.collections.bullet.6':
     'Haz clic en una fila y el lugar se abre con su portada, estado, valoración y etiquetas, y las pestañas Resumen, Notas, Reservas, Archivos y Cambios. Resumen nombra sus viajes y listas y tus visitas. Abajo están Editar, Navegación, Copiar al viaje y Quitar de la lista.',
   // create-list
@@ -737,7 +737,7 @@ const help: TranslationStrings = {
   'help.guide.collection-map-lock.result':
     'El mapa se queda en la zona que elegiste mientras abres un lugar tras otro.',
   'help.guide.all-saved.tip.1':
-    'Las etiquetas y las excursiones guardadas pertenecen a una sola lista, así que ninguna de las dos está disponible en «Todos los guardados».',
+    'Las etiquetas pertenecen a una sola lista, así que no están disponibles en «Todos los guardados». Las excursiones guardadas aparecen allí igual que en su propia lista.',
 
   // ── Screen: journey ───────────────────────────────────────────────────────────────────
   'help.ctx.journey.title': 'Travesía',
@@ -4641,7 +4641,7 @@ const help: TranslationStrings = {
   'help.guide.tour-collection-add-to-trip.step.3':
     'En «Puntos de ruta», elige la casilla con los puntos de ruta para añadir el inicio, las paradas y el final en su orden, o «Solo la línea» para añadir únicamente la línea guardada.',
   'help.guide.tour-collection-manage.step.1':
-    'Abre una lista. Cada excursión guardada muestra su dificultad o su tipo, el viaje desde el que se guardó, su duración, su distancia y desnivel, y cuántos puntos de ruta tiene. Pasa el cursor por el nombre del viaje para ver quién la guardó.',
+    'Abre una lista. Una excursión guardada es una fila como un lugar, con su imagen; su segunda línea muestra el tipo de excursión, la dificultad, la duración, la distancia y el desnivel, y cuántos puntos de ruta tiene. Pasa el cursor por el tipo para ver el viaje desde el que se guardó y quién la guardó.',
   'help.guide.entry-draft.step.1': 'En el editor, activa «Borrador» en la columna derecha.',
   'help.guide.journey-map-layers.step.3':
     'Haz clic en un marcador hueco o en un punto pequeño del mapa. Una tarjeta te dice qué es: un lugar planeado con su día, o una estancia con «Abrir entrada», que te lleva a la crónica del día a la que pertenece.',
@@ -5368,7 +5368,7 @@ const help: TranslationStrings = {
   'help.guide.tour-collection-add-to-trip.tip.1':
     'La nueva excursión aún no está en ningún día y no añade lugares. Ni la lista ni la excursión original cambian.',
   'help.guide.tour-collection-manage.step.3':
-    'Haz clic en la papelera al final de la fila de la excursión y confirma con «Quitar de la colección».',
+    'Haz clic en la excursión para abrirla y luego en la papelera de abajo, «Quitar de la lista».',
   'help.ctx.journey-detail.bullet.7':
     'Con Dawarich conectado, la cabecera de cada día también muestra «Tomar la grabación» (o la distancia de la ruta guardada para el día) e «Incorporar día». En un día con estancias en espera, las estancias se agrupan en una fila al final del día.',
   'help.guide.entry-draft.tip.1':
@@ -6460,7 +6460,7 @@ const help: TranslationStrings = {
   'help.guide.tour-activity-stats.tip.2':
     'Vincula el track que hiciste realmente con «Añadir track real» en el detalle de la excursión, y sus valores grabados sustituyen aquí a los previstos. Una excursión planificada en varios días cuenta una sola vez.',
   'help.ctx.collections.bullet.7':
-    'Excursiones guardadas: las excursiones que guardaste desde un viaje son las primeras filas de una lista, con su dificultad, su tipo, el viaje del que proceden y sus medidas. «Añadir a un viaje» crea una excursión nueva a partir de una, y el icono de la papelera la quita de la lista.',
+    'Excursiones guardadas: una excursión que guardas de un viaje pasa a ser un lugar de la lista, en su inicio. Su fila muestra el tipo de excursión, la dificultad y las medidas donde un lugar tiene su dirección; pasa el cursor por el tipo para ver el viaje del que procede. Ábrela para ver la excursión en un mapa pequeño y «Añadir a un viaje», que crea una excursión nueva a partir de ella. «Copiar al viaje» se la lleva como excursión, y «Quitar de la lista» la quita como a cualquier lugar.',
   'help.guide.move-to-list.title': 'Mover o duplicar lugares en otra lista',
   'help.guide.copy-to-trip.tip.2': 'Los lugares que el viaje ya tiene se omiten, y TREK indica cuántos se han omitido.',
   'help.guide.accept-list-invite.tip.2':
@@ -6470,7 +6470,7 @@ const help: TranslationStrings = {
   'help.guide.tour-collection-add-to-trip.result':
     'El cuadro confirma que la excursión ya pertenece a ese viaje. «Abrir viaje» te lleva allí. Cerrar te deja en «Colecciones».',
   'help.guide.tour-collection-manage.tip.3':
-    'Las excursiones guardadas solo aparecen en su propia lista, no en «Todos los guardados».',
+    'Las excursiones guardadas aparecen en su propia lista y en «Todos los guardados», pero no en «Todos los lugares», igual que las excursiones de un viaje.',
   'help.guide.search-journey.step.3':
     'Haz clic en un día para desplazarte hasta él, o en su flecha para ver las entradas de ese día y elegir una.',
   'help.guide.journey-map-layers.goal': 'Compara el plan con lo que pasó realmente, y activa o desactiva capas.',
@@ -6853,9 +6853,10 @@ const help: TranslationStrings = {
   'help.guide.accept-list-invite.result':
     'La lista aparece en «Compartida», en la columna de listas, y se abre con sus lugares. Los cambios que hagan sus miembros se ven en directo.',
   'help.guide.tour-collection-add-to-trip.step.1':
-    'Abre la lista. Las excursiones guardadas son las primeras filas, encima de los lugares. Haz clic en «Añadir a un viaje» en la excursión, o en la propia fila.',
+    'Abre la lista y haz clic en la fila de la excursión; su segunda línea muestra el tipo de excursión y las medidas. Debajo del mapa pequeño de la excursión, haz clic en «Añadir a un viaje».',
   'help.guide.tour-collection-manage.title': 'Buscar y quitar excursiones guardadas',
-  'help.guide.tour-collection-manage.result': 'La excursión se quita de la lista, y un breve mensaje lo confirma.',
+  'help.guide.tour-collection-manage.result':
+    'La excursión y su fila desaparecen de la lista, y el mapa ya no dibuja su línea.',
   'help.guide.entry-draft.title': 'Guardar una entrada como borrador',
   'help.guide.journey-map-layers.step.1':
     'Arriba del mapa, la barra de capas tiene «Planificado», «Grabado», «Entradas» y «Fotos», cada una con su recuento. Haz clic en una para ocultarla o mostrarla.',

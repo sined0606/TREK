@@ -477,7 +477,7 @@ const help: TranslationStrings = {
   'help.ctx.collections.bullet.4':
     '장소 줄: 사진, 이름과 주소, 레이블과 카테고리, 오른쪽의 상태 버튼. 상태 버튼을 한 번 클릭하면 다음 상태로 바뀌어요.',
   'help.ctx.collections.bullet.5':
-    '오른쪽 지도: 좌표가 있는 장소마다 핀이 있어요. 위쪽 바에는 ‘지도 확대’(지도가 꽉 차면 ‘목록 표시’), 레이블 관리 버튼이 있는 레이블 필터, ‘장소 검색’ 칸이 있어요. 핀을 클릭하면 그 장소가 열려요. 왼쪽 아래, 지도 스타일 버튼 위의 자물쇠는 장소를 하나씩 눌러 보는 동안 지도를 제자리에 둬요.',
+    '오른쪽 지도: 좌표가 있는 장소마다 핀이 있고, 저장한 투어마다 경로 선이 있는데 그 핀은 출발 지점을 가리켜요. 위쪽 바에는 ‘지도 확대’(지도가 꽉 차면 ‘목록 표시’), 레이블 관리 버튼이 있는 레이블 필터, ‘장소 검색’ 칸이 있어요. 핀을 클릭하면 그 장소가 열려요. 왼쪽 아래, 지도 스타일 버튼 위의 자물쇠는 장소를 하나씩 눌러 보는 동안 지도를 제자리에 둬요.',
   'help.ctx.collections.bullet.6':
     '행을 클릭하면 장소가 표지, 상태, 평점, 라벨과 개요, 메모, 예약, 파일, 변경 내역 탭과 함께 열립니다. 개요에는 그 장소의 여행, 목록, 방문이 나옵니다. 아래쪽에 편집, 내비게이션, 여행에 복사, 목록에서 제거가 있습니다.',
   // create-list
@@ -647,7 +647,8 @@ const help: TranslationStrings = {
   'help.guide.collection-map-lock.tip.2':
     '이 브라우저가 고정 상태를 기억해요. 여행 지도의 고정과 같은 설정이라서, 여기서 고정하면 여행 지도도 고정된 채로 있어요.',
   'help.guide.collection-map-lock.result': '장소를 하나씩 열어도 지도가 내가 고른 위치에 그대로 머물러요.',
-  'help.guide.all-saved.tip.1': '레이블과 저장한 투어는 목록마다 따로라서 ‘모든 저장 항목’에서는 둘 다 쓸 수 없어요.',
+  'help.guide.all-saved.tip.1':
+    '레이블은 목록마다 따로라서 ‘모든 저장 항목’에서는 쓸 수 없어요. 저장한 투어는 자기 목록에서처럼 여기에도 보여요.',
 
   // ── Screen: journey ───────────────────────────────────────────────────────────────────
   'help.ctx.journey.title': '여정',
@@ -4243,7 +4244,7 @@ const help: TranslationStrings = {
   'help.guide.tour-collection-add-to-trip.step.3':
     '‘웨이포인트’에서 출발, 경유지, 도착을 순서대로 넣으려면 웨이포인트가 있는 타일을, 저장된 선만 넣으려면 ‘선만’을 고르세요.',
   'help.guide.tour-collection-manage.step.1':
-    '목록을 여세요. 저장된 투어마다 난이도나 유형, 저장해 온 여행, 시간, 거리, 오르막, 웨이포인트 수가 보여요. 여행 이름에 마우스를 올리면 누가 저장했는지 알 수 있어요.',
+    '목록을 여세요. 저장한 투어는 장소처럼 그림이 있는 한 줄이고, 둘째 줄에 투어 유형, 난이도, 시간, 거리, 오르막, 웨이포인트 수가 보여요. 유형에 마우스를 올리면 어느 여행에서 저장했는지, 누가 저장했는지 알 수 있어요.',
   'help.guide.entry-draft.step.1': '편집기의 오른쪽 열에서 ‘초안’을 켜세요.',
   'help.guide.journey-map-layers.step.3':
     '지도에서 속이 빈 핀이나 작은 점을 클릭하세요. 카드에 무엇인지 나와요. 계획한 장소와 그 날짜이거나, ‘항목 열기’가 있는 방문 기록이에요. ‘항목 열기’를 누르면 해당 하루 기록으로 이동해요.',
@@ -4901,7 +4902,7 @@ const help: TranslationStrings = {
     '목록 레일의 ‘초대’에서 초대를 찾으세요. 초대 알림을 눌러서 왔다면 카드가 페이지 맨 위에 있어요. 카드에 목록 이름과 보낸 사람이 나와요.',
   'help.guide.tour-collection-add-to-trip.tip.1':
     '새 투어는 아직 날짜가 없고 장소도 추가하지 않아요. 목록과 원래 투어는 바뀌지 않아요.',
-  'help.guide.tour-collection-manage.step.3': '투어 줄 끝의 휴지통을 클릭하고 ‘컬렉션에서 제거’로 확인하세요.',
+  'help.guide.tour-collection-manage.step.3': '투어를 클릭해 연 다음, 아래의 휴지통 ‘목록에서 제거’를 클릭하세요.',
   'help.ctx.journey-detail.bullet.7':
     'Dawarich를 연결하면 날 헤더에 ‘기록 가져오기’(또는 그날 저장한 경로의 거리)와 ‘하루 가져오기’도 보여요. 대기 중인 방문 기록이 있는 날은 그날 끝에 한 줄로 모아서 보여 줘요.',
   'help.guide.entry-draft.tip.1': '기여자에게는 초안도 보여요. ‘초안’을 끌 때까지 공개 링크에서만 숨겨져요.',
@@ -5885,7 +5886,7 @@ const help: TranslationStrings = {
   'help.guide.tour-activity-stats.tip.2':
     '투어 상세의 ‘실제 트랙 추가’로 실제 다녀온 트랙을 연결하면, 여기서 계획 값 대신 기록 값을 써요. 여러 날에 계획한 투어도 한 번만 집계돼요.',
   'help.ctx.collections.bullet.7':
-    '저장한 투어: 여행에서 저장한 투어는 목록 맨 앞에 난이도, 유형, 원래 여행, 측정값과 함께 나와요. ‘여행에 추가’로 그 투어에서 새 투어를 만들고, 휴지통 아이콘으로 목록에서 빼요.',
+    '저장한 투어: 여행에서 저장한 투어는 시작 지점에 있는 목록의 장소가 돼요. 줄에는 장소라면 주소가 나오는 자리에 투어 유형, 난이도, 측정값이 보여요. 유형에 마우스를 올리면 원래 여행을 알 수 있어요. 열면 작은 지도에서 투어를 볼 수 있고, ‘여행에 추가’로 그 투어에서 새 투어를 만들어요. ‘여행에 복사’는 투어째로 가져가고, ‘목록에서 제거’는 다른 장소처럼 제거해요.',
   'help.guide.move-to-list.title': '장소를 다른 목록으로 옮기거나 복제하기',
   'help.guide.copy-to-trip.tip.2': '여행에 이미 있는 장소는 건너뛰고, 몇 개를 건너뛰었는지 TREK가 알려 줘요.',
   'help.guide.accept-list-invite.tip.2':
@@ -5894,7 +5895,8 @@ const help: TranslationStrings = {
     '목록에 저장한 투어로 내 여행에 새 투어를 만들어요. 웨이포인트는 넣어도 되고 빼도 돼요.',
   'help.guide.tour-collection-add-to-trip.result':
     '창에서 투어가 이제 그 여행에 속한다고 알려 줘요. ‘여행 열기’로 그 여행으로 가고, ‘닫기’를 누르면 컬렉션에 남아요.',
-  'help.guide.tour-collection-manage.tip.3': '저장한 투어는 그 목록에서만 보이고, ‘모든 저장 항목’에는 나오지 않아요.',
+  'help.guide.tour-collection-manage.tip.3':
+    '저장한 투어는 자기 목록과 ‘모든 저장 항목’에는 보이지만, 여행의 투어처럼 ‘모든 장소’에는 나오지 않아요.',
   'help.guide.search-journey.step.3':
     '날을 클릭하면 그곳으로 스크롤되고, 화살표를 클릭하면 그날 항목이 나와서 하나를 고를 수 있어요.',
   'help.guide.journey-map-layers.goal': '계획과 실제 기록의 차이를 보고, 레이어를 켜고 꺼요.',
@@ -6242,9 +6244,10 @@ const help: TranslationStrings = {
   'help.guide.accept-list-invite.result':
     '목록이 레일의 ‘공유됨’ 아래에 생기고, 장소와 함께 열려요. 멤버가 바꾼 내용은 실시간으로 보여요.',
   'help.guide.tour-collection-add-to-trip.step.1':
-    '목록을 여세요. 저장한 투어는 장소 위 맨 앞 줄에 있어요. 투어의 ‘여행에 추가’를 클릭하거나 줄을 클릭하세요.',
+    '목록을 열고 투어 줄을 클릭하세요. 둘째 줄에 투어 유형과 측정값이 보여요. 투어의 작은 지도 아래에서 ‘여행에 추가’를 클릭하세요.',
   'help.guide.tour-collection-manage.title': '저장한 투어 찾고 삭제하기',
-  'help.guide.tour-collection-manage.result': '투어가 목록에서 빠지고, 짧은 메시지로 알려 줘요.',
+  'help.guide.tour-collection-manage.result':
+    '투어와 그 줄이 목록에서 사라지고, 지도에도 더는 그 선이 그려지지 않아요.',
   'help.guide.entry-draft.title': '항목을 초안으로 두기',
   'help.guide.journey-map-layers.step.1':
     '지도 위쪽 레이어 바에 ‘계획’, ‘기록’, ‘항목’, ‘사진’이 각각 개수와 함께 있어요. 클릭하면 숨기거나 보여요.',

@@ -524,7 +524,7 @@ const help: TranslationStrings = {
   'help.ctx.collections.bullet.4':
     'Řádky míst: fotka, název a adresa, štítky a kategorie a vpravo pilulka stavu. Jedním kliknutím na pilulku přepnete na další stav.',
   'help.ctx.collections.bullet.5':
-    'Mapa vpravo: špendlík pro každé místo se souřadnicemi. Na její horní liště je „Zvětšit mapu“ („Zobrazit seznam“, když je mapa přes celou plochu), filtr štítků s tlačítkem pro správu štítků a pole „Hledat místa“. Kliknutím na špendlík místo otevřete. Zámek vlevo dole, nad tlačítkem stylu mapy, drží mapu na místě, zatímco proklikáváte místa.',
+    'Mapa vpravo: špendlík pro každé místo se souřadnicemi a čára každého uloženého výletu, jejíž špendlík označuje začátek. Na její horní liště je „Zvětšit mapu“ („Zobrazit seznam“, když je mapa přes celou plochu), filtr štítků s tlačítkem pro správu štítků a pole „Hledat místa“. Kliknutím na špendlík místo otevřete. Zámek vlevo dole, nad tlačítkem stylu mapy, drží mapu na místě, zatímco proklikáváte místa.',
   'help.ctx.collections.bullet.6':
     'Klikněte na řádek a místo se otevře s obálkou, stavem, hodnocením a štítky a kartami Přehled, Poznámky, Rezervace, Soubory a Změny. Přehled jmenuje jeho cesty, seznamy a vaše návštěvy. Dole jsou Upravit, Navigace, Kopírovat do výletu a Odebrat ze seznamu.',
   // create-list
@@ -706,7 +706,7 @@ const help: TranslationStrings = {
     'Tento prohlížeč si zámek pamatuje a je to stejný zámek jako na mapě cesty: zamknete-li ho tady, zůstane zamknutá i mapa cesty.',
   'help.guide.collection-map-lock.result': 'Mapa zůstává na vybrané části, zatímco otevíráte jedno místo za druhým.',
   'help.guide.all-saved.tip.1':
-    'Štítky a uložené výlety patří vždy k jednomu seznamu, proto se v „Vše uložené“ nenabízejí.',
+    'Štítky patří vždy k jednomu seznamu, proto se ve „Vše uložené“ nenabízejí. Uložené výlety se tam zobrazují stejně jako ve svém seznamu.',
 
   // ── Screen: journey ───────────────────────────────────────────────────────────────────
   'help.ctx.journey.title': 'Cestovní deník',
@@ -4500,7 +4500,7 @@ const help: TranslationStrings = {
   'help.guide.tour-collection-add-to-trip.step.3':
     'V části „Trasové body“ zvolte dlaždici s trasovými body, pokud chcete přidat start, zastávky a cíl v jejich pořadí, nebo „Jen linie“, pokud chcete přidat jen uloženou linii.',
   'help.guide.tour-collection-manage.step.1':
-    'Otevřete seznam. U každého uloženého výletu vidíte obtížnost nebo typ, cestu, ze které byl uložen, jeho čas, vzdálenost a převýšení a počet trasových bodů. Když najedete myší na název cesty, uvidíte, kdo výlet uložil.',
+    'Otevřete seznam. Uložený výlet je řádek jako místo, s obrázkem; jeho druhý řádek ukazuje typ výletu, obtížnost, čas, vzdálenost a převýšení a počet trasových bodů. Když najedete myší na typ, uvidíte cestu, ze které byl uložen, a kdo ho uložil.',
   'help.guide.entry-draft.step.1': 'V editoru zapněte v pravém sloupci „Koncept“.',
   'help.guide.journey-map-layers.step.3':
     'Klikněte na mapě na prázdný špendlík nebo malou tečku. Karta ukáže, o co jde: plánované místo a jeho den, nebo pobyt s tlačítkem „Otevřít záznam“, které vás přenese k denní zprávě, ke které patří.',
@@ -5205,7 +5205,7 @@ const help: TranslationStrings = {
   'help.guide.tour-collection-add-to-trip.tip.1':
     'Nový výlet zatím není v žádném dni a nepřidává žádná místa. Seznam ani původní výlet se nemění.',
   'help.guide.tour-collection-manage.step.3':
-    'Klikněte na koš na konci řádku výletu a potvrďte volbou „Odebrat ze sbírky“.',
+    'Kliknutím na výlet ho otevřete, pak dole klikněte na koš, „Odebrat ze seznamu“.',
   'help.ctx.journey-detail.bullet.7':
     'Když máte připojený Dawarich, ukazuje záhlaví dne také „Převzít záznam“ (nebo vzdálenost trasy uložené pro daný den) a „Převzít den“. Ve dni s čekajícími pobyty jsou pobyty seskupené v jednom řádku na konci dne.',
   'help.guide.entry-draft.tip.1':
@@ -6265,7 +6265,7 @@ const help: TranslationStrings = {
   'help.guide.tour-activity-stats.tip.2':
     'Propojte skutečně absolvovanou stopu přes „Přidat skutečnou trasu“ v podrobnostech výletu a její zaznamenané hodnoty tu nahradí plánované. Výlet naplánovaný na několik dní se počítá jednou.',
   'help.ctx.collections.bullet.7':
-    'Uložené výlety: výlety uložené z cesty jsou první řádky seznamu, s obtížností, typem, cestou, ze které pocházejí, a s údaji. „Přidat do cesty“ z nich vytvoří nový výlet a ikonou koše ho ze seznamu odeberete.',
+    'Uložené výlety: výlet, který uložíte z cesty, se stane místem seznamu, v místě svého začátku. Jeho řádek ukazuje typ výletu, obtížnost a údaje tam, kde místo má adresu; když najedete myší na typ, uvidíte cestu, ze které pochází. Otevřením uvidíte výlet na malé mapě a „Přidat do cesty“, které z něj vytvoří nový výlet. „Kopírovat do výletu“ ho vezme s sebou jako výlet a „Odebrat ze seznamu“ ho odebere jako každé místo.',
   'help.guide.move-to-list.title': 'Přesun nebo duplikace míst do jiného seznamu',
   'help.guide.copy-to-trip.tip.2': 'Místo, které už cesta má, se přeskočí a TREK ukáže, kolik jich bylo přeskočeno.',
   'help.guide.accept-list-invite.tip.2':
@@ -6274,7 +6274,8 @@ const help: TranslationStrings = {
     'Vytvořte v některé ze svých cest nový výlet z výletu uloženého v seznamu, s trasovými body nebo bez nich.',
   'help.guide.tour-collection-add-to-trip.result':
     'Dialog potvrdí, že výlet teď patří k dané cestě. „Otevřít cestu“ vás do ní přenese, „Uzavřít“ vás nechá ve Sbírkách.',
-  'help.guide.tour-collection-manage.tip.3': 'Uložené výlety se zobrazují jen ve svém seznamu, ne v „Vše uložené“.',
+  'help.guide.tour-collection-manage.tip.3':
+    'Uložené výlety se zobrazují ve svém seznamu i ve „Vše uložené“, ale ne ve „Všechna místa“, stejně jako výlety cesty.',
   'help.guide.search-journey.step.3':
     'Kliknutím na den se k němu posunete, kliknutím na jeho šipku zobrazíte záznamy toho dne a jeden vyberete.',
   'help.guide.journey-map-layers.goal': 'Rozlište plán od toho, co se skutečně stalo, a zapínejte a vypínejte vrstvy.',
@@ -6648,9 +6649,9 @@ const help: TranslationStrings = {
   'help.guide.accept-list-invite.result':
     'Seznam se objeví na liště v části „Sdílené“ a otevře se se svými místy. Změny ostatních členů se zobrazují živě.',
   'help.guide.tour-collection-add-to-trip.step.1':
-    'Otevřete seznam. Uložené výlety jsou v prvních řádcích, nad místy. U výletu klikněte na „Přidat do cesty“, nebo přímo na jeho řádek.',
+    'Otevřete seznam a klikněte na řádek výletu; jeho druhý řádek ukazuje typ výletu a údaje. Pod malou mapou výletu klikněte na „Přidat do cesty“.',
   'help.guide.tour-collection-manage.title': 'Hledání a odebírání uložených výletů',
-  'help.guide.tour-collection-manage.result': 'Výlet se ze seznamu odebere a krátká zpráva to potvrdí.',
+  'help.guide.tour-collection-manage.result': 'Výlet i jeho řádek ze seznamu zmizí a mapa už nekreslí jeho čáru.',
   'help.guide.entry-draft.title': 'Uložení záznamu jako konceptu',
   'help.guide.journey-map-layers.step.1':
     'Nahoře na mapě je lišta vrstev „Plán“, „Zaznamenáno“, „Záznamy“ a „Fotky“, každá s počtem. Kliknutím vrstvu skryjete nebo zobrazíte.',

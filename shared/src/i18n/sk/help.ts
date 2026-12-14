@@ -541,7 +541,7 @@ const help: TranslationStrings = {
   'help.ctx.collections.bullet.4':
     'Riadky miest: fotka, názov a adresa, štítky a kategória a vpravo štítok stavu. Jedno kliknutie naň ho zmení na ďalší stav.',
   'help.ctx.collections.bullet.5':
-    'Mapa vpravo: špendlík pre každé miesto so súradnicami. Jej horná lišta obsahuje Zväčšiť mapu (Zobraziť zoznam, keď je mapa na celú plochu), filter štítkov s tlačidlom na správu štítkov a pole Hľadať miesta. Kliknutím na špendlík otvoríte dané miesto. Zámok vľavo dole, nad tlačidlom štýlu mapy, drží mapu na mieste, kým prechádzate miesta.',
+    'Mapa vpravo: špendlík pre každé miesto so súradnicami a čiara každej uloženej túry, jej špendlík označuje začiatok. Jej horná lišta obsahuje Zväčšiť mapu (Zobraziť zoznam, keď je mapa na celú plochu), filter štítkov s tlačidlom na správu štítkov a pole Hľadať miesta. Kliknutím na špendlík otvoríte dané miesto. Zámok vľavo dole, nad tlačidlom štýlu mapy, drží mapu na mieste, kým prechádzate miesta.',
   'help.ctx.collections.bullet.6':
     'Kliknite na riadok a miesto sa otvorí s obálkou, stavom, hodnotením a štítkami a kartami Prehľad, Poznámky, Rezervácie, Súbory a Zmeny. Prehľad menuje jeho cesty, zoznamy a vaše návštevy. Dole sú Upraviť, Navigácia, Kopírovať do cesty a Odobrať zo zoznamu.',
   // create-list
@@ -724,7 +724,8 @@ const help: TranslationStrings = {
   'help.guide.collection-map-lock.tip.2':
     'Tento prehliadač si zámok pamätá a je to ten istý zámok ako pri mape cesty: keď je zamknutý tu, mapa cesty zostane zamknutá tiež.',
   'help.guide.collection-map-lock.result': 'Mapa zostáva na zvolenej časti, kým otvárate jedno miesto za druhým.',
-  'help.guide.all-saved.tip.1': 'Štítky a uložené túry patria jednému zoznamu, preto sa v Všetko uložené neponúkajú.',
+  'help.guide.all-saved.tip.1':
+    'Štítky patria jednému zoznamu, preto sa v Všetko uložené neponúkajú. Uložené túry sa tu zobrazujú tak, ako vo svojom zozname.',
 
   // ── Screen: journey ───────────────────────────────────────────────────────
   'help.ctx.journey.title': 'Cestovný denník',
@@ -4524,7 +4525,7 @@ const help: TranslationStrings = {
   'help.guide.tour-collection-add-to-trip.step.3':
     'V časti „Trasové body“ vyberte dlaždicu s trasovými bodmi, ak chcete pridať štart, zastávky a cieľ v ich poradí, alebo „Len línia“, ak chcete pridať iba uloženú líniu.',
   'help.guide.tour-collection-manage.step.1':
-    'Otvorte zoznam. Pri každej uloženej túre vidíte jej náročnosť alebo typ, cestu, z ktorej bola uložená, jej čas, vzdialenosť a prevýšenie a počet trasových bodov. Keď nabehnete myšou na názov cesty, uvidíte, kto túru uložil.',
+    'Otvorte zoznam. Uložená túra je riadok ako miesto, s jej obrázkom; jeho druhý riadok ukazuje typ túry, náročnosť, čas, vzdialenosť a prevýšenie a počet trasových bodov. Keď nabehnete na typ, uvidíte cestu, z ktorej bola uložená, a kto ju uložil.',
   'help.guide.entry-draft.step.1': 'V editore v pravom stĺpci zapnite „Koncept“.',
   'help.guide.journey-map-layers.step.3':
     'Kliknite na mape na prázdny špendlík alebo malú bodku. Karta ukáže, o čo ide: naplánované miesto a jeho deň, alebo pobyt s tlačidlom „Otvoriť záznam“, ktoré vás prenesie na dennú správu, ku ktorej patrí.',
@@ -5218,7 +5219,8 @@ const help: TranslationStrings = {
     'Pozvánku nájdete pod Pozvánky v lište zoznamov. Ak ste prišli cez oznámenie o pozvánke, karta je navrchu stránky. Uvádza názov zoznamu a od koho je.',
   'help.guide.tour-collection-add-to-trip.tip.1':
     'Nová túra zatiaľ nie je v žiadnom dni a nepridáva žiadne miesta. Zoznam ani pôvodná túra sa nezmenia.',
-  'help.guide.tour-collection-manage.step.3': 'Kliknite na kôš na konci riadka túry a potvrďte cez Odobrať zo zbierky.',
+  'help.guide.tour-collection-manage.step.3':
+    'Kliknutím túru otvorte a potom kliknite na kôš dole, Odobrať zo zoznamu.',
   'help.ctx.journey-detail.bullet.7':
     'S pripojeným Dawarich sa v záhlaví dňa zobrazí aj Prevziať záznam (alebo vzdialenosť trasy uloženej pre deň) a Prevziať deň. V dni s čakajúcimi pobytmi sú pobyty zoskupené v jednom riadku na konci dňa.',
   'help.guide.entry-draft.tip.1':
@@ -6272,7 +6274,7 @@ const help: TranslationStrings = {
   'help.guide.tour-activity-stats.tip.2':
     'Ak v detaile túry prepojíte trasu, ktorú ste skutočne prešli, cez Pridať skutočnú trasu, jej zaznamenané hodnoty tu nahradia plánované. Túra naplánovaná na viac dní sa počíta raz.',
   'help.ctx.collections.bullet.7':
-    'Uložené túry: túry uložené z cesty sú prvé riadky zoznamu, s náročnosťou, typom, cestou, z ktorej pochádzajú, a mierami. Pridať do cesty z jednej vytvorí novú túru a ikona koša ju zo zoznamu odstráni.',
+    'Uložené túry: túra, ktorú uložíte z cesty, sa stane miestom zoznamu, a to v jej začiatku. Jej riadok ukazuje namiesto adresy, ako ju má miesto, typ túry, náročnosť a miery; keď nabehnete na typ, uvidíte cestu, z ktorej pochádza. Otvorením uvidíte túru na malej mape a Pridať do cesty, ktoré z nej vytvorí novú túru. Kopírovať do cesty ju vezme so sebou ako túru a Odobrať zo zoznamu ju odstráni ako každé iné miesto.',
   'help.guide.move-to-list.title': 'Presun alebo duplikovanie miest do iného zoznamu',
   'help.guide.copy-to-trip.tip.2':
     'Miesto, ktoré cesta už obsahuje, sa preskočí a TREK ukáže, koľko miest sa preskočilo.',
@@ -6282,7 +6284,8 @@ const help: TranslationStrings = {
     'Vytvorte v jednej zo svojich ciest novú túru z túry uloženej v zozname, s trasovými bodmi alebo bez nich.',
   'help.guide.tour-collection-add-to-trip.result':
     'Dialóg potvrdí, že túra teraz patrí do tej cesty. Otvoriť cestu vás tam zavedie, Zavrieť vás ponechá v Zbierky.',
-  'help.guide.tour-collection-manage.tip.3': 'Uložené túry sa zobrazujú iba vo svojom zozname, nie vo Všetko uložené.',
+  'help.guide.tour-collection-manage.tip.3':
+    'Uložené túry sa zobrazujú vo svojom zozname a vo Všetko uložené, ale nie vo Všetky miesta, rovnako ako túry cesty.',
   'help.guide.search-journey.step.3':
     'Kliknutím na deň sa na neho posuniete, kliknutím na šípku pri ňom zobrazíte záznamy toho dňa a jeden z nich vyberiete.',
   'help.guide.journey-map-layers.goal':
@@ -6655,9 +6658,9 @@ const help: TranslationStrings = {
   'help.guide.accept-list-invite.result':
     'Zoznam sa objaví v lište pod Zdieľané a otvorí sa aj s miestami. Zmeny jeho členov vidíte okamžite.',
   'help.guide.tour-collection-add-to-trip.step.1':
-    'Otvorte zoznam. Uložené túry sú v prvých riadkoch, nad miestami. Kliknite pri túre na Pridať do cesty, alebo kliknite priamo na jej riadok.',
+    'Otvorte zoznam a kliknite na riadok túry; jeho druhý riadok ukazuje typ túry a miery. Pod malou mapou túry kliknite na Pridať do cesty.',
   'help.guide.tour-collection-manage.title': 'Hľadanie a odstraňovanie uložených túr',
-  'help.guide.tour-collection-manage.result': 'Túra zmizne zo zoznamu a krátka správa to potvrdí.',
+  'help.guide.tour-collection-manage.result': 'Túra a jej riadok zmizli zo zoznamu a mapa už nekreslí jej líniu.',
   'help.guide.entry-draft.title': 'Uloženie záznamu ako konceptu',
   'help.guide.journey-map-layers.step.1':
     'Navrchu mapy je lišta vrstiev Plán, Zaznamenané, Záznamy a Fotky, každá s počtom. Kliknutím na vrstvu ju skryjete alebo zobrazíte.',

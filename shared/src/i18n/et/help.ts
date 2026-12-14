@@ -537,7 +537,7 @@ const help: TranslationStrings = {
   'help.ctx.collections.bullet.4':
     'Kohtade read: foto, nimi ja aadress, sildid ja kategooria ning paremal olekusilt. Üks klõps sildil muudab oleku järgmiseks.',
   'help.ctx.collections.bullet.5':
-    'Paremal olev kaart: iga koordinaatidega koha kohta nööpnõel. Selle ülaribal on „Laienda kaarti“ („Näita nimekirja“, kui kaart on täisekraanil), siltide filter koos siltide haldamise nupuga ja väli „Otsi kohti“. Klõpsa nööpnõelal, et koht avada. Kaardi vasakus allnurgas kaardistiili nupu kohal olev lukk hoiab kaardi paigal, kui klõpsad kohti läbi.',
+    'Paremal olev kaart: iga koordinaatidega koha kohta nööpnõel ja iga salvestatud retke joon, mille nööpnõel tähistab algust. Selle ülaribal on „Laienda kaarti“ („Näita nimekirja“, kui kaart on täisekraanil), siltide filter koos siltide haldamise nupuga ja väli „Otsi kohti“. Klõpsa nööpnõelal, et koht avada. Kaardi vasakus allnurgas kaardistiili nupu kohal olev lukk hoiab kaardi paigal, kui klõpsad kohti läbi.',
   'help.ctx.collections.bullet.6':
     'Klõpsa real ja koht avaneb kaane, oleku, hinnangu ja siltidega ning vahekaartidega Ülevaade, Märkmed, Broneeringud, Failid ja Muudatused. Ülevaade nimetab selle reise, nimekirju ja sinu külastusi. All on Muuda, Navigeerimine, Kopeeri reisile ja Eemalda nimekirjast.',
   // create-list
@@ -721,7 +721,7 @@ const help: TranslationStrings = {
     'See brauser jätab luku meelde ja see on sama lukk mis reisi kaardil: siin lukustatuna jääb ka reisi kaart lukku.',
   'help.guide.collection-map-lock.result': 'Kaart jääb sinu valitud osale, kui avad ühe koha teise järel.',
   'help.guide.all-saved.tip.1':
-    'Sildid ja salvestatud retked kuuluvad ühele nimekirjale, nii et vaates „Kõik salvestatud“ neid ei pakuta.',
+    'Sildid kuuluvad ühele nimekirjale, nii et vaates „Kõik salvestatud“ neid ei pakuta. Salvestatud retked on seal nähtavad nii nagu oma nimekirjas.',
 
   // ── Screen: journey ───────────────────────────────────────────────────────
   'help.ctx.journey.title': 'Reisilugu',
@@ -4506,7 +4506,7 @@ const help: TranslationStrings = {
   'help.guide.tour-collection-add-to-trip.step.3':
     'Vali jaotises „Teekonnapunktid“ teekonnapunktidega lahter, et lisada algus, peatused ja lõpp nende järjekorras, või „Ainult joon“, et lisada ainult salvestatud joon.',
   'help.guide.tour-collection-manage.step.1':
-    'Ava nimekiri. Iga salvestatud retke juures on näha selle raskusaste või tüüp, reis, millest see salvestati, aeg, vahemaa ja tõus ning teekonnapunktide arv. Vii kursor reisi nimele, et näha, kes retke salvestas.',
+    'Ava nimekiri. Salvestatud retk on rida nagu koht, oma pildiga; selle teisel real on retke tüüp, raskusaste, aeg, vahemaa ja tõus ning teekonnapunktide arv. Vii kursor tüübile, et näha reisi, millest see salvestati, ja kes retke salvestas.',
   'help.guide.entry-draft.step.1': 'Lülita redaktori paremas veerus sisse „Mustand“.',
   'help.guide.journey-map-layers.step.3':
     'Klõpsa kaardil õõnsal nööpnõelal või väikesel täpil. Avanevalt kaardilt näed, mis see on: plaanitud koht koos päevaga või peatumine nupuga „Ava sissekanne“, mis viib päevaülevaatesse, kuhu see kuulub.',
@@ -5208,7 +5208,7 @@ const help: TranslationStrings = {
   'help.guide.tour-collection-add-to-trip.tip.1':
     'Uus retk pole veel ühelgi päeval ega lisa kohti. Ei nimekiri ega algne retk muutu.',
   'help.guide.tour-collection-manage.step.3':
-    'Klõpsa retke rea lõpus oleval prügikastil ja kinnita nupuga „Eemalda kogumikust“.',
+    'Klõpsa retkel, et see avada, ja siis all prügikastil „Eemalda nimekirjast“.',
   'help.ctx.journey-detail.bullet.7':
     'Kui Dawarich on ühendatud, on päeva päises ka „Võta salvestus üle“ (või päevaks salvestatud marsruudi pikkus) ja „Võta päev üle“. Päeval, kus on ootel peatumisi, on need päeva lõpus koondatud ühte ritta.',
   'help.guide.entry-draft.tip.1':
@@ -6257,7 +6257,7 @@ const help: TranslationStrings = {
   'help.guide.tour-activity-stats.tip.2':
     'Seo tegelikult läbitud rada retke üksikasjades nupuga „Lisa tegelik rada“ ja selle salvestatud väärtused asendavad siin planeeritud väärtused. Mitmele päevale planeeritud retk läheb arvesse üks kord.',
   'help.ctx.collections.bullet.7':
-    'Salvestatud retked: reisist salvestatud retked on nimekirja esimesed read koos raskusastme, tüübi, päritolureisi ja mõõtmetega. „Lisa reisile“ loob neist uue retke ja prügikastiikoon eemaldab selle nimekirjast.',
+    'Salvestatud retked: reisist salvestatud retk muutub nimekirja kohaks, selle alguspunktis. Selle real on koha aadressi asemel retke tüüp, raskusaste ja mõõtmed; vii kursor tüübile, et näha reisi, kust see pärineb. Ava see, et näha retke väikesel kaardil ja nuppu „Lisa reisile“, mis loob sellest uue retke. „Kopeeri reisile“ viib selle kaasa retkena ja „Eemalda nimekirjast“ eemaldab selle nagu iga koha.',
   'help.guide.move-to-list.title': 'Kohtade teisaldamine või kopeerimine teise nimekirja',
   'help.guide.copy-to-trip.tip.2': 'Koht, mis reisil juba on, jäetakse vahele ja TREK näitab, mitu kohta vahele jäeti.',
   'help.guide.accept-list-invite.tip.2':
@@ -6267,7 +6267,7 @@ const help: TranslationStrings = {
   'help.guide.tour-collection-add-to-trip.result':
     'Dialoog kinnitab, et retk kuulub nüüd sellele reisile. „Ava reis“ viib sind sinna. „Sulge“ jätab sind jaotisse „Kogumikud“.',
   'help.guide.tour-collection-manage.tip.3':
-    'Salvestatud retked on näha ainult oma nimekirjas, mitte vaates „Kõik salvestatud“.',
+    'Salvestatud retked on näha oma nimekirjas ja vaates „Kõik salvestatud“, aga mitte vaates „Kõik kohad“, nagu ka reisi retked seal ei ole.',
   'help.guide.search-journey.step.3':
     'Klõpsa päeval, et sinna kerida, või selle noolel, et näha päeva sissekandeid ja valida üks.',
   'help.guide.journey-map-layers.goal':
@@ -6631,9 +6631,10 @@ const help: TranslationStrings = {
   'help.guide.accept-list-invite.result':
     'Nimekiri ilmub ribal jaotisse „Jagatud“ ja avaneb koos kohtadega. Liikmete muudatused on kohe näha.',
   'help.guide.tour-collection-add-to-trip.step.1':
-    'Ava nimekiri. Salvestatud retked on esimesed read, kohtade kohal. Klõpsa retke juures „Lisa reisile“ või klõpsa real endal.',
+    'Ava nimekiri ja klõpsa retke real; selle teisel real on retke tüüp ja mõõtmed. Klõpsa retke väikese kaardi all nupul „Lisa reisile“.',
   'help.guide.tour-collection-manage.title': 'Salvestatud retkede leidmine ja eemaldamine',
-  'help.guide.tour-collection-manage.result': 'Retk eemaldatakse nimekirjast ja lühike teade kinnitab seda.',
+  'help.guide.tour-collection-manage.result':
+    'Retk ja selle rida kaovad nimekirjast ning kaart ei joonista enam selle joont.',
   'help.guide.entry-draft.title': 'Sissekande hoidmine mustandina',
   'help.guide.journey-map-layers.step.1':
     'Kaardi ülaosas oleval kihiribal on „Plaan“, „Salvestatud“, „Sissekanded“ ja „Fotod“, igaühel oma arv. Klõpsa ühel, et see peita või näidata.',

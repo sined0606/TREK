@@ -544,7 +544,7 @@ const help: TranslationStrings = {
   'help.ctx.collections.bullet.4':
     "Files de llocs: foto, nom i adreça, etiquetes i categoria, i la pastilla d'estat a la dreta. Un clic a la pastilla la passa a l'estat següent.",
   'help.ctx.collections.bullet.5':
-    "Mapa a la dreta: una xinxeta per a cada lloc amb coordenades. La barra de dalt té «Ampliar el mapa» («Mostra la llista» quan el mapa ocupa tota la pantalla), el filtre d'etiquetes amb el botó per gestionar-les i el quadre «Cerca llocs». Fes clic a una xinxeta per obrir aquell lloc. El cadenat de baix a l'esquerra, sobre el botó de l'estil del mapa, manté el mapa on és mentre vas obrint llocs.",
+    "Mapa a la dreta: una xinxeta per a cada lloc amb coordenades i la línia de cada excursió desada, que té la xinxeta a l'inici. La barra de dalt té «Ampliar el mapa» («Mostra la llista» quan el mapa ocupa tota la pantalla), el filtre d'etiquetes amb el botó per gestionar-les i el quadre «Cerca llocs». Fes clic a una xinxeta per obrir aquell lloc. El cadenat de baix a l'esquerra, sobre el botó de l'estil del mapa, manté el mapa on és mentre vas obrint llocs.",
   'help.ctx.collections.bullet.6':
     'Fes clic en una fila i el lloc s’obre amb la portada, l’estat, la valoració i les etiquetes, i les pestanyes Resum, Notes, Reserves, Fitxers i Canvis. Resum anomena els seus viatges i llistes i les teves visites. A baix hi ha Editar, Navegació, Copiar al viatge i Eliminar de la llista.',
   // create-list
@@ -733,7 +733,7 @@ const help: TranslationStrings = {
   'help.guide.collection-map-lock.result':
     "El mapa es queda a la part que has triat mentre obres un lloc darrere l'altre.",
   'help.guide.all-saved.tip.1':
-    "Les etiquetes i les excursions desades pertanyen a una sola llista, així que cap de les dues no s'ofereix a «Tot el desat».",
+    "Les etiquetes pertanyen a una sola llista, així que no s'ofereixen a «Tot el desat». Les excursions desades hi apareixen com a la seva pròpia llista.",
 
   // ── Screen: journey ───────────────────────────────────────────────────────────────────
   'help.ctx.journey.title': 'Travessia',
@@ -4636,7 +4636,7 @@ const help: TranslationStrings = {
   'help.guide.tour-collection-add-to-trip.step.3':
     "A «Punts de ruta», tria la casella amb els punts de ruta per afegir l'inici, les parades i el final en ordre, o «Només la línia» per afegir només la línia desada.",
   'help.guide.tour-collection-manage.step.1':
-    'Obre una llista. Cada excursió desada mostra el grau o el tipus, el viatge des del qual es va desar, el temps, la distància, el desnivell i quants punts de ruta té. Passa el ratolí per sobre del nom del viatge per veure qui la va desar.',
+    "Obre una llista. Una excursió desada és una fila com un lloc, amb la seva imatge; la segona línia mostra el tipus d'excursió, el grau, el temps, la distància, el desnivell i quants punts de ruta té. Passa el ratolí per sobre del tipus per veure el viatge des del qual es va desar i qui la va desar.",
   'help.guide.entry-draft.step.1': "A l'editor, activa «Esborrany» a la columna de la dreta.",
   'help.guide.journey-map-layers.step.3':
     'Fes clic a una xinxeta buida o a un punt petit del mapa. Una targeta et diu què és: un lloc planificat i el seu dia, o una estada amb «Obre l’entrada», que et porta a la crònica del dia corresponent.',
@@ -5356,7 +5356,7 @@ const help: TranslationStrings = {
   'help.guide.tour-collection-add-to-trip.tip.1':
     "La nova excursió encara no és a cap dia i no afegeix cap lloc. Ni la llista ni l'excursió original canvien.",
   'help.guide.tour-collection-manage.step.3':
-    "Fes clic a la paperera del final de la fila de l'excursió i confirma amb «Treu de la col·lecció».",
+    "Fes clic a l'excursió per obrir-la i després a la paperera de sota, «Eliminar de la llista».",
   'help.ctx.journey-detail.bullet.7':
     "Amb Dawarich connectat, la capçalera d'un dia també mostra «Agafar l’enregistrament» (o la distància de la ruta desada per al dia) i «Incorporar el dia». En un dia amb estades «En espera», aquestes estades s'agrupen en una sola fila al final del dia.",
   'help.guide.entry-draft.tip.1':
@@ -6444,7 +6444,7 @@ const help: TranslationStrings = {
   'help.guide.tour-activity-stats.tip.2':
     "Vincula la traça que vas fer realment amb «Afegeix el traç real» al detall de l'excursió, i aquí els valors enregistrats substituiran els planificats. Una excursió planificada en diversos dies compta una sola vegada.",
   'help.ctx.collections.bullet.7':
-    "Excursions desades: les excursions que has desat d'un viatge són les primeres files d'una llista, amb el grau, el tipus, el viatge d'on provenen i les seves mesures. «Afegeix a un viatge» en crea una excursió nova, i la icona de la paperera la treu de la llista.",
+    "Excursions desades: una excursió que deses d'un viatge esdevé un lloc de la llista, al seu inici. La fila mostra el tipus d'excursió, el grau i les mesures allà on un lloc té l'adreça; passa el ratolí per sobre del tipus per veure el viatge d'on prové. Obre-la per veure l'excursió en un mapa petit i «Afegeix a un viatge», que en crea una excursió nova. «Copiar al viatge» se l'emporta com a excursió, i «Eliminar de la llista» l'elimina com qualsevol lloc.",
   'help.guide.move-to-list.title': 'Moure o duplicar llocs a una altra llista',
   'help.guide.copy-to-trip.tip.2': "Els llocs que el viatge ja té s'ometen, i TREK indica quants se n'han omès.",
   'help.guide.accept-list-invite.tip.2':
@@ -6454,7 +6454,7 @@ const help: TranslationStrings = {
   'help.guide.tour-collection-add-to-trip.result':
     "El diàleg confirma que l'excursió ja pertany a aquell viatge. «Obre el viatge» t'hi porta i «Tanca» et deixa a «Col·leccions».",
   'help.guide.tour-collection-manage.tip.3':
-    'Les excursions desades només apareixen a la seva llista, no a «Tot el desat».',
+    "Les excursions desades apareixen a la seva llista i a «Tot el desat», però no a «Tots els llocs», igual que les excursions d'un viatge.",
   'help.guide.search-journey.step.3':
     "Fes clic a un dia per anar-hi, o a la seva fletxa per veure les entrades d'aquell dia i triar-ne una.",
   'help.guide.journey-map-layers.goal': 'Distingeix el pla del que va passar realment, i activa o desactiva capes.',
@@ -6835,9 +6835,10 @@ const help: TranslationStrings = {
   'help.guide.accept-list-invite.result':
     "La llista apareix a «Compartit», al carril, i s'obre amb els seus llocs. Els canvis que hi fan els membres es veuen en directe.",
   'help.guide.tour-collection-add-to-trip.step.1':
-    "Obre la llista. Les excursions desades són les primeres files, a sobre dels llocs. Fes clic a «Afegeix a un viatge» a l'excursió, o a la fila mateixa.",
+    "Obre la llista i fes clic a la fila de l'excursió; la segona línia mostra el tipus d'excursió i les mesures. A sota del mapa petit de l'excursió, fes clic a «Afegeix a un viatge».",
   'help.guide.tour-collection-manage.title': 'Trobar i treure excursions desades',
-  'help.guide.tour-collection-manage.result': "L'excursió desapareix de la llista, i un missatge breu ho confirma.",
+  'help.guide.tour-collection-manage.result':
+    "L'excursió i la seva fila desapareixen de la llista, i el mapa ja no en dibuixa la línia.",
   'help.guide.entry-draft.title': 'Conservar una entrada com a esborrany',
   'help.guide.journey-map-layers.step.1':
     'A dalt del mapa, la barra de capes té «Planificat», «Enregistrat», «Entrades» i «Fotos», cadascuna amb el seu recompte. Fes clic en una per amagar-la o mostrar-la.',

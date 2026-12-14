@@ -547,7 +547,7 @@ const help: TranslationStrings = {
   'help.ctx.collections.bullet.4':
     'Helysorok: fotó, név és cím, címkék és kategória, jobb oldalon pedig az állapotjelző gomb. Egy kattintással a következő állapotra vált.',
   'help.ctx.collections.bullet.5':
-    'Jobb oldalon a térkép: minden koordinátával rendelkező helynek saját gombostűje van. A felső sávban található a „Térkép nagyítása” (teljes méretű térképnél „Lista megjelenítése”), a címkeszűrő a címkék kezelésére szolgáló gombbal, és a „Helyek keresése” mező. Egy gombostűre kattintva megnyílik az adott hely. A bal alsó sarokban, a térképstílus gomb fölött lévő lakat egy helyen tartja a térképet, miközben végigkattintod a helyeket.',
+    'Jobb oldalon a térkép: minden koordinátával rendelkező helynek saját gombostűje van, és minden mentett túrának ott a vonala, amelynek gombostűje a kezdetét jelöli. A felső sávban található a „Térkép nagyítása” (teljes méretű térképnél „Lista megjelenítése”), a címkeszűrő a címkék kezelésére szolgáló gombbal, és a „Helyek keresése” mező. Egy gombostűre kattintva megnyílik az adott hely. A bal alsó sarokban, a térképstílus gomb fölött lévő lakat egy helyen tartja a térképet, miközben végigkattintod a helyeket.',
   'help.ctx.collections.bullet.6':
     'Kattints egy sorra, és a hely megnyílik borítóval, állapottal, értékeléssel és címkékkel, valamint az Áttekintés, Jegyzetek, Foglalások, Fájlok és Változások lapokkal. Az Áttekintés megnevezi az utazásait, listáit és a látogatásaidat. Alul a Szerkesztés, a Navigáció, a Másolás utazásba és az Eltávolítás a listából van.',
   // create-list
@@ -737,7 +737,7 @@ const help: TranslationStrings = {
   'help.guide.collection-map-lock.result':
     'A térkép azon a részen marad, amelyet kiválasztottál, miközben egymás után nyitod meg a helyeket.',
   'help.guide.all-saved.tip.1':
-    'A címkék és a mentett túrák egy-egy listához tartoznak, ezért az „Összes mentett” nézetben egyik sem érhető el.',
+    'A címkék egy-egy listához tartoznak, ezért az „Összes mentett” nézetben nem érhetők el. A mentett túrák itt úgy jelennek meg, mint a saját listájukban.',
 
   // ── Screen: journey ───────────────────────────────────────────────────────────────────
   'help.ctx.journey.title': 'Útinaplók',
@@ -4657,7 +4657,7 @@ const help: TranslationStrings = {
   'help.guide.tour-collection-add-to-trip.step.3':
     'Az „Útpontok” alatt az útpontos csempét választva a kezdőpont, a megállók és a végpont sorrendben kerülnek be, a „Csak a vonal” csempével pedig csak a mentett vonal.',
   'help.guide.tour-collection-manage.step.1':
-    'Nyiss meg egy listát. Minden mentett túránál látod a nehézségi fokát vagy a típusát, azt az utazást, amelyből mentették, az idejét, a távolságát és a szintemelkedését, valamint azt, hány útpontja van. Ha az utazás nevére viszed az egeret, azt is látod, ki mentette.',
+    'Nyiss meg egy listát. A mentett túra úgy néz ki, mint egy hely sora, a képével; a második sora a túra típusát, a nehézségi fokát, az idejét, a távolságát és a szintemelkedését mutatja, valamint azt, hány útpontja van. Ha a típusra viszed az egeret, azt is látod, melyik utazásból mentették, és ki tartotta meg.',
   'help.guide.entry-draft.step.1': 'A szerkesztő jobb oldali oszlopában kapcsold be a „Vázlat” kapcsolót.',
   'help.guide.journey-map-layers.step.3':
     'Kattints a térképen egy üres gombostűre vagy egy kis pontra. Egy kártya mutatja, mi az: egy tervezett hely a napjával, vagy egy tartózkodás a „Bejegyzés megnyitása” gombbal, amely a hozzá tartozó napi beszámolóhoz visz.',
@@ -5380,7 +5380,7 @@ const help: TranslationStrings = {
   'help.guide.tour-collection-add-to-trip.tip.1':
     'Az új túra még egyik naphoz sincs rendelve, és nem ad hozzá helyeket. Sem a lista, sem az eredeti túra nem változik.',
   'help.guide.tour-collection-manage.step.3':
-    'Kattints a túra sorának végén lévő kukára, és erősítsd meg az „Eltávolítás a gyűjteményből” gombbal.',
+    'Kattints a túrára a megnyitáshoz, majd az alul lévő kukára, az „Eltávolítás a listából” gombra.',
   'help.ctx.journey-detail.bullet.7':
     'Ha a Dawarich csatlakoztatva van, a nap fejlécében a „Felvétel átvétele” (vagy a napra mentett útvonal távolsága) és a „Nap átvétele” is megjelenik. Ha egy napon várakozó tartózkodások vannak, ezek a nap végén egy sorba csoportosítva látszanak.',
   'help.guide.entry-draft.tip.1':
@@ -6470,7 +6470,7 @@ const help: TranslationStrings = {
   'help.guide.tour-activity-stats.tip.2':
     'Ha a túra részleteinél a „Tényleges nyomvonal hozzáadása” gombbal csatolod a ténylegesen bejárt nyomvonalat, itt a rögzített értékei lépnek a tervezettek helyére. A több napra tervezett túra egyszer számít.',
   'help.ctx.collections.bullet.7':
-    'Mentett túrák: az utazásokból mentett túrák a lista első sorai, a nehézségi fokukkal, a típusukkal, a származási utazással és az adataikkal. A „Hozzáadás egy úthoz” új túrát készít belőlük, a kuka ikon pedig eltávolítja őket a listáról.',
+    'Mentett túrák: az utazásból elmentett túra a lista egy helyévé válik, a kezdőpontjánál. A sorában a hely címe helyett a túra típusa, nehézségi foka és adatai látszanak; vidd az egeret a típusra, és látod, melyik utazásból származik. Nyisd meg, hogy kis térképen lásd a túrát, és ott a „Hozzáadás egy úthoz”, amely új túrát készít belőle. A „Másolás utazásba” túraként viszi magával, az „Eltávolítás a listából” pedig bármely helyhez hasonlóan eltávolítja.',
   'help.guide.move-to-list.title': 'Helyek áthelyezése vagy duplikálása másik listába',
   'help.guide.copy-to-trip.tip.2': 'Az utazásban már szereplő helyeket a TREK kihagyja, és jelzi, hányat hagyott ki.',
   'help.guide.accept-list-invite.tip.2':
@@ -6480,7 +6480,7 @@ const help: TranslationStrings = {
   'help.guide.tour-collection-add-to-trip.result':
     'Az ablak megerősíti, hogy a túra már az adott utazáshoz tartozik. Az „Út megnyitása” odavisz, a „Lezárás” után a Gyűjteményekben maradsz.',
   'help.guide.tour-collection-manage.tip.3':
-    'A mentett túrák csak a saját listájukban jelennek meg, az „Összes mentett” nézetben nem.',
+    'A mentett túrák a saját listájukban és az „Összes mentett” nézetben megjelennek, a „Minden hely” nézetben viszont nem, akárcsak az utazás túrái.',
   'help.guide.search-journey.step.3':
     'Egy napra kattintva odagörgetsz, a nyilára kattintva pedig felsorolhatod az aznapi bejegyzéseket, és választhatsz közülük.',
   'help.guide.journey-map-layers.goal':
@@ -6864,9 +6864,10 @@ const help: TranslationStrings = {
   'help.guide.accept-list-invite.result':
     'A lista megjelenik a sávban a „Megosztott” alatt, és a helyeivel együtt nyílik meg. A tagok módosításai élőben megjelennek.',
   'help.guide.tour-collection-add-to-trip.step.1':
-    'Nyisd meg a listát. A mentett túrák az első sorok, a helyek fölött. Kattints a túránál a „Hozzáadás egy úthoz” gombra, vagy magára a sorra.',
+    'Nyisd meg a listát, és kattints a túra sorára; a második sora a túra típusát és adatait mutatja. A túra kis térképe alatt kattints a „Hozzáadás egy úthoz” gombra.',
   'help.guide.tour-collection-manage.title': 'Mentett túrák keresése és eltávolítása',
-  'help.guide.tour-collection-manage.result': 'A túra lekerül a listáról, és egy rövid üzenet megerősíti ezt.',
+  'help.guide.tour-collection-manage.result':
+    'A túra és a sora eltűnik a listáról, és a térkép többé nem rajzolja meg a vonalát.',
   'help.guide.entry-draft.title': 'Bejegyzés megtartása vázlatként',
   'help.guide.journey-map-layers.step.1':
     'A térkép tetején lévő rétegsávban a „Terv”, a „Rögzített”, a „Bejegyzések” és a „Fotók” található, mindegyik a darabszámával. Egyre kattintva elrejtheted vagy megjelenítheted.',

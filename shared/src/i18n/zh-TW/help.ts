@@ -451,7 +451,7 @@ const help: TranslationStrings = {
     '地點上方的篩選列：用來新增地點的 +、「狀態」、「分類」、「評分」和「排序」下拉選單、「選擇」的核取方塊圖示，以及「從行程匯入」的雲端圖示。只有在畫面上沒有地圖時，才會出現標籤篩選。',
   'help.ctx.collections.bullet.4': '地點列：照片、名稱和位址、標籤和分類，右側是一鍵就能切換下一個狀態的狀態標籤。',
   'help.ctx.collections.bullet.5':
-    '右側的地圖：每個有座標的地點一枚圖釘。頂部列有「展開地圖」（地圖全開後為「顯示清單」）、標籤篩選與管理標籤的按鈕，以及「搜尋地點」框。點擊圖釘會開啟該地點。左下角、地圖樣式按鈕上方的掛鎖，會在你逐一點選地點時讓地圖維持原位。',
+    '右側的地圖：每個有座標的地點一枚圖釘，還有每個保存的遊程的路線，其圖釘標出起點。頂部列有「展開地圖」（地圖全開後為「顯示清單」）、標籤篩選與管理標籤的按鈕，以及「搜尋地點」框。點擊圖釘會開啟該地點。左下角、地圖樣式按鈕上方的掛鎖，會在你逐一點選地點時讓地圖維持原位。',
   'help.ctx.collections.bullet.6':
     '點擊一列，地點會開啟並顯示封面、狀態、評分和標籤，以及概覽、備註、預訂、檔案和變更分頁。概覽列出它的行程、清單和你的造訪。底部有編輯、導航、複製到行程和從清單中移除。',
   // create-list
@@ -603,7 +603,8 @@ const help: TranslationStrings = {
   'help.guide.collection-map-lock.tip.2':
     '這個瀏覽器會記住鎖定狀態，而且和旅行地圖共用同一個鎖：在這裡鎖定，旅行地圖也會保持鎖定。',
   'help.guide.collection-map-lock.result': '你一個接一個開啟地點時，地圖會停留在你選定的範圍。',
-  'help.guide.all-saved.tip.1': '標籤和保存的遊程都屬於單一清單，所以「全部已儲存」中兩者都不提供。',
+  'help.guide.all-saved.tip.1':
+    '標籤屬於單一清單，所以「全部已儲存」中不提供標籤。保存的遊程在這裡的顯示方式與在自己清單中相同。',
 
   // ── Screen: journey ───────────────────────────────────────────────────────────────────
   'help.ctx.journey.title': '旅程',
@@ -3986,7 +3987,7 @@ const help: TranslationStrings = {
   'help.guide.tour-collection-add-to-trip.step.3':
     '在「路點」下，選擇包含路點的方塊可依序帶入起點、停靠點和終點，選擇「僅線路」則只保留已儲存的線路。',
   'help.guide.tour-collection-manage.step.1':
-    '開啟一個清單。每條保存的遊程會顯示其難度或類型、儲存來源的旅行、時間、距離和爬升，以及航點數量。將游標移到旅行名稱上可看到是誰保存的。',
+    '開啟一個清單。保存的遊程是和地點一樣的一列，附有圖片；第二行顯示遊程類型、難度、時間、距離和爬升，以及航點數量。將游標移到類型上，可看到儲存來源的旅行以及是誰保存的。',
   'help.guide.entry-draft.step.1': '在編輯器中，開啟右欄的「草稿」。',
   'help.guide.journey-map-layers.step.3':
     '點擊地圖上的空心圖釘或小圓點。卡片會說明它是什麼：計劃的地點及其所在的日子，或是帶有「開啟日記」的停留點，點擊後會帶你到它所屬的當日記述。',
@@ -4571,7 +4572,7 @@ const help: TranslationStrings = {
   'help.guide.accept-list-invite.step.1':
     '在清單欄的「邀請」下找到邀請。如果你是透過邀請通知進來的，卡片會等在頁面頂部。它會說明清單名稱和邀請來自誰。',
   'help.guide.tour-collection-add-to-trip.tip.1': '新遊程尚未排入任何一天，也不會新增地點。清單和原始遊程都不會改變。',
-  'help.guide.tour-collection-manage.step.3': '點擊遊程該列末端的垃圾桶，並用「從收藏中移除」確認。',
+  'help.guide.tour-collection-manage.step.3': '點擊遊程將其開啟，再點擊底部的垃圾桶，也就是「從清單中移除」。',
   'help.ctx.journey-detail.bullet.7':
     '連接 Dawarich 後，每天的標題還會有「匯入記錄」（或當天保留的路線距離）和「匯入當天」，有待處理停留點的日子會把它們收合成該日末尾的一列。',
   'help.guide.entry-draft.tip.1': '貢獻者仍然看得到草稿；只有公開連結會在你關閉「草稿」之前排除它。',
@@ -5447,7 +5448,7 @@ const help: TranslationStrings = {
   'help.guide.tour-activity-stats.tip.2':
     '在遊程詳細資訊中用「新增實際軌跡」連結你實際走過的軌跡，這裡就會以它的記錄數值取代計畫數值。排在多天的遊程只算一次。',
   'help.ctx.collections.bullet.7':
-    '保存的遊程：從旅行保存下來的遊程會排在清單最前面，附有難度、類型、來源旅行和各項數據。「加入行程」會依其中一個遊程建立新遊程，垃圾桶則會把它從清單中移除。',
+    '保存的遊程：從旅行保存下來的遊程會成為清單中的一個地點，位於遊程起點。它的列在地點顯示地址的位置顯示遊程類型、難度和各項數據；將游標移到類型上可看到來源旅行。開啟它可在小地圖上查看遊程，並有「加入行程」，依此建立新遊程。「複製到行程」會把它當作遊程一併帶走，「從清單中移除」則像對待任何地點一樣移除它。',
   'help.guide.move-to-list.title': '把地點移動或複製到另一個清單',
   'help.guide.copy-to-trip.tip.2': '旅行中已經有的地點會被略過，TREK 會告訴你略過了幾個。',
   'help.guide.accept-list-invite.tip.2': '點擊清單頂部的「已分享」可查看成員，在那裡點擊「退出清單」就能離開這個清單。',
@@ -5455,7 +5456,8 @@ const help: TranslationStrings = {
     '根據清單中保存的遊程，在你的某趟旅行中建立新遊程，可以連同路點一起帶入，也可以不帶。',
   'help.guide.tour-collection-add-to-trip.result':
     '對話方塊會告訴你這個遊程已屬於那趟旅行。「開啟行程」會帶你過去，「關閉」則讓你留在「收藏」。',
-  'help.guide.tour-collection-manage.tip.3': '保存的遊程只會顯示在自己的清單中，不會出現在「全部已儲存」。',
+  'help.guide.tour-collection-manage.tip.3':
+    '保存的遊程會顯示在自己的清單和「全部已儲存」中，但不會出現在「全部地點」，就像旅行中的遊程一樣。',
   'help.guide.search-journey.step.3': '點擊某一天可捲動到那裡，點擊它的箭頭則會列出當天的條目，讓你選一則。',
   'help.guide.journey-map-layers.goal': '對照計畫與實際發生的情況，並開啟或關閉各圖層。',
   'help.guide.journey-keep-route.goal': '把 Dawarich 記錄的某一天實際路線加到旅程地圖上，並保留在那裡。',
@@ -5777,9 +5779,9 @@ const help: TranslationStrings = {
   'help.guide.accept-list-invite.result':
     '清單會出現在側欄的「已分享」下，點開就能看到其中的地點。其他成員所做的變更會即時顯示。',
   'help.guide.tour-collection-add-to-trip.step.1':
-    '開啟清單。保存的遊程是最前面的幾列，位於地點上方。點擊遊程上的「加入行程」，或直接點擊該列。',
+    '開啟清單，點擊遊程所在的列；其第二行顯示遊程類型和各項數據。在遊程的小地圖下方點擊「加入行程」。',
   'help.guide.tour-collection-manage.title': '尋找並移除保存的遊程',
-  'help.guide.tour-collection-manage.result': '遊程已從清單中移除，並有一則簡短訊息確認。',
+  'help.guide.tour-collection-manage.result': '遊程及其列已從清單中消失，地圖也不再繪製它的路線。',
   'help.guide.entry-draft.title': '把條目保留為草稿',
   'help.guide.journey-map-layers.step.1':
     '在地圖頂部，圖層列有「計畫」、「記錄」、「條目」和「照片」，各自附有數量。點擊其中一個可隱藏或顯示它。',

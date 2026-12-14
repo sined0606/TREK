@@ -445,7 +445,7 @@ const help: TranslationStrings = {
   'help.ctx.collections.bullet.4':
     '地点行：照片、名称和地址、标签和分类，以及右侧的状态标签。点一下标签，就会切换到下一个状态。',
   'help.ctx.collections.bullet.5':
-    '右侧的地图：每个有坐标的地点一个图钉。顶部栏有“展开地图”（地图占满后变成“显示列表”）、标签筛选和管理标签的按钮，以及“搜索地点”框。点击图钉会打开该地点。左下角、地图样式按钮上方的挂锁，会在你逐个点开地点时让地图保持不动。',
+    '右侧的地图：每个有坐标的地点一个图钉，还有每条保存的路线的线，其图钉标出起点。顶部栏有“展开地图”（地图占满后变成“显示列表”）、标签筛选和管理标签的按钮，以及“搜索地点”框。点击图钉会打开该地点。左下角、地图样式按钮上方的挂锁，会在你逐个点开地点时让地图保持不动。',
   'help.ctx.collections.bullet.6':
     '点击一行，地点会打开并显示封面、状态、评分和标签，以及概览、备注、预订、文件和变更标签页。概览列出它的行程、列表和你的到访。底部有编辑、导航、复制到行程和从列表中移除。',
   // create-list
@@ -599,7 +599,8 @@ const help: TranslationStrings = {
   'help.guide.collection-map-lock.tip.2':
     '这个浏览器会记住锁定状态，它和旅行地图上的锁是同一个：在这里锁定，旅行地图也会保持锁定。',
   'help.guide.collection-map-lock.result': '你连续打开一个又一个地点时，地图始终停留在你选定的区域。',
-  'help.guide.all-saved.tip.1': '标签和保存的路线属于某一个列表，所以“全部已保存”里没有这两项。',
+  'help.guide.all-saved.tip.1':
+    '标签属于某一个列表，所以“全部已保存”里不提供标签。保存的路线在这里的显示方式与在自己列表中相同。',
 
   // ── Screen: journey ───────────────────────────────────────────────────────────────────
   'help.ctx.journey.title': '旅程',
@@ -3936,7 +3937,7 @@ const help: TranslationStrings = {
   'help.guide.tour-collection-add-to-trip.step.3':
     '在“路点”下，选择带路点的图块，会按顺序带入起点、途经点和终点；选择“仅线路”则只带入保存的线路。',
   'help.guide.tour-collection-manage.step.1':
-    '打开一个列表。每条保存的路线都会显示难度或类型、保存自哪个旅行、用时、距离和爬升，以及路点数量。把鼠标移到旅行名称上，可以看到是谁保存的。',
+    '打开一个列表。保存的路线是和地点一样的一行，带有图片；第二行显示路线类型、难度、用时、距离和爬升，以及路点数量。把鼠标移到类型上，可以看到保存自哪个旅行以及是谁保存的。',
   'help.guide.entry-draft.step.1': '在编辑器中，打开右侧栏的“草稿”开关。',
   'help.guide.journey-map-layers.step.3':
     '点击地图上的空心图钉或小圆点。卡片会告诉你它是什么：计划中的地点及其日期，或者一条停留记录，其中的“打开日记”会带你到它所属的当日记述。',
@@ -4525,7 +4526,7 @@ const help: TranslationStrings = {
     '在列表栏的“邀请”下找到这个邀请。如果你是通过邀请通知进来的，卡片就在页面顶部。它会写明列表名称和邀请来自谁。',
   'help.guide.tour-collection-add-to-trip.tip.1':
     '新路线还没有安排到任何一天，也不会添加地点。列表和原路线都不会改变。',
-  'help.guide.tour-collection-manage.step.3': '点击路线行末的垃圾桶，并点“从收藏中移除”确认。',
+  'help.guide.tour-collection-manage.step.3': '点击路线将其打开，再点击底部的垃圾桶，即“从列表中移除”。',
   'help.ctx.journey-detail.bullet.7':
     '连接 Dawarich 后，每日标题还会带有“导入记录”（或当天保存的路线距离）和“导入当天”。有待处理停留记录的日子，会把这些记录合并成当天末尾的一行。',
   'help.guide.entry-draft.tip.1': '贡献者仍然能看到草稿，只有公开链接会隐藏它，直到你关闭“草稿”。',
@@ -5387,14 +5388,15 @@ const help: TranslationStrings = {
   'help.guide.tour-activity-stats.tip.2':
     '在路线详情中用“添加实际轨迹”关联你实际走过的轨迹后，这里会用它的录制数值取代计划值。安排在多天的路线只计一次。',
   'help.ctx.collections.bullet.7':
-    '保存的路线：从旅行中保存的路线排在列表最前面，显示难度、类型、来源旅行和各项测量数据。“添加到行程”会据此创建一条新路线，垃圾桶图标则把它从列表中移除。',
+    '保存的路线：从旅行中保存的路线会成为列表中的一个地点，位于路线起点。它的行在地点显示地址的位置显示路线类型、难度和各项测量数据；把鼠标移到类型上可看到来源旅行。打开它可在小地图上查看路线，并有“添加到行程”，据此创建一条新路线。“复制到行程”会把它作为路线一并带走，“从列表中移除”则像对待任何地点一样移除它。',
   'help.guide.move-to-list.title': '把地点移动或复制到另一个列表',
   'help.guide.copy-to-trip.tip.2': '旅行中已有的地点会被跳过，TREK 会告诉你跳过了多少个。',
   'help.guide.accept-list-invite.tip.2': '点击列表顶部的“已共享”可查看成员，在那里点击“退出列表”即可离开该列表。',
   'help.guide.tour-collection-add-to-trip.goal': '把列表中保存的路线变成你某个旅行里的新路线，可以带路点，也可以不带。',
   'help.guide.tour-collection-add-to-trip.result':
     '对话框会确认这条路线现在属于那个旅行。点击“打开行程”会带你过去，点击“关闭”则留在“收藏”。',
-  'help.guide.tour-collection-manage.tip.3': '保存的路线只会出现在它们自己的列表中，不会出现在“全部已保存”里。',
+  'help.guide.tour-collection-manage.tip.3':
+    '保存的路线会出现在它们自己的列表和“全部已保存”中，但不会出现在“全部地点”里，就像旅行中的路线一样。',
   'help.guide.search-journey.step.3': '点击某一天可滚动到那里，点击它的箭头则会列出当天的条目，供你选择。',
   'help.guide.journey-map-layers.goal': '对比计划与实际发生的情况，并开关各个图层。',
   'help.guide.journey-keep-route.goal': '把某一天来自 Dawarich 的真实路线加到旅程地图上并保留下来。',
@@ -5706,9 +5708,9 @@ const help: TranslationStrings = {
   'help.guide.accept-list-invite.result':
     '该列表会出现在侧栏的“已共享”下，并连同其中的地点一起打开。其他成员所做的更改会实时显示。',
   'help.guide.tour-collection-add-to-trip.step.1':
-    '打开列表。保存的路线排在最前面，位于地点上方。点击路线上的“添加到行程”，或点击该行本身。',
+    '打开列表，点击路线所在的行；其第二行显示路线类型和各项测量数据。在路线的小地图下方点击“添加到行程”。',
   'help.guide.tour-collection-manage.title': '查找并移除保存的路线',
-  'help.guide.tour-collection-manage.result': '路线已从列表中移除，并有一条简短提示确认。',
+  'help.guide.tour-collection-manage.result': '路线及其行已从列表中消失，地图也不再绘制它的线。',
   'help.guide.entry-draft.title': '把条目保留为草稿',
   'help.guide.journey-map-layers.step.1':
     '地图顶部的图层栏有“计划”“记录”“条目”和“照片”，每项都标有数量。点击某一项可隐藏或显示它。',

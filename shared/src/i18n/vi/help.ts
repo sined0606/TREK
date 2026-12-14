@@ -520,7 +520,7 @@ const help: TranslationStrings = {
   'help.ctx.collections.bullet.4':
     'Hàng địa điểm: ảnh, tên và địa chỉ, nhãn và danh mục, cùng nút trạng thái ở bên phải. Một lần nhấp vào nút sẽ đổi sang trạng thái kế tiếp.',
   'help.ctx.collections.bullet.5':
-    'Bản đồ ở bên phải: mỗi địa điểm có tọa độ là một ghim. Thanh trên của nó có “Mở rộng bản đồ” (“Hiện danh sách” khi bản đồ đã phóng to), bộ lọc nhãn cùng nút quản lý nhãn, và ô “Tìm địa điểm”. Nhấp vào một ghim để mở địa điểm đó. Ổ khóa ở góc dưới bên trái, phía trên nút kiểu bản đồ, giữ bản đồ đứng yên trong khi bạn bấm xem các địa điểm.',
+    'Bản đồ ở bên phải: mỗi địa điểm có tọa độ là một ghim, và đường của mỗi chuyến tham quan đã giữ, với ghim đánh dấu điểm bắt đầu. Thanh trên của nó có “Mở rộng bản đồ” (“Hiện danh sách” khi bản đồ đã phóng to), bộ lọc nhãn cùng nút quản lý nhãn, và ô “Tìm địa điểm”. Nhấp vào một ghim để mở địa điểm đó. Ổ khóa ở góc dưới bên trái, phía trên nút kiểu bản đồ, giữ bản đồ đứng yên trong khi bạn bấm xem các địa điểm.',
   'help.ctx.collections.bullet.6':
     'Nhấp một hàng và địa điểm mở ra với ảnh bìa, trạng thái, đánh giá và nhãn cùng các thẻ Tổng quan, Ghi chú, Đặt chỗ, Tập tin và Thay đổi. Tổng quan nêu các chuyến đi, danh sách và lần ghé của bạn. Phía dưới có Chỉnh sửa, Điều hướng, Sao chép vào chuyến đi và Xóa khỏi danh sách.',
   // create-list
@@ -707,7 +707,7 @@ const help: TranslationStrings = {
   'help.guide.collection-map-lock.result':
     'Bản đồ giữ nguyên vùng bạn chọn khi bạn mở hết địa điểm này đến địa điểm khác.',
   'help.guide.all-saved.tip.1':
-    'Nhãn và các chuyến tham quan đã lưu thuộc về một danh sách, nên “Tất cả đã lưu” không có cả hai.',
+    'Nhãn thuộc về một danh sách, nên “Tất cả đã lưu” không có nhãn. Các chuyến tham quan đã giữ hiện ở đây như trong danh sách của chính chúng.',
 
   // ── Screen: journey ───────────────────────────────────────────────────────────────────
   'help.ctx.journey.title': 'Hành trình',
@@ -4527,7 +4527,7 @@ const help: TranslationStrings = {
   'help.guide.tour-collection-add-to-trip.step.3':
     'Trong “Điểm tham chiếu”, chọn ô có các điểm tham chiếu để thêm điểm xuất phát, các điểm dừng và điểm cuối theo đúng thứ tự, hoặc chọn “Chỉ đường nét” để chỉ thêm đường đã lưu.',
   'help.guide.tour-collection-manage.step.1':
-    'Mở một danh sách. Mỗi chuyến đã lưu hiện cấp độ hoặc loại, chuyến đi nó được lưu từ đó, thời gian, quãng đường, độ cao đã leo và số điểm tham chiếu. Rê chuột vào tên chuyến đi để xem ai đã lưu.',
+    'Mở một danh sách. Chuyến tham quan đã giữ là một hàng như địa điểm, kèm ảnh; dòng thứ hai hiện loại, cấp độ, thời gian, quãng đường, độ cao đã leo và số điểm tham chiếu. Rê chuột vào loại để xem chuyến đi nó được lưu từ đó và ai đã giữ.',
   'help.guide.entry-draft.step.1': 'Trong trình soạn thảo, bật “Bản nháp” ở cột bên phải.',
   'help.guide.journey-map-layers.step.3':
     'Nhấp vào một ghim rỗng hoặc một chấm nhỏ trên bản đồ. Một thẻ cho biết đó là gì: một địa điểm đã lên kế hoạch cùng ngày của nó, hoặc một điểm lưu trú kèm “Mở bài viết”, đưa bạn đến báo cáo ngày mà điểm đó thuộc về.',
@@ -5239,7 +5239,7 @@ const help: TranslationStrings = {
   'help.guide.tour-collection-add-to-trip.tip.1':
     'Chuyến tham quan mới chưa nằm trong ngày nào và không thêm địa điểm nào. Danh sách và chuyến gốc đều không thay đổi.',
   'help.guide.tour-collection-manage.step.3':
-    'Nhấp thùng rác ở cuối hàng của chuyến tham quan và xác nhận bằng “Bỏ khỏi bộ sưu tập”.',
+    'Bấm vào chuyến tham quan để mở, rồi bấm thùng rác ở phía dưới, “Xóa khỏi danh sách”.',
   'help.ctx.journey-detail.bullet.7':
     'Khi đã kết nối Dawarich, tiêu đề ngày còn hiện “Lấy bản ghi” (hoặc quãng đường của lộ trình đã lưu cho ngày đó) và “Nhập ngày”. Với ngày có điểm lưu trú đang chờ, các điểm lưu trú được gom thành một hàng ở cuối ngày.',
   'help.guide.entry-draft.tip.1':
@@ -6304,7 +6304,7 @@ const help: TranslationStrings = {
   'help.guide.tour-activity-stats.tip.2':
     'Hãy liên kết lộ trình bạn thực sự đã đi bằng “Thêm lộ trình thực tế” trong phần chi tiết của chuyến tham quan, và các số liệu đã ghi sẽ thay cho số liệu dự kiến ở đây. Chuyến tham quan được lên kế hoạch trên nhiều ngày chỉ được tính một lần.',
   'help.ctx.collections.bullet.7':
-    'Chuyến tham quan đã giữ: các chuyến tham quan bạn giữ từ một chuyến đi nằm ở những hàng đầu tiên của danh sách, kèm cấp độ, loại, chuyến đi gốc và các số đo. “Thêm vào chuyến đi” tạo một chuyến tham quan mới từ chuyến đã giữ, còn biểu tượng thùng rác gỡ nó khỏi danh sách.',
+    'Chuyến tham quan đã giữ: chuyến tham quan bạn giữ từ một chuyến đi trở thành một địa điểm của danh sách, tại điểm bắt đầu của nó. Hàng của nó hiện loại chuyến tham quan, cấp độ và các số đo ở chỗ địa điểm hiện địa chỉ; rê chuột vào loại để xem chuyến đi gốc. Mở nó để xem chuyến tham quan trên một bản đồ nhỏ cùng nút “Thêm vào chuyến đi”, nút tạo một chuyến tham quan mới từ nó. “Sao chép vào chuyến đi” mang nó theo dưới dạng chuyến tham quan, còn “Xóa khỏi danh sách” gỡ nó như mọi địa điểm khác.',
   'help.guide.move-to-list.title': 'Chuyển hoặc nhân bản địa điểm sang danh sách khác',
   'help.guide.copy-to-trip.tip.2':
     'Địa điểm nào chuyến đi đã có thì được bỏ qua, và TREK cho biết có bao nhiêu địa điểm bị bỏ qua.',
@@ -6315,7 +6315,7 @@ const help: TranslationStrings = {
   'help.guide.tour-collection-add-to-trip.result':
     'Hộp thoại xác nhận chuyến tham quan giờ thuộc về chuyến đi đó. “Mở chuyến đi” đưa bạn tới đó, còn “Đóng” giữ bạn lại trong “Bộ sưu tập”.',
   'help.guide.tour-collection-manage.tip.3':
-    'Chuyến tham quan đã giữ chỉ hiện trong danh sách của nó, không hiện trong “Tất cả đã lưu”.',
+    'Chuyến tham quan đã giữ hiện trong danh sách của nó và trong “Tất cả đã lưu”, nhưng không hiện trong “Tất cả địa điểm”, giống như các chuyến tham quan của một chuyến đi.',
   'help.guide.search-journey.step.3':
     'Bấm vào một ngày để cuộn tới đó, hoặc bấm mũi tên của ngày để xem danh sách các bài viết trong ngày và chọn một bài.',
   'help.guide.journey-map-layers.goal':
@@ -6692,10 +6692,10 @@ const help: TranslationStrings = {
   'help.guide.accept-list-invite.result':
     'Danh sách xuất hiện dưới “Được chia sẻ” ở thanh bên và mở ra cùng các địa điểm của nó. Những thay đổi của các thành viên khác hiện ngay lập tức.',
   'help.guide.tour-collection-add-to-trip.step.1':
-    'Mở danh sách. Các chuyến tham quan đã giữ nằm ở những hàng đầu tiên, phía trên các địa điểm. Bấm “Thêm vào chuyến đi” trên chuyến tham quan, hoặc bấm vào chính hàng đó.',
+    'Mở danh sách và bấm vào hàng của chuyến tham quan; dòng thứ hai của hàng hiện loại và các số đo. Bên dưới bản đồ nhỏ của chuyến tham quan, bấm “Thêm vào chuyến đi”.',
   'help.guide.tour-collection-manage.title': 'Tìm và gỡ các chuyến tham quan đã giữ',
   'help.guide.tour-collection-manage.result':
-    'Chuyến tham quan được gỡ khỏi danh sách, và một thông báo ngắn xác nhận việc đó.',
+    'Chuyến tham quan và hàng của nó đã biến khỏi danh sách, và bản đồ không còn vẽ đường của nó.',
   'help.guide.entry-draft.title': 'Giữ một bài viết ở dạng bản nháp',
   'help.guide.journey-map-layers.step.1':
     'Ở đầu bản đồ, thanh lớp có “Kế hoạch”, “Đã ghi”, “Bài dự thi” và “Ảnh”, mỗi mục kèm số lượng. Bấm vào một mục để ẩn hoặc hiện.',

@@ -530,7 +530,7 @@ const help: TranslationStrings = {
   'help.ctx.collections.bullet.4':
     'Yer satırları: fotoğraf, ad ve adres, etiketler ve kategori, sağda da durum etiketi. Etikete bir kez tıklamak durumu bir sonrakine geçirir.',
   'help.ctx.collections.bullet.5':
-    'Sağdaki harita: koordinatı olan her yer için bir iğne. Üst çubukta Haritayı genişlet (harita tam ekrandayken Listeyi göster), etiketleri yöneten düğmeyle birlikte etiket filtresi ve Yer ara kutusu bulunur. Bir iğneye tıklarsanız o yer açılır. Sol alttaki, harita stili düğmesinin üstündeki asma kilit, siz yerler arasında gezinirken haritayı olduğu yerde tutar.',
+    'Sağdaki harita: koordinatı olan her yer için bir iğne ve saklanan her turun çizgisi; turun iğnesi başlangıcını gösterir. Üst çubukta Haritayı genişlet (harita tam ekrandayken Listeyi göster), etiketleri yöneten düğmeyle birlikte etiket filtresi ve Yer ara kutusu bulunur. Bir iğneye tıklarsanız o yer açılır. Sol alttaki, harita stili düğmesinin üstündeki asma kilit, siz yerler arasında gezinirken haritayı olduğu yerde tutar.',
   'help.ctx.collections.bullet.6':
     'Bir satıra tıkla; yer kapak, durum, puan ve etiketlerle ve Genel bakış, Notlar, Rezervasyonlar, Dosyalar ve Değişiklikler sekmeleriyle açılır. Genel bakış gezilerini, listelerini ve ziyaretlerini sayar. Altta Düzenle, Navigasyon, Geziye kopyala ve Listeden kaldır vardır.',
   // create-list
@@ -717,7 +717,7 @@ const help: TranslationStrings = {
     'Bu tarayıcı kilidi hatırlar ve bu, bir seyahatin haritasındaki kilitle aynıdır: burada kilitliyse seyahat haritası da kilitli kalır.',
   'help.guide.collection-map-lock.result': 'Siz art arda yerler açarken harita seçtiğiniz bölgede kalır.',
   'help.guide.all-saved.tip.1':
-    "Etiketler ve saklanan turlar tek bir listeye aittir. Bu yüzden Tüm kayıtlılar'da ikisi de sunulmaz.",
+    "Etiketler tek bir listeye aittir, bu yüzden Tüm kayıtlılar'da sunulmaz. Saklanan turlar burada kendi listelerindeki gibi görünür.",
 
   // ── Screen: journey ───────────────────────────────────────────────────────────────────
   'help.ctx.journey.title': 'Seyahat',
@@ -4550,7 +4550,7 @@ const help: TranslationStrings = {
   'help.guide.tour-collection-add-to-trip.step.3':
     "Ara noktalar altında, başlangıcı, durakları ve bitişi sırasıyla eklemek için ara noktalı kutucuğu seçin. Yalnızca kayıtlı çizgiyi eklemek için Yalnızca çizgi'yi seçin.",
   'help.guide.tour-collection-manage.step.1':
-    'Bir liste açın. Kayıtlı her turun zorluk derecesi ya da türü, kaydedildiği seyahat, süresi, mesafesi ve tırmanışı ile ara nokta sayısı görünür. Turu kimin kaydettiğini görmek için seyahat adının üzerine gelin.',
+    'Bir liste açın. Saklanan tur, resmiyle birlikte bir yer gibi bir satırdır; ikinci satırında tur türü, zorluk derecesi, süresi, mesafesi ve tırmanışı ile ara nokta sayısı görünür. Hangi seyahatten kaydedildiğini ve kimin sakladığını görmek için türün üzerine gelin.',
   'help.guide.entry-draft.step.1': 'Düzenleyicide sağ sütundaki Taslak anahtarını açın.',
   'help.guide.journey-map-layers.step.3':
     'Haritada içi boş bir iğneye ya da küçük bir noktaya tıklayın. Açılan kart bunun ne olduğunu söyler: planlanmış bir yer ve günü ya da Girdiyi aç düğmesi olan bir konaklama. Bu düğme sizi konaklamanın ait olduğu gün raporuna götürür.',
@@ -5271,7 +5271,7 @@ const help: TranslationStrings = {
   'help.guide.tour-collection-add-to-trip.tip.1':
     'Yeni tur henüz hiçbir güne atanmamıştır ve yer eklemez. Ne liste ne de özgün tur değişir.',
   'help.guide.tour-collection-manage.step.3':
-    'Turun satırının sonundaki çöp kutusuna tıklayın ve Koleksiyondan çıkar ile onaylayın.',
+    'Turu açmak için ona tıklayın, ardından alttaki çöp kutusuna, yani Listeden kaldır düğmesine tıklayın.',
   'help.ctx.journey-detail.bullet.7':
     'Dawarich bağlıysa gün başlığında ayrıca Kaydı al (ya da günün için kaydedilmiş rotanın mesafesi) ve Günü aktar görünür. Bekleyen konaklamaları olan bir günde bu konaklamalar, günün sonunda tek satırda toplanır.',
   'help.guide.entry-draft.tip.1':
@@ -6332,7 +6332,7 @@ const help: TranslationStrings = {
   'help.guide.tour-activity-stats.tip.2':
     'Gerçekte izlediğin izi turun ayrıntısındaki “Gerçek iz ekle” ile bağla; burada planlanan değerlerin yerini kaydedilen değerler alır. Birkaç güne yayılan bir tur bir kez sayılır.',
   'help.ctx.collections.bullet.7':
-    'Saklanan turlar: bir seyahatten sakladığın turlar listenin ilk satırlarında yer alır; zorluk derecesi, türü, geldiği seyahat ve ölçüleriyle birlikte. “Bir geziye ekle” bunlardan yeni bir tur oluşturur, çöp kutusu simgesi turu listeden çıkarır.',
+    'Saklanan turlar: bir seyahatten sakladığın tur, listenin bir yeri olur ve başlangıcında durur. Satırında bir yerin adres gösterdiği yerde tur türü, zorluk derecesi ve ölçüler görünür; geldiği seyahati görmek için türün üzerine gel. Turu açarsan küçük bir haritada görürsün ve “Bir geziye ekle” ile ondan yeni bir tur oluşturursun. “Geziye kopyala” turu tur olarak yanında götürür, “Listeden kaldır” ise onu her yer gibi kaldırır.',
   'help.guide.move-to-list.title': 'Yerleri başka bir listeye taşı veya çoğalt',
   'help.guide.copy-to-trip.tip.2': 'Seyahatte zaten olan bir yer atlanır ve TREK kaç yerin atlandığını söyler.',
   'help.guide.accept-list-invite.tip.2':
@@ -6342,7 +6342,7 @@ const help: TranslationStrings = {
   'help.guide.tour-collection-add-to-trip.result':
     'Pencere, turun artık o seyahate ait olduğunu bildirir. “Geziyi aç” seni oraya götürür, “Kapat” ise “Koleksiyonlar”da bırakır.',
   'help.guide.tour-collection-manage.tip.3':
-    'Saklanan turlar yalnızca kendi listelerinde görünür, “Tüm kayıtlılar”da görünmez.',
+    'Saklanan turlar kendi listelerinde ve “Tüm kayıtlılar”da görünür, ama bir seyahatin turları gibi “Tüm yerler”de görünmez.',
   'help.guide.search-journey.step.3':
     'Oraya kaydırmak için bir güne tıkla ya da o günün girdilerini listeleyip birini seçmek için okuna tıkla.',
   'help.guide.journey-map-layers.goal': 'Plan ile gerçekte olanı karşılaştır ve katmanları aç ya da kapat.',
@@ -6714,9 +6714,9 @@ const help: TranslationStrings = {
   'help.guide.accept-list-invite.result':
     'Liste panelde “Paylaşılan” altında belirir ve yerleriyle birlikte açılır. Üyelerin yaptığı değişiklikler canlı olarak görünür.',
   'help.guide.tour-collection-add-to-trip.step.1':
-    'Listeyi aç. Saklanan turlar, yerlerin üstündeki ilk satırlardır. Turdaki “Bir geziye ekle”ye ya da satırın kendisine tıkla.',
+    'Listeyi aç ve turun satırına tıkla; ikinci satırında tur türü ve ölçüler görünür. Turun küçük haritasının altındaki “Bir geziye ekle”ye tıkla.',
   'help.guide.tour-collection-manage.title': 'Saklanan turları bul ve kaldır',
-  'help.guide.tour-collection-manage.result': 'Tur listeden kaldırılır ve kısa bir mesaj bunu doğrular.',
+  'help.guide.tour-collection-manage.result': 'Tur ve satırı listeden kalkmıştır, harita da artık çizgisini çizmez.',
   'help.guide.entry-draft.title': 'Bir girdiyi taslak olarak tut',
   'help.guide.journey-map-layers.step.1':
     'Haritanın üstündeki katman çubuğunda “Plan”, “Kaydedilen”, “Kayıtlar” ve “Fotoğraf” yer alır, her birinin yanında sayısı vardır. Gizlemek veya göstermek için birine tıkla.',

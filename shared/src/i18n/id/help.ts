@@ -539,7 +539,7 @@ const help: TranslationStrings = {
   'help.ctx.collections.bullet.4':
     'Baris tempat: foto, nama dan alamat, label dan kategori, serta pil status di kanan. Sekali klik pada pil mengubahnya ke status berikutnya.',
   'help.ctx.collections.bullet.5':
-    'Peta di sebelah kanan: satu pin untuk setiap tempat yang punya koordinat. Bar atasnya berisi “Perbesar peta” (“Tampilkan daftar” begitu peta tampil penuh), filter label dengan tombol untuk mengelola label, dan kotak “Cari tempat”. Klik pin untuk membuka tempat itu. Gembok di kiri bawah, di atas tombol gaya peta, menjaga peta tetap di tempatnya saat kamu mengklik tempat satu per satu.',
+    'Peta di sebelah kanan: satu pin untuk setiap tempat yang punya koordinat, serta garis setiap tur yang disimpan, yang pin-nya menandai titik awalnya. Bar atasnya berisi “Perbesar peta” (“Tampilkan daftar” begitu peta tampil penuh), filter label dengan tombol untuk mengelola label, dan kotak “Cari tempat”. Klik pin untuk membuka tempat itu. Gembok di kiri bawah, di atas tombol gaya peta, menjaga peta tetap di tempatnya saat kamu mengklik tempat satu per satu.',
   'help.ctx.collections.bullet.6':
     'Klik sebuah baris dan tempat terbuka dengan sampul, status, rating, dan label, serta tab Ringkasan, Catatan, Pemesanan, File, dan Perubahan. Ringkasan menyebut perjalanan, daftar, dan kunjunganmu. Di bawah ada Sunting, Navigasi, Salin ke perjalanan, dan Hapus dari daftar.',
   // create-list
@@ -726,7 +726,7 @@ const help: TranslationStrings = {
   'help.guide.collection-map-lock.result':
     'Peta tetap di bagian yang kamu pilih selagi kamu membuka tempat satu per satu.',
   'help.guide.all-saved.tip.1':
-    'Label dan tur yang disimpan hanya berlaku di satu daftar, jadi keduanya tidak tersedia di “Semua tersimpan”.',
+    'Label hanya berlaku di satu daftar, jadi tidak tersedia di “Semua tersimpan”. Tur yang disimpan tampil di sini seperti di daftarnya sendiri.',
 
   // ── Screen: journey ───────────────────────────────────────────────────────────────────
   'help.ctx.journey.title': 'Jurnal perjalanan',
@@ -4605,7 +4605,7 @@ const help: TranslationStrings = {
   'help.guide.tour-collection-add-to-trip.step.3':
     'Di bawah “Titik jalan”, pilih kotak yang berisi titik jalan untuk menambahkan awal, perhentian, dan akhir sesuai urutannya, atau “Hanya garis” untuk menambahkan garis yang tersimpan saja.',
   'help.guide.tour-collection-manage.step.1':
-    'Buka sebuah daftar. Setiap tur yang tersimpan menampilkan tingkat kesulitan atau jenisnya, perjalanan asal tur itu disimpan, waktu, jarak, dan tanjakannya, serta jumlah titik jalannya. Arahkan kursor ke nama perjalanan untuk melihat siapa yang menyimpannya.',
+    'Buka sebuah daftar. Tur yang disimpan adalah baris seperti sebuah tempat, lengkap dengan gambarnya; baris keduanya menampilkan jenis tur, tingkat kesulitan, waktu, jarak, dan tanjakannya, serta jumlah titik jalannya. Arahkan kursor ke jenisnya untuk melihat dari perjalanan mana tur itu disimpan dan siapa yang menyimpannya.',
   'help.guide.entry-draft.step.1': 'Di editor, aktifkan “Draf” di kolom kanan.',
   'help.guide.journey-map-layers.step.3':
     'Klik pin berongga atau titik kecil di peta. Sebuah kartu akan menjelaskan apa itu: tempat yang direncanakan beserta harinya, atau persinggahan dengan “Buka catatan”, yang membawamu ke laporan harian tempat persinggahan itu berada.',
@@ -5328,7 +5328,7 @@ const help: TranslationStrings = {
   'help.guide.tour-collection-add-to-trip.tip.1':
     'Tur baru itu belum ada di hari mana pun dan tidak menambahkan tempat. Daftar maupun tur aslinya tidak berubah.',
   'help.guide.tour-collection-manage.step.3':
-    'Klik ikon tempat sampah di ujung baris tur, lalu konfirmasi dengan “Hapus dari koleksi”.',
+    'Klik tur untuk membukanya, lalu klik ikon tempat sampah di bagian bawah, “Hapus dari daftar”.',
   'help.ctx.journey-detail.bullet.7':
     'Jika Dawarich terhubung, header hari juga menampilkan “Ambil rekaman” (atau jarak rute yang disimpan untuk hari itu) dan “Ambil hari”. Pada hari yang punya persinggahan menunggu, persinggahan itu dikelompokkan dalam satu baris di akhir hari.',
   'help.guide.entry-draft.tip.1':
@@ -6407,7 +6407,7 @@ const help: TranslationStrings = {
   'help.guide.tour-activity-stats.tip.2':
     'Tautkan jejak yang benar-benar kamu tempuh lewat “Tambah jejak aktual” di detail tur, dan nilai rekamannya akan menggantikan nilai rencana di sini. Tur yang direncanakan di beberapa hari dihitung sekali.',
   'help.ctx.collections.bullet.7':
-    'Tur yang disimpan: tur yang kamu simpan dari perjalanan menjadi baris-baris pertama daftar, dengan tingkat kesulitan, jenis, perjalanan asal, dan ukurannya. “Tambahkan ke perjalanan” membuat tur baru dari tur itu, dan ikon tempat sampah menghapusnya dari daftar.',
+    'Tur yang disimpan: tur yang kamu simpan dari perjalanan menjadi tempat dalam daftar, di titik awalnya. Barisnya menampilkan jenis tur, tingkat kesulitan, dan ukurannya di tempat yang pada sebuah tempat berisi alamatnya; arahkan kursor ke jenisnya untuk melihat perjalanan asalnya. Buka untuk melihat tur di peta kecil dan “Tambahkan ke perjalanan”, yang membuat tur baru darinya. “Salin ke perjalanan” membawanya sebagai tur, dan “Hapus dari daftar” menghapusnya seperti tempat lain.',
   'help.guide.move-to-list.title': 'Memindahkan atau menduplikat tempat ke daftar lain',
   'help.guide.copy-to-trip.tip.2':
     'Tempat yang sudah ada di perjalanan dilewati, dan TREK menunjukkan berapa yang dilewati.',
@@ -6418,7 +6418,7 @@ const help: TranslationStrings = {
   'help.guide.tour-collection-add-to-trip.result':
     'Dialog mengonfirmasi bahwa tur itu sekarang milik perjalanan tersebut. “Buka perjalanan” membawamu ke sana. “Tutup” membuatmu tetap di “Koleksi”.',
   'help.guide.tour-collection-manage.tip.3':
-    'Tur yang disimpan hanya tampil di daftarnya sendiri, tidak di “Semua tersimpan”.',
+    'Tur yang disimpan tampil di daftarnya sendiri dan di “Semua tersimpan”, tetapi tidak di “Semua tempat”, sama seperti tur sebuah perjalanan.',
   'help.guide.search-journey.step.3':
     'Klik suatu hari untuk menggulir ke sana, atau panahnya untuk melihat daftar entri hari itu dan memilih salah satunya.',
   'help.guide.journey-map-layers.goal':
@@ -6797,9 +6797,10 @@ const help: TranslationStrings = {
   'help.guide.accept-list-invite.result':
     'Daftar itu muncul di bawah “Dibagikan” di rel dan terbuka beserta tempat-tempatnya. Perubahan dari anggotanya langsung terlihat.',
   'help.guide.tour-collection-add-to-trip.step.1':
-    'Buka daftarnya. Tur yang disimpan ada di baris-baris pertama, di atas tempat. Klik “Tambahkan ke perjalanan” pada tur itu, atau klik barisnya.',
+    'Buka daftarnya lalu klik baris tur; baris keduanya menampilkan jenis tur dan ukurannya. Di bawah peta kecil tur itu, klik “Tambahkan ke perjalanan”.',
   'help.guide.tour-collection-manage.title': 'Mencari dan menghapus tur yang disimpan',
-  'help.guide.tour-collection-manage.result': 'Tur dihapus dari daftar, dan pesan singkat mengonfirmasinya.',
+  'help.guide.tour-collection-manage.result':
+    'Tur dan barisnya hilang dari daftar, dan peta tidak lagi menggambar garisnya.',
   'help.guide.entry-draft.title': 'Menyimpan entri sebagai draf',
   'help.guide.journey-map-layers.step.1':
     'Di bagian atas peta, bar lapisan berisi “Rencana”, “Terekam”, “Entri”, dan “Foto”, masing-masing dengan jumlahnya. Klik salah satunya untuk menyembunyikan atau menampilkannya.',

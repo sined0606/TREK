@@ -549,7 +549,7 @@ const help: TranslationStrings = {
   'help.ctx.collections.bullet.4':
     'Ortszeilen: Foto, Name und Adresse, Labels und Kategorie, und rechts der Status-Chip, der mit jedem Klick zum nächsten Status springt.',
   'help.ctx.collections.bullet.5':
-    'Karte rechts: ein Pin pro Ort mit Koordinaten. In ihrer oberen Leiste findest du „Karte vergrößern“ (bzw. „Liste zeigen“, sobald die Karte den ganzen Platz einnimmt), den Label-Filter mit dem Button zum Verwalten der Labels und das Feld „Orte suchen“. Ein Klick auf einen Pin öffnet den Ort. Das Vorhängeschloss unten links, über dem Button für den Kartenstil, hält die Karte an ihrer Stelle, während du dich durch die Orte klickst.',
+    'Karte rechts: ein Pin pro Ort mit Koordinaten und die Linie jeder behaltenen Tour, deren Pin ihren Start markiert. In ihrer oberen Leiste findest du „Karte vergrößern“ (bzw. „Liste zeigen“, sobald die Karte den ganzen Platz einnimmt), den Label-Filter mit dem Button zum Verwalten der Labels und das Feld „Orte suchen“. Ein Klick auf einen Pin öffnet den Ort. Das Vorhängeschloss unten links, über dem Button für den Kartenstil, hält die Karte an ihrer Stelle, während du dich durch die Orte klickst.',
   'help.ctx.collections.bullet.6':
     'Klicke eine Zeile an, und der Ort öffnet sich mit Titelbild, Status, Bewertung und Labels und den Tabs Überblick, Notizen, Buchungen, Dateien und Änderungen. Der Überblick nennt seine Reisen und Listen und deine Besuche. Unten stehen Bearbeiten, Navigation, In Reise kopieren und Aus Liste entfernen.',
   // create-list
@@ -741,7 +741,7 @@ const help: TranslationStrings = {
   'help.guide.collection-map-lock.result':
     'Die Karte bleibt auf dem Ausschnitt, den du gewählt hast, während du einen Ort nach dem anderen öffnest.',
   'help.guide.all-saved.tip.1':
-    'Labels und behaltene Touren gehören immer zu einer bestimmten Liste, deshalb gibt es beides unter „Alle gespeicherten“ nicht.',
+    'Labels gehören immer zu einer bestimmten Liste, deshalb gibt es sie unter „Alle gespeicherten“ nicht. Behaltene Touren erscheinen dort so wie in ihrer eigenen Liste.',
 
   // ── Screen: journey ───────────────────────────────────────────────────────────────────
   'help.ctx.journey.title': 'Journey', // same-as-en
@@ -4664,7 +4664,7 @@ const help: TranslationStrings = {
   'help.guide.tour-collection-add-to-trip.step.3':
     'Wähl unter „Wegpunkte“ die Kachel mit den Wegpunkten, um Start, Stopps und Ende in ihrer Reihenfolge zu übernehmen, oder „Nur die Linie“, wenn nur die gespeicherte Linie übernommen werden soll.',
   'help.guide.tour-collection-manage.step.1':
-    'Öffne eine Liste. Bei jeder gespeicherten Tour siehst du Schwierigkeitsgrad oder Typ, die Reise, aus der sie stammt, Zeit, Distanz und Anstieg sowie die Zahl ihrer Wegpunkte. Fahr mit der Maus über den Reisenamen, um zu sehen, wer sie gespeichert hat.',
+    'Öffne eine Liste. Eine behaltene Tour ist eine Zeile wie ein Ort, mit ihrem Bild; ihre zweite Zeile zeigt Tourtyp, Schwierigkeitsgrad, Zeit, Distanz und Anstieg sowie die Zahl ihrer Wegpunkte. Fahr mit der Maus über den Typ, um die Reise zu sehen, aus der sie gespeichert wurde, und wer sie behalten hat.',
   'help.guide.entry-draft.step.1': 'Schalt im Editor in der rechten Spalte „Entwurf“ ein.',
   'help.guide.journey-map-layers.step.3':
     'Klick auf der Karte auf einen hohlen Pin oder einen kleinen Punkt. Ein Infofenster zeigt, was es ist: ein geplanter Ort mit seinem Tag oder ein Aufenthalt mit „Eintrag öffnen“, das dich zum zugehörigen Tagesbericht bringt.',
@@ -5400,7 +5400,7 @@ const help: TranslationStrings = {
   'help.guide.tour-collection-add-to-trip.tip.1':
     'Die neue Tour liegt an noch keinem Tag und fügt keine Orte hinzu. Weder die Liste noch die ursprüngliche Tour ändert sich.',
   'help.guide.tour-collection-manage.step.3':
-    'Klick auf den Papierkorb am Ende der Tourzeile und bestätige mit „Aus der Sammlung entfernen“.',
+    'Klick auf die Tour, um sie zu öffnen, und dann unten auf den Papierkorb, „Aus Liste entfernen“.',
   'help.ctx.journey-detail.bullet.7':
     'Ist Dawarich verbunden, zeigt eine Tageskopfzeile außerdem „Aufzeichnung übernehmen“ (oder die Distanz der Strecke, die der Tag behalten hat) und „Tag übernehmen“. Wartende Aufenthalte eines Tages stehen gesammelt in einer Zeile an seinem Ende.',
   'help.guide.entry-draft.tip.1':
@@ -6494,7 +6494,7 @@ const help: TranslationStrings = {
   'help.guide.tour-activity-stats.tip.2':
     'Verknüpfe in den Details der Tour mit „Ist-Track hinzufügen“ den Track, den du tatsächlich gegangen bist. Dann ersetzen seine aufgezeichneten Werte hier die geplanten. Eine Tour, die auf mehrere Tage verteilt ist, zählt nur einmal.',
   'help.ctx.collections.bullet.7':
-    'Behaltene Touren: Touren, die du aus einer Reise behalten hast, stehen ganz oben in einer Liste, mit Schwierigkeitsgrad, Typ, der Reise, aus der sie stammen, und ihren Kennzahlen. „In eine Reise übernehmen“ macht daraus eine neue Tour, der Papierkorb entfernt sie aus der Liste.',
+    'Behaltene Touren: Eine Tour, die du aus einer Reise behältst, wird zu einem Ort der Liste, an ihrem Start. Ihre Zeile zeigt Tourtyp, Schwierigkeitsgrad und Kennzahlen dort, wo ein Ort seine Adresse hat; fahr mit der Maus über den Typ, um die Reise zu sehen, aus der sie stammt. Öffne sie, um die Tour auf einer kleinen Karte zu sehen und „In eine Reise übernehmen“, das daraus eine neue Tour macht. „In Reise kopieren“ nimmt sie als Tour mit, und „Aus Liste entfernen“ entfernt sie wie jeden Ort.',
   'help.guide.move-to-list.title': 'Orte in eine andere Liste verschieben oder duplizieren',
   'help.guide.copy-to-trip.tip.2':
     'Orte, die schon in der Reise sind, werden übersprungen, und TREK zeigt dir, wie viele es waren.',
@@ -6505,7 +6505,7 @@ const help: TranslationStrings = {
   'help.guide.tour-collection-add-to-trip.result':
     'Der Dialog bestätigt, dass die Tour jetzt zu dieser Reise gehört. „Reise öffnen“ bringt dich dorthin, mit „Schließen“ bleibst du in den Sammlungen.',
   'help.guide.tour-collection-manage.tip.3':
-    'Behaltene Touren erscheinen nur in ihrer eigenen Liste, nicht unter „Alle gespeicherten“.',
+    'Behaltene Touren erscheinen in ihrer eigenen Liste und unter „Alle gespeicherten“, aber nicht unter „Alle Orte“, genau wie die Touren einer Reise.',
   'help.guide.search-journey.step.3':
     'Klick auf einen Tag, um dorthin zu springen, oder auf seinen Pfeil, um die Einträge dieses Tages aufzulisten und einen davon auszuwählen.',
   'help.guide.journey-map-layers.goal':
@@ -6892,10 +6892,10 @@ const help: TranslationStrings = {
   'help.guide.accept-list-invite.result':
     'Die Liste erscheint in der Leiste unter „Geteilt“ und öffnet sich mit ihren Orten. Änderungen der anderen Mitglieder siehst du live.',
   'help.guide.tour-collection-add-to-trip.step.1':
-    'Öffne die Liste. Behaltene Touren stehen ganz oben, über den Orten. Klick bei der Tour auf „In eine Reise übernehmen“ oder direkt auf die Zeile.',
+    'Öffne die Liste und klick auf die Zeile der Tour; ihre zweite Zeile zeigt Tourtyp und Kennzahlen. Klick unter der kleinen Karte der Tour auf „In eine Reise übernehmen“.',
   'help.guide.tour-collection-manage.title': 'Behaltene Touren finden und entfernen',
   'help.guide.tour-collection-manage.result':
-    'Die Tour ist aus der Liste entfernt, und ein kurzer Hinweis bestätigt das.',
+    'Die Tour und ihre Zeile sind aus der Liste verschwunden, und die Karte zeichnet ihre Linie nicht mehr.',
   'help.guide.entry-draft.title': 'Einen Eintrag als Entwurf speichern',
   'help.guide.journey-map-layers.step.1':
     'Oben auf der Karte zeigt die Ebenenleiste „Planung“, „Aufgezeichnet“, „Einträge“ und „Fotos“, jeweils mit Anzahl. Klick auf eine Ebene, um sie aus- oder einzublenden.',

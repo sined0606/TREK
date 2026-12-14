@@ -555,7 +555,7 @@ const help: TranslationStrings = {
   'help.ctx.collections.bullet.4':
     'Məkan sətirləri: foto, ad və ünvan, etiketlər və kateqoriya, sağda isə vəziyyət düyməsi. Düyməyə bir klik vəziyyəti növbətiyə keçirir.',
   'help.ctx.collections.bullet.5':
-    'Sağdakı xəritə: koordinatları olan hər məkan üçün sancaq. Yuxarı panelində «Xəritəni genişləndir» (xəritə tam ekran olduqda «Siyahını göstər»), etiketləri idarə etmək düyməsi ilə etiket filtri və «Məkanları axtar» sahəsi var. Həmin məkanı açmaq üçün sancağa klikləyin. Sol aşağıdakı, xəritə üslubu düyməsinin üstündəki asma qıfıl məkanlara klikləyərkən xəritəni olduğu yerdə saxlayır.',
+    'Sağdakı xəritə: koordinatları olan hər məkan üçün sancaq və saxlanmış hər turun xətti; onun sancağı başlanğıcı göstərir. Yuxarı panelində «Xəritəni genişləndir» (xəritə tam ekran olduqda «Siyahını göstər»), etiketləri idarə etmək düyməsi ilə etiket filtri və «Məkanları axtar» sahəsi var. Həmin məkanı açmaq üçün sancağa klikləyin. Sol aşağıdakı, xəritə üslubu düyməsinin üstündəki asma qıfıl məkanlara klikləyərkən xəritəni olduğu yerdə saxlayır.',
   'help.ctx.collections.bullet.6':
     'Sətrə klikləyin və məkan üz qabığı, status, reytinq və etiketlərlə, həmçinin Ümumi baxış, Qeydlər, Rezervasiyalar, Fayllar və Dəyişikliklər tablarıyla açılır. Ümumi baxış onun səfərlərini, siyahılarını və ziyarətlərinizi göstərir. Aşağıda Redaktə et, Naviqasiya, Səyahətə kopyala və Siyahıdan sil var.',
   // create-list
@@ -745,7 +745,7 @@ const help: TranslationStrings = {
     'Bu brauzer kilidi yadda saxlayır və bu, səyahət xəritəsindəki kilidlə eynidir: burada kilidli olsa, səyahət xəritəsi də kilidli qalır.',
   'help.guide.collection-map-lock.result': 'Bir məkanı o birinin ardınca açdıqca xəritə seçdiyiniz hissədə qalır.',
   'help.guide.all-saved.tip.1':
-    'Etiketlər və saxlanmış turlar bir siyahıya aiddir, ona görə «Bütün saxlanılanlar»da heç biri təklif olunmur.',
+    'Etiketlər bir siyahıya aiddir, ona görə «Bütün saxlanılanlar»da təklif olunmur. Saxlanmış turlar orada öz siyahısındakı kimi görünür.',
 
   // ── Screen: journey ───────────────────────────────────────────────────────
   'help.ctx.journey.title': 'Səyahət gündəliyi',
@@ -4607,7 +4607,7 @@ const help: TranslationStrings = {
   'help.guide.tour-collection-add-to-trip.step.3':
     '«Yol nöqtələri» altında başlanğıcı, dayanacaqları və sonu sıra ilə əlavə etmək üçün yol nöqtələri olan xananı, yalnız saxlanmış xətti əlavə etmək üçün isə «Yalnız xətt» seçin.',
   'help.guide.tour-collection-manage.step.1':
-    'Siyahını açın. Saxlanmış hər turda onun dərəcəsi və ya növü, hansı səyahətdən saxlandığı, vaxtı, məsafəsi və qalxışı və neçə yol nöqtəsi olduğu göstərilir. Turu kimin saxladığını görmək üçün kursoru səyahətin adının üzərinə gətirin.',
+    'Siyahını açın. Saxlanmış tur şəkli ilə birlikdə məkan kimi bir sətirdir; ikinci sətirdə turun növü, dərəcəsi, vaxtı, məsafəsi və qalxışı və neçə yol nöqtəsi olduğu göstərilir. Hansı səyahətdən saxlandığını və kimin saxladığını görmək üçün kursoru növün üzərinə gətirin.',
   'help.guide.entry-draft.step.1': 'Redaktorun sağ sütununda «Qaralama» açarını yandırın.',
   'help.guide.journey-map-layers.step.3':
     'Xəritədə içi boş sancağa və ya kiçik nöqtəyə klikləyin. Açılan kart onun nə olduğunu göstərir: planlaşdırılmış məkan və onun günü, ya da «Qeydi aç» düyməsi olan dayanma. Bu düymə sizi dayanmanın aid olduğu gün hesabatına aparır.',
@@ -5320,7 +5320,7 @@ const help: TranslationStrings = {
   'help.guide.tour-collection-add-to-trip.tip.1':
     'Yeni tur hələ heç bir günə əlavə olunmayıb və məkan əlavə etmir. Nə siyahı, nə də orijinal tur dəyişir.',
   'help.guide.tour-collection-manage.step.3':
-    'Turun sətrinin sonundakı zibil qutusuna klikləyin və «Kolleksiyadan çıxar» ilə təsdiqləyin.',
+    'Turu açmaq üçün ona klikləyin, sonra aşağıdakı zibil qutusuna, «Siyahıdan sil» düyməsinə klikləyin.',
   'help.ctx.journey-detail.bullet.7':
     'Dawarich qoşulubsa, gün başlığında həmçinin «Qeydi götür» (və ya gün üçün saxlanmış marşrutun məsafəsi) və «Günü köçür» görünür. Gözləyən dayanmaları olan gündə dayanmalar günün sonunda bir sətirdə qruplaşdırılır.',
   'help.guide.entry-draft.tip.1':
@@ -6387,7 +6387,7 @@ const help: TranslationStrings = {
   'help.guide.tour-activity-stats.tip.2':
     'Turun təfərrüatlarında «Faktiki iz əlavə et» ilə əslində keçdiyiniz izi bağlayın, burada planlaşdırılmış dəyərləri onun qeydə alınmış dəyərləri əvəz edir. Bir neçə günə planlaşdırılmış tur bir dəfə sayılır.',
   'help.ctx.collections.bullet.7':
-    'Saxlanmış turlar: səyahətdən saxladığınız turlar siyahının ilk sətirləridir, dərəcəsi, növü, gəldiyi səyahət və ölçüləri ilə. «Səfərə əlavə et» ondan yeni tur yaradır, zibil qutusu isə onu siyahıdan silir.',
+    'Saxlanmış turlar: səyahətdən saxladığınız tur siyahının məkanına çevrilir və başlanğıc nöqtəsində yerləşir. Sətrində məkanın ünvanının yerində turun növü, dərəcəsi və ölçüləri göstərilir; gəldiyi səyahəti görmək üçün kursoru növün üzərinə gətirin. Turu kiçik xəritədə görmək üçün onu açın, orada yeni tur yaradan «Səfərə əlavə et» də var. «Səyahətə kopyala» onu tur kimi özünüzlə aparır, «Siyahıdan sil» isə onu hər hansı məkan kimi silir.',
   'help.guide.move-to-list.title': 'Məkanları başqa siyahıya köçürmək və ya kopyalamaq',
   'help.guide.copy-to-trip.tip.2': 'Səyahətdə artıq olan məkan buraxılır və TREK neçəsinin buraxıldığını göstərir.',
   'help.guide.accept-list-invite.tip.2':
@@ -6397,7 +6397,7 @@ const help: TranslationStrings = {
   'help.guide.tour-collection-add-to-trip.result':
     'Pəncərə turun artıq həmin səyahətə aid olduğunu təsdiqləyir. «Səfəri aç» sizi ora aparır. «Bağla» sizi «Kolleksiyalar»da saxlayır.',
   'help.guide.tour-collection-manage.tip.3':
-    'Saxlanmış turlar yalnız öz siyahılarında görünür, «Bütün saxlanılanlar»da yox.',
+    'Saxlanmış turlar öz siyahılarında və «Bütün saxlanılanlar»da görünür, amma «Bütün məkanlar»da görünmür, səyahətin turları da orada görünmədiyi kimi.',
   'help.guide.search-journey.step.3':
     'Ora sürüşmək üçün günə, həmin günün qeydlərini görüb birini seçmək üçün isə onun oxuna klikləyin.',
   'help.guide.journey-map-layers.goal':
@@ -6770,9 +6770,10 @@ const help: TranslationStrings = {
   'help.guide.accept-list-invite.result':
     'Siyahı zolaqda «Paylaşılan» altında görünür və məkanları ilə açılır. Üzvlərinin etdiyi dəyişikliklər canlı göstərilir.',
   'help.guide.tour-collection-add-to-trip.step.1':
-    'Siyahını açın. Saxlanmış turlar məkanların üstündə, ilk sətirlərdədir. Turda «Səfərə əlavə et» düyməsinə və ya sətrin özünə klikləyin.',
+    'Siyahını açın və turun sətrinə klikləyin; ikinci sətirdə turun növü və ölçüləri göstərilir. Turun kiçik xəritəsinin altında «Səfərə əlavə et» düyməsinə klikləyin.',
   'help.guide.tour-collection-manage.title': 'Saxlanmış turları tapmaq və silmək',
-  'help.guide.tour-collection-manage.result': 'Tur siyahıdan silinir, qısa mesaj da bunu təsdiqləyir.',
+  'help.guide.tour-collection-manage.result':
+    'Tur və onun sətri siyahıdan silinir, xəritə isə artıq onun xəttini çəkmir.',
   'help.guide.entry-draft.title': 'Qeydi qaralama kimi saxlamaq',
   'help.guide.journey-map-layers.step.1':
     'Xəritənin yuxarısındakı qatlar panelində «Plan», «Qeydə alınan», «Qeydlər» və «Fotolar» var, hər birinin yanında sayı. Gizlətmək və ya göstərmək üçün birinə klikləyin.',
