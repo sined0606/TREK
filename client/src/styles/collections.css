@@ -342,8 +342,8 @@
 .trek-dash .col-lrow-txt { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .trek-dash .col-lrow-div { width: 1px; height: 18px; flex-shrink: 0; background: var(--line-2); }
 
-/* A place that is a kept tour (#2937): its grade tile stands where a place has
-   its photo, and its type with its measures where a place has its address. */
+/* A place that is a kept tour (#2937): its row keeps the place's picture, and
+   shows its type, grade and measures where a place has its address. */
 .trek-dash .col-lrow .li .s.col-lrow-tourline { gap: 4px; }
 .trek-dash .col-lrow .li .s.col-lrow-tourline span { overflow: visible; }
 

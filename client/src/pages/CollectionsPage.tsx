@@ -529,7 +529,7 @@ function CollectionsPageDesktop(): React.ReactElement {
         cancelLabel={t('common.cancel')}
       />
 
-      {/* A kept tour's start pin on the map opens the same take-over as its row (#2937). */}
+      {/* The tour card in the view of a kept tour's place opens this take-over (#2937). */}
       <CollectionTourTakeOverDialog takeOver={c.tourMap.takeOver} />
     </>
   )

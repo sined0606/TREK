@@ -420,7 +420,7 @@ export default function MCollections() {
         danger
         onConfirm={c.handleDeleteList}
       />
-      {/* A kept tour's start pin on the map opens the same sheet as its row (#2937). */}
+      {/* The tour card in the sheet of a kept tour's place opens this sheet (#2937). */}
       <MCollTourSheet takeOver={c.tourMap.takeOver} />
     </div>
   )
