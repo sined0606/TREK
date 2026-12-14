@@ -25,7 +25,7 @@ const TOUR_DOMAINS: { file: string; generalKeyCount: number; modules: DomainModu
   },
   {
     file: 'tourCollection',
-    generalKeyCount: 41,
+    generalKeyCount: 34,
     modules: import.meta.glob<{ default: TranslationStrings }>('./*/tourCollection.ts', { eager: true }),
   },
   {
