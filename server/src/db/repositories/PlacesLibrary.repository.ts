@@ -16,6 +16,7 @@ type LibraryDB = Pick<
   | 'day_accommodations'
   | 'reservations'
   | 'collection_places'
+  | 'collection_tours'
   | 'collections'
   | 'collection_members'
   | 'collection_place_labels'
@@ -416,7 +417,18 @@ export class PlacesLibraryRepository {
         eb.case().when('ulc.id', 'is not', null).then(eb.lit(1)).else(eb.lit(0)).end().as('linked'),
       ])
       .where((eb) => {
-        const conditions: Expression<SqlBool>[] = [eb('cp.collection_id', 'in', idsOrNone(arms.collectionIds))];
+        const conditions: Expression<SqlBool>[] = [
+          eb('cp.collection_id', 'in', idsOrNone(arms.collectionIds)),
+          // #2937: a kept tour is a place of its list, but no place of "All places", as a trip's tour is not.
+          eb.not(
+            eb.exists(
+              eb
+                .selectFrom('collection_tours as lt')
+                .select('lt.collection_place_id')
+                .whereRef('lt.collection_place_id', '=', 'cp.id'),
+            ),
+          ),
+        ];
         if (match.search !== null) {
           conditions.push(
             eb.or([

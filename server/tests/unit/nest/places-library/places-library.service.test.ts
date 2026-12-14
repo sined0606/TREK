@@ -11,6 +11,7 @@ import { PermissionsService } from '../../../../src/nest/permissions/permissions
 import { PlacesLibraryModule } from '../../../../src/nest/places-library/places-library.module';
 import { PlacesLibraryService, type LibraryUser } from '../../../../src/nest/places-library/places-library.service';
 import { createSnapshotTestDb } from '../../../helpers/db-mock';
+import { makeKeptTour } from '../../../helpers/factories/place-activities';
 import { updateRows } from '../../../helpers/factories/rows';
 import { oneByOne } from '../../../helpers/one-by-one';
 import {
@@ -286,5 +287,16 @@ describe('PlacesLibraryService.detail', () => {
         rating: { average: null, count: 0, mine: null, votes: [] },
       }),
     ]);
+  });
+
+  it('PLIB-025: leaves a kept tour out, as it leaves out a trip’s tour, though it is a place of its list', async () => {
+    const kept = await makeKeptTour(orm, f.lists.food.id, { name: 'Kept ridge', lat: 47.1, lng: 11.1 });
+    const page = await library.list(as(f.me.id), {});
+    expect(keys(page)).toEqual(expectedKeysByName(f));
+    expect(page.counts).toMatchObject({ all: 10, list: 7 });
+    expect(await refusal(library.detail(as(f.me.id), 'list', kept.id))).toEqual({
+      status: 404,
+      message: 'Place not found',
+    });
   });
 });
