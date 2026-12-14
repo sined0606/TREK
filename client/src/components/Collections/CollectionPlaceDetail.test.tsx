@@ -1,4 +1,4 @@
-// FE-COMP-COLDETAIL-001 to FE-COMP-COLDETAIL-051
+// FE-COMP-COLDETAIL-001 to FE-COMP-COLDETAIL-053
 import React from 'react';
 import { render, screen, fireEvent, waitFor, within } from '../../../tests/helpers/render';
 import userEvent from '@testing-library/user-event';
@@ -7,19 +7,22 @@ import { server } from '../../../tests/helpers/msw/server';
 import { useAuthStore } from '../../store/authStore';
 import { resetAllStores, seedStore } from '../../../tests/helpers/store';
 import { buildUser } from '../../../tests/helpers/factories';
-import type { CollectionLabel, CollectionPlace } from '@trek/shared';
+import type { CollectionLabel, CollectionPlace, CollectionTourItem } from '@trek/shared';
 import type { Category } from '../../types';
+import { collectionToursRepo } from '../../repo/collectionToursRepo';
 import { useTranslation } from '../../i18n/TranslationContext';
 import CollectionPlaceDetail from './CollectionPlaceDetail';
 
 // What All places reads of the place fills the tabs; those have their own tests, here the list's own part.
-const library = vi.hoisted(() => ({ reload: vi.fn(), calls: [] as unknown[][] }));
+const library = vi.hoisted(() => ({ reload: vi.fn(), calls: [] as unknown[][], data: null as unknown }));
 vi.mock('./useLibraryPlace', () => ({
   useLibraryPlace: (...args: unknown[]) => {
     library.calls.push(args);
-    return { data: null, reload: library.reload };
+    return { data: library.data, reload: library.reload };
   },
 }));
+// The kept tour's preview map is WebGL; the card is what these tests are about.
+vi.mock('../Map/MapViewAuto', () => ({ MapViewAuto: () => <div data-testid="kept-map" /> }));
 // The tabs' own writes report through onChanged; which callback they get is what the list relies on.
 const tabs = vi.hoisted(() => ({ changed: [] as Array<(() => void) | undefined> }));
 vi.mock('./usePlaceTags', async (importOriginal) => {
@@ -745,5 +748,53 @@ describe('CollectionPlaceDetail: the place view', () => {
     for (const changed of tabs.changed.slice(-2)) changed?.();
     expect(library.reload).toHaveBeenCalledTimes(2);
     expect(onPlaceChanged).toHaveBeenCalledTimes(2);
+  });
+});
+
+// ── A place that is a kept tour ──
+describe('CollectionPlaceDetail: a kept tour', () => {
+  const keptTour = {
+    id: 4,
+    collection_id: 10,
+    name: 'Ridge',
+    description: null,
+    tour_type: 'hike',
+    distance: 8.2,
+    has_line: true,
+    waypoint_count: 4,
+    source: { tripTitle: 'Alps', tourName: 'Ridge' },
+  } as CollectionTourItem;
+
+  beforeEach(() => {
+    // The card sits in the overview tab, which opens once All places has read the place.
+    library.data = { entry: { origins: [] }, details: [] };
+    vi.spyOn(collectionToursRepo, 'detail').mockResolvedValue({
+      tour: keptTour,
+      line: [
+        [47, 11],
+        [47.1, 11.1],
+      ],
+      points: [],
+      trips: [],
+    });
+  });
+  afterEach(() => {
+    library.data = null;
+    vi.mocked(collectionToursRepo.detail).mockRestore();
+  });
+
+  it('FE-COMP-COLDETAIL-052: shows the kept tour card and leads into a trip with that tour', async () => {
+    const onTakeOverTour = vi.fn();
+    renderDetail({ keptTour, onTakeOverTour });
+    const card = await screen.findByTestId('kept-tour-card');
+    fireEvent.click(within(card).getByRole('button', { name: 'Add to a trip' }));
+    expect(onTakeOverTour).toHaveBeenCalledTimes(1);
+    expect(onTakeOverTour).toHaveBeenCalledWith(keptTour);
+  });
+
+  it('FE-COMP-COLDETAIL-053: a place that is no kept tour shows no tour card', async () => {
+    renderDetail({ onTakeOverTour: vi.fn() });
+    await screen.findByRole('heading', { name: 'Test Cafe' });
+    expect(screen.queryByTestId('kept-tour-card')).not.toBeInTheDocument();
   });
 });

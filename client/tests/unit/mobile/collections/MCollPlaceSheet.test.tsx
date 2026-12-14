@@ -1,14 +1,15 @@
 import type { ComponentProps } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest'
-import type { CollectionLabel, CollectionPlace } from '@trek/shared'
-import { fireEvent, render, screen, waitFor } from '../../../helpers/render'
+import type { CollectionLabel, CollectionPlace, CollectionTourItem } from '@trek/shared'
+import { fireEvent, render, screen, waitFor, within } from '../../../helpers/render'
+import { collectionToursRepo } from '../../../../src/repo/collectionToursRepo'
 import MCollPlaceSheet from '../../../../src/mobile/screens/collections/MCollPlaceSheet'
 import { mapsApi } from '../../../../src/api/client'
 import type { Category } from '../../../../src/types'
 import { resetAllStores } from '../../../helpers/store'
 import { useTranslation } from '../../../../src/i18n'
 
-// FE-MOB-CPLSH-001 to FE-MOB-CPLSH-047
+// FE-MOB-CPLSH-001 to FE-MOB-CPLSH-049
 
 // react-markdown ships ESM-only chunks jsdom chokes on; the sheet only needs
 // the raw description text to reach the renderer.
@@ -18,12 +19,15 @@ vi.mock('react-markdown', () => ({
 vi.mock('remark-gfm', () => ({ default: () => ({}) }))
 vi.mock('remark-breaks', () => ({ default: () => ({}) }))
 
+// The kept tour's preview map is WebGL; the card is what these tests are about.
+vi.mock('../../../../src/components/Map/MapViewAuto', () => ({ MapViewAuto: () => <div data-testid="kept-map" /> }))
+
 // What All places reads of the place fills the tabs; those have their own tests, here the list's own part.
-const library = vi.hoisted(() => ({ reload: vi.fn(), calls: [] as unknown[][] }))
+const library = vi.hoisted(() => ({ reload: vi.fn(), calls: [] as unknown[][], data: null as unknown }))
 vi.mock('../../../../src/components/Collections/useLibraryPlace', () => ({
   useLibraryPlace: (...args: unknown[]) => {
     library.calls.push(args)
-    return { data: null, reload: library.reload }
+    return { data: library.data, reload: library.reload }
   },
 }))
 // The tabs' own writes report through onChanged; which callback they get is what the list relies on.
@@ -553,5 +557,51 @@ describe('MCollPlaceSheet navigation (#2091)', () => {
     for (const changed of tabs.changed.slice(-2)) changed?.()
     expect(library.reload).toHaveBeenCalledTimes(2)
     expect(onPlaceChanged).toHaveBeenCalledTimes(2)
+  })
+})
+
+describe('MCollPlaceSheet kept tour', () => {
+  const keptTour = {
+    id: 4,
+    collection_id: 1,
+    name: 'Ridge',
+    description: null,
+    tour_type: 'hike',
+    distance: 8.2,
+    has_line: true,
+    waypoint_count: 4,
+    source: { tripTitle: 'Alps', tourName: 'Ridge' },
+  } as CollectionTourItem
+
+  beforeEach(() => {
+    resetAllStores()
+    // The card sits in the overview tab, which opens once All places has read the place.
+    library.data = { entry: { origins: [] }, details: [] }
+    vi.spyOn(mapsApi, 'placePhoto').mockResolvedValue({ photoUrl: null })
+    vi.spyOn(collectionToursRepo, 'detail').mockResolvedValue({
+      tour: keptTour,
+      line: [[47, 11], [47.1, 11.1]],
+      points: [],
+      trips: [],
+    })
+  })
+
+  afterEach(() => {
+    library.data = null
+    vi.restoreAllMocks()
+  })
+
+  it('FE-MOB-CPLSH-048: shows the kept tour card and leads into a trip with that tour', async () => {
+    const onTakeOverTour = vi.fn()
+    setup({ keptTour, onTakeOverTour })
+    const card = await screen.findByTestId('kept-tour-card')
+    fireEvent.click(within(card).getByRole('button', { name: 'Add to a trip' }))
+    expect(onTakeOverTour).toHaveBeenCalledTimes(1)
+    expect(onTakeOverTour).toHaveBeenCalledWith(keptTour)
+  })
+
+  it('FE-MOB-CPLSH-049: a place that is no kept tour shows no tour card', () => {
+    setup({ onTakeOverTour: vi.fn() })
+    expect(screen.queryByTestId('kept-tour-card')).not.toBeInTheDocument()
   })
 })
