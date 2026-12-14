@@ -70,13 +70,13 @@ const importTrip = (page: Page, title: string) => modal(page).getByRole('button'
  */
 const importStagger = (page: Page) => modal(page).locator('.trek-stagger')
 /**
- * A place row. Kept tours wear the row class too and come first, so they are
- * left out here; `tourRows` finds them.
+ * A place row. A kept tour is a place of the list too, with a subline of its
+ * own; it is left out here, `tourRows` finds it.
  */
-const placeRows = (page: Page) => page.locator('.col-lrow:not(.col-lrow-tour)')
+const placeRows = (page: Page) => page.locator('.col-lrow:not(:has([data-testid^="kept-tour-line-"]))')
 const placeRow = (page: Page, name: string) => placeRows(page).filter({ hasText: name }).first()
-/** The whole tours a list keeps, the first rows above its places. */
-const tourRows = (page: Page) => page.locator('.col-lrow-tour')
+/** The rows of the whole tours a list keeps: places whose second line is the tour's measures. */
+const tourRows = (page: Page) => page.locator('.col-lrow:has([data-testid^="kept-tour-line-"])')
 /** The search box of the open list: on the map where there is one, above the list where there is none. */
 const listSearch = (page: Page) => page.locator('.col-map-search:visible, .col-search:visible').first()
 const selectionBar = (page: Page) => page.locator('.col-selbar')
@@ -255,7 +255,11 @@ async function pageReady(page: Page, { reframe = false, every = true } = {}): Pr
 
 async function openCollections(page: Page): Promise<void> {
   trackPhotos(page)
-  await page.goto('/collections')
+  // The pins are read off Leaflet's markers; a GL map (the default wherever the
+  // browser has WebGL) draws them another way, so the renderer is pinned here.
+  const provider = await page.request.post('/api/settings/bulk', { data: { settings: { map_provider: 'leaflet' } } })
+  if (!provider.ok()) throw new Error(`could not set map_provider=leaflet: ${provider.status()}`)
+  await page.goto('/places/saved')
   await clearNotices(page)
   await dismissReleaseNotice(page)
   await expect(rail(page)).toBeVisible({ timeout: 20_000 })
@@ -902,9 +906,15 @@ const SCRIPTS: Record<string, GuideScript> = {
     },
     steps: [
       {
-        target: p => tourRows(p).first().getByRole('button', { name: 'Add to a trip' }),
+        // The step opens the tour's row and uses the button of its card; the picture shows that card.
+        prepare: async p => {
+          await tourRows(p).first().click()
+          await expect(p.getByTestId('kept-tour-card')).toBeVisible({ timeout: 15_000 })
+          await pageReady(p)
+        },
+        target: p => p.getByTestId('kept-tour-card').getByRole('button', { name: 'Add to a trip' }),
         act: async p => {
-          await tourRows(p).first().getByRole('button', { name: 'Add to a trip' }).click()
+          await p.getByTestId('kept-tour-card').getByRole('button', { name: 'Add to a trip' }).click()
           await expect(modal(p)).toBeVisible()
           await expect(takeOverTrip(p)).toBeVisible({ timeout: 15_000 })
           await blurFocus(p)
@@ -983,14 +993,17 @@ const SCRIPTS: Record<string, GuideScript> = {
         },
       },
       {
-        target: p => tourRows(p).first().locator('[data-testid^="kept-tour-remove-"]'),
+        target: p => p.getByRole('button', { name: 'Remove from list' }),
+        // Opening the tour is part of the step: its view carries the bin.
+        prepare: async p => {
+          await tourRows(p).first().click()
+          await expect(p.getByRole('button', { name: 'Remove from list' })).toBeVisible({ timeout: 15_000 })
+          await settle(p)
+        },
         act: async p => {
           const before = await tourRows(p).count()
-          await tourRows(p).first().locator('[data-testid^="kept-tour-remove-"]').click()
-          // The bin carries the name as its label; the dialog's button carries it as text.
-          const confirm = p.getByRole('button', { name: 'Remove from the collection' }).filter({ hasText: 'Remove from the collection' })
-          await expect(confirm).toBeVisible()
-          await confirm.click()
+          // One click removes the place and closes its view: no dialog, no toast.
+          await p.getByRole('button', { name: 'Remove from list' }).click()
           await expect(tourRows(p)).toHaveCount(before - 1, { timeout: 15_000 })
           await listSearch(p).locator('input').fill('')
           await pageReady(p)
