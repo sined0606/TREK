@@ -307,7 +307,7 @@ export class CollectionsMcp {
   @Tool({
     name: 'save_place_to_collection',
     description:
-      'Save a place into a collection from a raw payload (name required; set google_place_id/osm_id from search_place for rich details). Returns a duplicate marker instead of saving when a similar place already exists, unless force is true.',
+      'Save a place into a collection from a raw payload (name required; set google_place_id/osm_id from search_place for rich details). Returns a duplicate marker instead of saving when a similar place already exists, unless force is true. When source_trip_id and source_place_id name a tour of a trip that has Tours on, the whole tour is kept, with its line and control points, as a place of the collection at its start.',
     inputSchema: { ...collectionSavePlaceRequestSchema.shape, links: linksInput },
     annotations: TOOL_ANNOTATIONS_NON_IDEMPOTENT,
     when: collectionsAddonOn,
@@ -324,7 +324,7 @@ export class CollectionsMcp {
   @Tool({
     name: 'save_trip_places_to_collection',
     description:
-      'Copy one or more existing trip places into a collection (the server reads each place). Their star ratings (#1435) travel along for members shared on both. Duplicates are skipped unless force is true.',
+      'Copy one or more existing trip places into a collection (the server reads each place). Their star ratings (#1435) travel along for members shared on both. Duplicates are skipped unless force is true. A place that is a tour of a trip with Tours on is kept whole, with its line and control points, as a place of the collection at its start.',
     inputSchema: {
       collectionId: idSchema,
       tripId: idSchema,

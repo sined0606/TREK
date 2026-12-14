@@ -80,7 +80,7 @@ export class CollectionToursMcp {
   @Tool({
     name: 'save_tour_to_collection',
     description:
-      'Keep a saved tour of a trip in a collection the user may add to, as an independent snapshot: its line, type, measures, settings and control points in order with their roles, and the trip and tour it came from. Its days, its links to places of the trip and the obstacle decisions taken there stay in the trip. Later changes to the tour do not reach the kept one, and the trip is not changed. Give name to keep it under another name.',
+      'Keep a saved tour of a trip in a collection the user may add to, as an independent snapshot: its line, type, measures, settings and control points in order with their roles, and the trip and tour it came from. Its days, its links to places of the trip and the obstacle decisions taken there stay in the trip. Later changes to the tour do not reach the kept one, and the trip is not changed. Give name to keep it under another name. The kept tour is a place of the collection at its start: the id it answers is the id of that place.',
     inputSchema: {
       collection_id: idSchema.describe('The collection to keep the tour in'),
       source_trip_id: save.source_trip_id,
