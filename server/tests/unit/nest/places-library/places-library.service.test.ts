@@ -289,14 +289,15 @@ describe('PlacesLibraryService.detail', () => {
     ]);
   });
 
-  it('PLIB-025: leaves a kept tour out, as it leaves out a trip’s tour, though it is a place of its list', async () => {
+  it('PLIB-025: lists no kept tour, as it lists no trip’s tour, yet opens one as the place of its list it is', async () => {
     const kept = await makeKeptTour(orm, f.lists.food.id, { name: 'Kept ridge', lat: 47.1, lng: 11.1 });
     const page = await library.list(as(f.me.id), {});
     expect(keys(page)).toEqual(expectedKeysByName(f));
     expect(page.counts).toMatchObject({ all: 10, list: 7 });
-    expect(await refusal(library.detail(as(f.me.id), 'list', kept.id))).toEqual({
-      status: 404,
-      message: 'Place not found',
-    });
+    // The list's place view reads it here, the tour card and the tabs included.
+    const answer = await library.detail(as(f.me.id), 'list', kept.id);
+    expect(answer.entry.key).toBe(`list:${kept.id}`);
+    expect(answer.details).toEqual([expect.objectContaining({ kind: 'list', collection_place_id: kept.id })]);
+    expect(await library.anchorOfUse(await library.reach(f.me.id), 'list', kept.id)).not.toBeNull();
   });
 });

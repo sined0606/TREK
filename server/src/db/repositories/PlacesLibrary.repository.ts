@@ -417,18 +417,7 @@ export class PlacesLibraryRepository {
         eb.case().when('ulc.id', 'is not', null).then(eb.lit(1)).else(eb.lit(0)).end().as('linked'),
       ])
       .where((eb) => {
-        const conditions: Expression<SqlBool>[] = [
-          eb('cp.collection_id', 'in', idsOrNone(arms.collectionIds)),
-          // #2937: a kept tour is a place of its list, but no place of "All places", as a trip's tour is not.
-          eb.not(
-            eb.exists(
-              eb
-                .selectFrom('collection_tours as lt')
-                .select('lt.collection_place_id')
-                .whereRef('lt.collection_place_id', '=', 'cp.id'),
-            ),
-          ),
-        ];
+        const conditions: Expression<SqlBool>[] = [eb('cp.collection_id', 'in', idsOrNone(arms.collectionIds))];
         if (match.search !== null) {
           conditions.push(
             eb.or([
@@ -588,11 +577,27 @@ export class PlacesLibraryRepository {
   /**
    * The union of the entries, narrowed to the ones carrying a tag when the
    * match names tags, and to the ones whose average reaches the fewest stars
-   * when it names those.
+   * when it names those. A kept tour is a place of its list (#2937) but no
+   * entry of the listing, as a trip's tour is not; its own view still opens
+   * through `anchorOfUse`, so only the listing leaves it out.
    */
   private matching(db: Kysely<LibraryDB>, arms: LibraryArms, match: LibraryMatch) {
     const { tags, rating } = match;
-    let all = db.selectFrom(this.entries(db, arms, match));
+    let all = db
+      .selectFrom(this.entries(db, arms, match))
+      .where((eb) =>
+        eb.not(
+          eb.and([
+            eb('u.from_list', '=', 1),
+            eb.exists(
+              eb
+                .selectFrom('collection_tours as lt')
+                .select('lt.collection_place_id')
+                .whereRef('lt.collection_place_id', '=', 'u.use_id'),
+            ),
+          ]),
+        ),
+      );
     if (tags !== null) all = all.where('u.anchor_key', 'in', this.taggedAnchors(db, tags));
     if (rating !== null && rating.min !== null) {
       const min = rating.min;
