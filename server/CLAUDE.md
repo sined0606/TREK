@@ -5,7 +5,7 @@ Scope: the **`@trek/server`** workspace. See the repo-root `CLAUDE.md` for the m
 ## Commands (run from `server/`)
 
 ```bash
-npm run dev               # scripts/dev.mjs: tsc -w then node --watch dist/index.js (server on :3001)
+npm run dev               # scripts/dev.mjs: SWC build, then node dist/index.js beside tsc -w, restarted after each tsc compile (server on :3001)
 npm run build             # scripts/build.mjs: SWC, no type check (see below)
 npm run typecheck         # tsc --noEmit — the real type gate
 npm run typecheck:tests   # tsc over tests/ — CI runs this too; vitest green does NOT mean typed mocks compile
