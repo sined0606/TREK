@@ -2,10 +2,12 @@
  * Piste router e2e (spec 12.5): `POST /api/trips/:tripId/ski/route`,
  * `GET .../ski/area-near` and `GET .../ski/network/:areaId` through the real
  * AddonGuard, JwtAuthGuard and TripAccessGuard, the Zod pipe and the response
- * contracts, over the real services and router on a migrated temp SQLite db.
+ * contracts, over the real services and router on a migrated temp SQLite db,
+ * and the same three under `/api/tours/ski` for a planner without a trip.
  * The Places host is a stub serving one area drawn by the test, so nothing
  * leaves the test; its client is covered in trek-places.winter.test.ts.
  */
+import { TripAddonOverrides } from '../../src/db/entities/TripAddonOverrides.entity';
 import { AppConfigModule } from '../../src/nest/app-config/app-config.module';
 import { DataPathsService } from '../../src/nest/app-config/data-paths.service';
 import { TrekExceptionFilter } from '../../src/nest/common/trek-exception.filter';
@@ -13,7 +15,8 @@ import { ZodValidationPipe } from '../../src/nest/common/zod-validation.pipe';
 import { TrekPlacesWinterService } from '../../src/nest/maps/trek-places-winter.service';
 import { SkiRoutingModule } from '../../src/nest/ski-routing/ski-routing.module';
 import { createSnapshotTestDb } from '../helpers/db-mock';
-import { setAddonEnabled, setAppSetting } from '../helpers/factories/settings';
+import { deleteRows } from '../helpers/factories/rows';
+import { setAddonEnabled, setAppSetting, setTripAddon } from '../helpers/factories/settings';
 import { addTripMember, makeTrip } from '../helpers/factories/trips';
 import { makeUser } from '../helpers/factories/users';
 import { SkiWorld } from '../helpers/ski-world';
@@ -235,5 +238,77 @@ describe('GET /api/trips/:tripId/ski/area-near and /network/:areaId', () => {
       .set({ Cookie: sessionCookie(OWNER) });
     expect(unknown.status).toBe(404);
     expect(unknown.body).toEqual({ error: 'Ski area not found' });
+  });
+});
+
+describe('/api/tours/ski: the same routes without a trip', () => {
+  const signedIn = (req: request.Test, userId?: number) =>
+    userId === undefined ? req : req.set({ Cookie: sessionCookie(userId) });
+  const at = testalp.at(0, 1000);
+  const twin = {
+    route: (body: unknown, userId?: number) =>
+      signedIn(
+        request(server)
+          .post('/api/tours/ski/route')
+          .send(body as object),
+        userId,
+      ),
+    areaNear: (userId?: number) =>
+      signedIn(request(server).get('/api/tours/ski/area-near').query({ lat: at.lat, lng: at.lng }), userId),
+    network: (areaId: string, userId?: number) =>
+      signedIn(request(server).get(`/api/tours/ski/network/${areaId}`), userId),
+  };
+  /**
+   * The three routes for one caller, one after another: supertest binds the
+   * unstarted server per request, and requests at once reset each other.
+   */
+  const all = async (userId?: number) => [
+    await twin.route({ legs: [down], discipline: 'alpine' }, userId),
+    await twin.areaNear(userId),
+    await twin.network('w:1', userId),
+  ];
+
+  it("SKIROUTE-E2E-020: 401 without a session; 404 while Tours is off on the instance and on none of the caller's trips", async () => {
+    expect((await all()).map((res) => res.status)).toEqual([401, 401, 401]);
+    await setAddonEnabled(orm, 'tours', false);
+    const off = await all(OWNER);
+    expect(off.map((res) => res.status)).toEqual([404, 404, 404]);
+    for (const res of off) expect(res.body).toEqual({ error: 'Tours addon is not enabled' });
+  });
+
+  it('SKIROUTE-E2E-021: a caller on no trip plans down the red run, finds the area and gets its lines with the ETag', async () => {
+    expect((await twin.route({ legs: [down] }, STRANGER)).status).toBe(400);
+    const planned = await twin.route({ legs: [down], discipline: 'alpine' }, STRANGER);
+    expect(planned.status).toBe(200);
+    const [leg] = skiRouteResponseSchema.parse(planned.body).legs;
+    if (leg?.status !== 'ok') throw new Error('not planned');
+    expect(leg.segments.map((segment) => segment.name)).toEqual(['Rote Eins']);
+
+    const near = await twin.areaNear(STRANGER);
+    expect(near.status).toBe(200);
+    expect(skiAreaNearResponseSchema.parse(near.body).area).toMatchObject({ id: 'w:1', name: 'Testalp' });
+
+    const lines = await twin.network('w:1', STRANGER);
+    expect(lines.status).toBe(200);
+    expect(lines.headers.etag).toBe(`"${ROW.sha256}"`);
+    expect(lines.headers['cache-control']).toBe('private, max-age=3600');
+    const network = skiNetworkResponseSchema.parse(lines.body);
+    expect(network.features.map((feature) => feature.kind).sort()).toEqual(['lift', 'run']);
+    const unknown = await twin.network('w:404', STRANGER);
+    expect(unknown.status).toBe(404);
+    expect(unknown.body).toEqual({ error: 'Ski area not found' });
+  });
+
+  it('SKIROUTE-E2E-022: with Tours off on the instance, a trip that switched it on opens the routes to its members only', async () => {
+    await setAddonEnabled(orm, 'tours', false);
+    await setTripAddon(orm, tripId, 'tours', true);
+    try {
+      expect((await all(MEMBER)).map((res) => res.status)).toEqual([200, 200, 200]);
+      const stranger = await all(STRANGER);
+      expect(stranger.map((res) => res.status)).toEqual([404, 404, 404]);
+      for (const res of stranger) expect(res.body).toEqual({ error: 'Tours addon is not enabled' });
+    } finally {
+      await deleteRows(orm, TripAddonOverrides);
+    }
   });
 });

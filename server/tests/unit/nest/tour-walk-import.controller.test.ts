@@ -4,11 +4,15 @@
  */
 import 'reflect-metadata';
 
+import { AddonGuard } from '../../../src/nest/addons/addon.guard';
 import { REQUIRE_ADDON } from '../../../src/nest/addons/require-addon.decorator';
 import { TripAddonGuard } from '../../../src/nest/addons/trip-addon.guard';
 import { JwtAuthGuard } from '../../../src/nest/auth-core/jwt-auth.guard';
 import { TRIP_PERMISSION_KEY, TripAccessGuard } from '../../../src/nest/permissions/trip-access.guard';
-import { TourWalkImportController } from '../../../src/nest/tours/tour-walk-import.controller';
+import {
+  TourWalkImportController,
+  TripFreeWalkImportController,
+} from '../../../src/nest/tours/tour-walk-import.controller';
 import type { TourWalkImportService } from '../../../src/nest/tours/tour-walk-import.service';
 import { RequestMethod } from '@nestjs/common';
 import { GUARDS_METADATA, HTTP_CODE_METADATA, METHOD_METADATA, PATH_METADATA } from '@nestjs/common/constants';
@@ -45,5 +49,23 @@ describe('TourWalkImportController', () => {
     const controller = new TourWalkImportController(service as unknown as TourWalkImportService);
     expect(await controller.preview({ url: 'https://maps.app.goo.gl/abc' })).toBe(answer);
     expect(service.preview).toHaveBeenCalledExactlyOnceWith('https://maps.app.goo.gl/abc');
+  });
+
+  it('WALK-IMPORT-CTL-003: POST api/tours/import/google-maps/preview runs the same handler behind Tours and the session, without a trip', async () => {
+    expect(Reflect.getMetadata(PATH_METADATA, TripFreeWalkImportController)).toBe('api/tours');
+    // The guards are the twin's own: none of the trip route's reaches its chain.
+    expect(Reflect.getMetadata(GUARDS_METADATA, TripFreeWalkImportController)).toEqual([JwtAuthGuard, AddonGuard]);
+    expect(Reflect.getMetadata(REQUIRE_ADDON, TripFreeWalkImportController)).toEqual({
+      addonId: 'tours',
+      label: 'Tours',
+    });
+    const handler = TripFreeWalkImportController.prototype.preview;
+    expect(handler).toBe(TourWalkImportController.prototype.preview);
+    expect(Reflect.getMetadata(METHOD_METADATA, handler)).toBe(RequestMethod.POST);
+    expect(Reflect.getMetadata(PATH_METADATA, handler)).toBe('import/google-maps/preview');
+    expect(Reflect.getMetadata(HTTP_CODE_METADATA, handler)).toBe(200);
+    const service = { preview: vi.fn(async () => answer) };
+    const controller = new TripFreeWalkImportController(service as unknown as TourWalkImportService);
+    expect(await controller.preview({ url: 'https://maps.app.goo.gl/abc' })).toBe(answer);
   });
 });

@@ -7,12 +7,16 @@
 import { ADDON_IDS } from '../../../../src/addons';
 import type { McpContext, McpTextResult, ToolOptions } from '../../../../src/nest-mcp';
 import { getEntry, type ClassRef } from '../../../../src/nest-mcp/metadata';
+import { AddonGuard } from '../../../../src/nest/addons/addon.guard';
 import type { AddonsService } from '../../../../src/nest/addons/addons.service';
 import { REQUIRE_ADDON } from '../../../../src/nest/addons/require-addon.decorator';
 import { TripAddonGuard } from '../../../../src/nest/addons/trip-addon.guard';
 import { JwtAuthGuard } from '../../../../src/nest/auth-core/jwt-auth.guard';
 import { RESPONSE_CONTRACT_KEY } from '../../../../src/nest/common/response-contract';
-import { PaddleRoutingController } from '../../../../src/nest/paddle-routing/paddle-routing.controller';
+import {
+  PaddleRoutingController,
+  TourPaddleRoutingController,
+} from '../../../../src/nest/paddle-routing/paddle-routing.controller';
 import { PaddleRoutingMcp } from '../../../../src/nest/paddle-routing/paddle-routing.mcp';
 import type { PaddleRoutingService } from '../../../../src/nest/paddle-routing/paddle-routing.service';
 import { TripAccessGuard } from '../../../../src/nest/permissions/trip-access.guard';
@@ -73,6 +77,28 @@ describe('PaddleRoutingController', () => {
     const controller = new PaddleRoutingController(routing as unknown as PaddleRoutingService);
     const body = paddleRouteRequestSchema.parse({ legs: [{ from: A, to: B }], boat: 'sup' });
     await expect(controller.route(body)).resolves.toBe(ANSWER);
+    expect(routing.route).toHaveBeenCalledWith(body);
+  });
+
+  it('PADROUTE-CTL-003: POST api/tours/paddle/route runs the same handler behind Tours and the session, without a trip', async () => {
+    expect(Reflect.getMetadata(PATH_METADATA, TourPaddleRoutingController)).toBe('api/tours/paddle');
+    // The guards are the twin's own: none of the trip route's reaches its chain.
+    expect(Reflect.getMetadata(GUARDS_METADATA, TourPaddleRoutingController)).toEqual([JwtAuthGuard, AddonGuard]);
+    expect(Reflect.getMetadata(REQUIRE_ADDON, TourPaddleRoutingController)).toEqual({
+      addonId: 'tours',
+      label: 'Tours',
+    });
+    const handler = TourPaddleRoutingController.prototype.route;
+    expect(handler).toBe(PaddleRoutingController.prototype.route);
+    expect(Reflect.getMetadata(METHOD_METADATA, handler)).toBe(RequestMethod.POST);
+    expect(Reflect.getMetadata(PATH_METADATA, handler)).toBe('route');
+    expect(Reflect.getMetadata(HTTP_CODE_METADATA, handler)).toBe(200);
+    expect(Reflect.getMetadata(RESPONSE_CONTRACT_KEY, handler)).toBe(paddleRouteResponseSchema);
+    const routing = service();
+    const body = paddleRouteRequestSchema.parse({ legs: [{ from: A, to: B }] });
+    await expect(new TourPaddleRoutingController(routing as unknown as PaddleRoutingService).route(body)).resolves.toBe(
+      ANSWER,
+    );
     expect(routing.route).toHaveBeenCalledWith(body);
   });
 });

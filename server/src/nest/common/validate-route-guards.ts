@@ -3,6 +3,7 @@ import { JwtAuthGuard } from '../auth-core/jwt-auth.guard';
 import { OptionalJwtGuard } from '../auth-core/optional-jwt.guard';
 import { IS_PUBLIC, OPTIONAL_AUTH } from '../auth-core/public.decorator';
 import { ApiTokenGuard } from '../public-api/api-token.guard';
+import { controllerMethodNames } from './controller-handlers';
 import type { INestApplication } from '@nestjs/common';
 import { METHOD_METADATA, PATH_METADATA, GUARDS_METADATA } from '@nestjs/common/constants';
 import { ModulesContainer } from '@nestjs/core';
@@ -54,8 +55,8 @@ export function collectRouteGuards(app: INestApplication): RouteGuardEntry[] {
       const classOptional = Reflect.getMetadata(OPTIONAL_AUTH, ctor);
       const classGuards = (Reflect.getMetadata(GUARDS_METADATA, ctor) as unknown[] | undefined) ?? [];
 
-      for (const name of Object.getOwnPropertyNames(ctor.prototype)) {
-        if (name === 'constructor') continue;
+      // Inherited handlers too: the router mounts them like the class's own.
+      for (const name of controllerMethodNames(ctor)) {
         const handler = (ctor.prototype as Record<string, unknown>)[name];
         if (typeof handler !== 'function') continue;
         // The definition of "a registered route" in this codebase: it carries an

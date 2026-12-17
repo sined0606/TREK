@@ -7,13 +7,17 @@
 import { ADDON_IDS } from '../../../../src/addons';
 import type { McpContext, McpTextResult, ToolOptions } from '../../../../src/nest-mcp';
 import { getEntry, type ClassRef } from '../../../../src/nest-mcp/metadata';
+import { AddonGuard } from '../../../../src/nest/addons/addon.guard';
 import type { AddonsService } from '../../../../src/nest/addons/addons.service';
 import { REQUIRE_ADDON } from '../../../../src/nest/addons/require-addon.decorator';
 import { TripAddonGuard } from '../../../../src/nest/addons/trip-addon.guard';
 import { JwtAuthGuard } from '../../../../src/nest/auth-core/jwt-auth.guard';
 import { RESPONSE_CONTRACT_KEY } from '../../../../src/nest/common/response-contract';
 import { TripAccessGuard } from '../../../../src/nest/permissions/trip-access.guard';
-import { SkiRoutingController } from '../../../../src/nest/ski-routing/ski-routing.controller';
+import {
+  SkiRoutingController,
+  TourSkiRoutingController,
+} from '../../../../src/nest/ski-routing/ski-routing.controller';
 import { SkiRoutingMcp } from '../../../../src/nest/ski-routing/ski-routing.mcp';
 import type { SkiRoutingService } from '../../../../src/nest/ski-routing/ski-routing.service';
 import type { TripAccessService } from '../../../../src/nest/trip-membership/trip-access.service';
@@ -137,6 +141,22 @@ describe('SkiRoutingController', () => {
     });
     expect(setHeader).toHaveBeenCalledWith('ETag', `"${'a'.repeat(64)}"`);
     expect(setHeader).toHaveBeenCalledWith('Cache-Control', 'private, max-age=3600');
+  });
+
+  it('SKICTL-004: api/tours/ski runs the same handlers behind Tours and the session, without a trip', async () => {
+    expect(Reflect.getMetadata(PATH_METADATA, TourSkiRoutingController)).toBe('api/tours/ski');
+    // The guards are the twin's own: none of the trip route's reaches its chain.
+    expect(Reflect.getMetadata(GUARDS_METADATA, TourSkiRoutingController)).toEqual([JwtAuthGuard, AddonGuard]);
+    expect(Reflect.getMetadata(REQUIRE_ADDON, TourSkiRoutingController)).toEqual({ addonId: 'tours', label: 'Tours' });
+    for (const name of ['route', 'areaNear', 'network'] as const) {
+      expect(TourSkiRoutingController.prototype[name], name).toBe(SkiRoutingController.prototype[name]);
+    }
+    const routing = service();
+    const body = skiRouteRequestSchema.parse({ legs: [{ from: A, to: B }], discipline: 'alpine' });
+    await expect(new TourSkiRoutingController(routing as unknown as SkiRoutingService).route(body)).resolves.toBe(
+      ANSWER,
+    );
+    expect(routing.route).toHaveBeenCalledWith(body);
   });
 });
 

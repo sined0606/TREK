@@ -2,7 +2,7 @@ import { PaddleWaterGraphs } from '../../db/entities/PaddleWaterGraphs.entity';
 import { AddonsModule } from '../addons/addons.module';
 import { PermissionsModule } from '../permissions/permissions.module';
 import { TripMembershipModule } from '../trip-membership/trip-membership.module';
-import { PaddleRoutingController } from './paddle-routing.controller';
+import { PaddleRoutingController, TourPaddleRoutingController } from './paddle-routing.controller';
 import { PaddleRoutingMcp } from './paddle-routing.mcp';
 import { PaddleRoutingService } from './paddle-routing.service';
 import { InlineRouterRunner, PADDLE_ROUTER_RUNNER } from './router-runner';
@@ -27,7 +27,7 @@ function routerRunner() {
  */
 @Module({
   imports: [AddonsModule, PermissionsModule, TripMembershipModule, MikroOrmModule.forFeature([PaddleWaterGraphs])],
-  controllers: [PaddleRoutingController],
+  controllers: [PaddleRoutingController, TourPaddleRoutingController],
   providers: [PaddleRoutingService, PaddleRoutingMcp, { provide: PADDLE_ROUTER_RUNNER, useFactory: routerRunner }],
   exports: [PaddleRoutingService],
 })

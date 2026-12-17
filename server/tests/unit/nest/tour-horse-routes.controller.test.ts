@@ -1,13 +1,18 @@
 import { ADDON_IDS } from '../../../src/addons';
+import { AddonGuard } from '../../../src/nest/addons/addon.guard';
 import { REQUIRE_ADDON } from '../../../src/nest/addons/require-addon.decorator';
 import { TripAddonGuard } from '../../../src/nest/addons/trip-addon.guard';
 import { JwtAuthGuard } from '../../../src/nest/auth-core/jwt-auth.guard';
 import { RESPONSE_CONTRACT_KEY } from '../../../src/nest/common/response-contract';
 import { TripAccessGuard } from '../../../src/nest/permissions/trip-access.guard';
-import { parseHorseRoutesQuery, TourHorseRoutesController } from '../../../src/nest/tours/tour-horse-routes.controller';
+import {
+  parseHorseRoutesQuery,
+  TourHorseRoutesController,
+  TripFreeHorseRoutesController,
+} from '../../../src/nest/tours/tour-horse-routes.controller';
 import type { TourHorseRoutesService } from '../../../src/nest/tours/tour-horse-routes.service';
-import { HttpException } from '@nestjs/common';
-import { GUARDS_METADATA } from '@nestjs/common/constants';
+import { HttpException, RequestMethod } from '@nestjs/common';
+import { GUARDS_METADATA, METHOD_METADATA, PATH_METADATA } from '@nestjs/common/constants';
 import {
   FERRATA_BBOX_INVALID_MESSAGE,
   FERRATA_BBOX_TOO_LARGE_MESSAGE,
@@ -81,5 +86,24 @@ describe('TourHorseRoutesController (HOR-01)', () => {
     expect(Reflect.getMetadata(RESPONSE_CONTRACT_KEY, TourHorseRoutesController.prototype.list)).toBe(
       horseRoutesResponseSchema,
     );
+  });
+
+  it('HORSE-CTRL-005: GET api/tours/horse-routes runs the same handler behind Tours and the session, without a trip', async () => {
+    expect(Reflect.getMetadata(PATH_METADATA, TripFreeHorseRoutesController)).toBe('api/tours');
+    // The guards are the twin's own: none of the trip route's reaches its chain.
+    expect(Reflect.getMetadata(GUARDS_METADATA, TripFreeHorseRoutesController)).toEqual([JwtAuthGuard, AddonGuard]);
+    expect(Reflect.getMetadata(REQUIRE_ADDON, TripFreeHorseRoutesController)).toEqual({
+      addonId: ADDON_IDS.TOURS,
+      label: 'Tours',
+    });
+    const handler = TripFreeHorseRoutesController.prototype.list;
+    expect(handler).toBe(TourHorseRoutesController.prototype.list);
+    expect(Reflect.getMetadata(METHOD_METADATA, handler)).toBe(RequestMethod.GET);
+    expect(Reflect.getMetadata(PATH_METADATA, handler)).toBe('horse-routes');
+    expect(Reflect.getMetadata(RESPONSE_CONTRACT_KEY, handler)).toBe(horseRoutesResponseSchema);
+    const list = vi.fn(async () => answer);
+    const controller = new TripFreeHorseRoutesController({ list } as unknown as TourHorseRoutesService);
+    await expect(controller.list({ bbox: '47.1,11.2,47.4,11.6' })).resolves.toBe(answer);
+    expect(list).toHaveBeenCalledWith({ south: 47.1, west: 11.2, north: 47.4, east: 11.6 });
   });
 });

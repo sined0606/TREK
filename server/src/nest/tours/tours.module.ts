@@ -60,7 +60,7 @@ import { TourDraftsController } from './tour-drafts.controller';
 import { TourDraftsService } from './tour-drafts.service';
 import { TourEditMcp } from './tour-edit.mcp';
 import { TourGpxExportService } from './tour-gpx-export.service';
-import { TourHorseRoutesController } from './tour-horse-routes.controller';
+import { TourHorseRoutesController, TripFreeHorseRoutesController } from './tour-horse-routes.controller';
 import { TourHorseRoutesService } from './tour-horse-routes.service';
 import { TourLibraryController, TourTakeOverController } from './tour-library.controller';
 import { TourLibraryMcp } from './tour-library.mcp';
@@ -73,7 +73,7 @@ import { PaddleCheckCache } from './tour-paddle-check.cache';
 import { TourPaddleCheckService } from './tour-paddle-check.service';
 import { TourPaddlePlanService } from './tour-paddle-plan.service';
 import { TourPlanMcp } from './tour-plan.mcp';
-import { TourPoiSearchController } from './tour-poi-search.controller';
+import { TourPoiSearchController, TripFreePoiSearchController } from './tour-poi-search.controller';
 import { TourPoiSearchService } from './tour-poi-search.service';
 import { TourSkiController } from './tour-ski.controller';
 import { TourSkiService } from './tour-ski.service';
@@ -81,11 +81,11 @@ import { TourSportWritesMcp } from './tour-sport-writes.mcp';
 import { TourStopsMcp } from './tour-stops.mcp';
 import { TourStopsService } from './tour-stops.service';
 import { TourTrailDetailsService } from './tour-trail-details.service';
-import { TourTrailGradeController } from './tour-trail-grade.controller';
+import { TourTrailGradeController, TripFreeTrailGradeController } from './tour-trail-grade.controller';
 import { TourTrailGradeService } from './tour-trail-grade.service';
 import { TourVisitsController } from './tour-visits.controller';
 import { TourVisitsService } from './tour-visits.service';
-import { TourWalkImportController } from './tour-walk-import.controller';
+import { TourWalkImportController, TripFreeWalkImportController } from './tour-walk-import.controller';
 import { TourWalkImportMcp } from './tour-walk-import.mcp';
 import { TourWalkImportService } from './tour-walk-import.service';
 import { ToursImportController } from './tours-import.controller';
@@ -197,15 +197,19 @@ import { Module } from '@nestjs/common';
     // The static `from-collection` and `take-over` routes before ToursController's `:placeId`.
     CollectionTourTakeOverController,
     TourHorseRoutesController,
+    TripFreeHorseRoutesController,
     TourTakeOverController,
     TourActivitiesController,
     TourActivityStatsController,
     TourDraftsController,
     TourPoiSearchController,
+    TripFreePoiSearchController,
     TourSkiController,
     TourTrailGradeController,
+    TripFreeTrailGradeController,
     TourVisitsController,
     TourWalkImportController,
+    TripFreeWalkImportController,
     ToursController,
     ToursImportController,
     ToursWandererController,

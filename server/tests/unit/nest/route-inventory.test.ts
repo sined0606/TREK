@@ -8,12 +8,14 @@
  * person needed to make a test pass.
  */
 import { AppModule } from '../../../src/nest/app.module';
+import { Public } from '../../../src/nest/auth-core/public.decorator';
 import {
   ANONYMOUS_GUARDED_ROUTE_ALLOW_LIST,
   collectRouteGuards,
   PUBLIC_ROUTE_ALLOW_LIST,
   validateRouteGuards,
 } from '../../../src/nest/common/validate-route-guards';
+import { Controller, Get, UseGuards, type CanActivate } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 
 import { describe, it, expect } from 'vitest';
@@ -24,6 +26,27 @@ async function buildApp() {
   const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
   return moduleRef.createNestApplication();
 }
+
+/** Lets every caller through and resolves none, so the gate reads a chain of it alone as anonymous. */
+class OpenGuard implements CanActivate {
+  canActivate() {
+    return true;
+  }
+}
+
+@Controller('route-inventory-test/guarded')
+@UseGuards(OpenGuard)
+class GuardedController {
+  @Get()
+  list() {
+    return [];
+  }
+}
+
+/** Mounts the guarded controller's handler again without a session: what a walk over own names missed. */
+@Controller('route-inventory-test/public')
+@Public('a fixture of the route inventory test')
+class PublicSubController extends GuardedController {}
 
 describe('route guard inventory', () => {
   it('ROUTES-001: every @Public() route is in the reviewed list, and every listed one still exists', async () => {
@@ -91,6 +114,22 @@ describe('route guard inventory', () => {
           'GhostController.anonymous',
         ]),
       ).toThrow('GhostController.anonymous');
+    } finally {
+      await app.close();
+    }
+  });
+
+  it('ROUTES-007: a handler a controller inherits is inventoried under it, so a @Public() subclass cannot hide one', async () => {
+    const moduleRef = await Test.createTestingModule({
+      controllers: [GuardedController, PublicSubController],
+    }).compile();
+    const app = moduleRef.createNestApplication();
+    try {
+      expect(collectRouteGuards(app)).toEqual([
+        { id: 'GuardedController.list', cover: 'declared-guards-anonymous' },
+        { id: 'PublicSubController.list', cover: 'public' },
+      ]);
+      expect(() => validateRouteGuards(app, [], ['GuardedController.list'])).toThrow('PublicSubController.list');
     } finally {
       await app.close();
     }

@@ -12,6 +12,7 @@
 import { DayAssignments } from '../../src/db/entities/DayAssignments.entity';
 import { Places } from '../../src/db/entities/Places.entity';
 import { Tours } from '../../src/db/entities/Tours.entity';
+import { TripAddonOverrides } from '../../src/db/entities/TripAddonOverrides.entity';
 import { Trips } from '../../src/db/entities/Trips.entity';
 import { TrekExceptionFilter } from '../../src/nest/common/trek-exception.filter';
 import { ZodValidationPipe } from '../../src/nest/common/zod-validation.pipe';
@@ -26,7 +27,7 @@ import { HORSE_ROUTES_UNAVAILABLE_MESSAGE } from '../../src/nest/tours/tour-hors
 import { ToursModule } from '../../src/nest/tours/tours.module';
 import { createSnapshotTestDb } from '../helpers/db-mock';
 import { countRows, deleteRows, findRow, insertRows } from '../helpers/factories/rows';
-import { setAddonEnabled } from '../helpers/factories/settings';
+import { setAddonEnabled, setTripAddon } from '../helpers/factories/settings';
 import { addTripMember } from '../helpers/factories/trips';
 import { makeUser } from '../helpers/factories/users';
 import { FakeRealtimeService } from '../helpers/fake-realtime';
@@ -395,6 +396,46 @@ describe('Horse tours e2e (real guards + temp SQLite)', () => {
     it('is not there while the Tours addon is off', async () => {
       await setAddonEnabled(orm, 'tours', false);
       expect((await ask('47.12,11.21,47.18,11.29', OWNER)).status).toBe(404);
+    });
+  });
+
+  describe('GET /api/tours/horse-routes, the twin without a trip', () => {
+    const view = '47.12,11.21,47.18,11.29';
+    const ask = (userId?: number) => {
+      const req = request(server).get('/api/tours/horse-routes').query({ bbox: view });
+      return userId ? req.set('Cookie', sessionCookie(userId)) : req;
+    };
+
+    it('401 without a session; 404 while Tours is off on the instance and on none of the caller trips', async () => {
+      expect((await ask()).status).toBe(401);
+      await setAddonEnabled(orm, 'tours', false);
+      const off = await ask(OUTSIDER);
+      expect([off.status, off.body]).toEqual([404, { error: 'Tours addon is not enabled' }]);
+    });
+
+    it('answers a caller on no trip at all the routes the trip route answers', async () => {
+      overpassQuery.mockResolvedValue(overpassAnswer);
+      const res = await ask(OUTSIDER);
+      expect(res.status).toBe(200);
+      expect(res.body.routes).toEqual([expect.objectContaining({ id: 'relation/42', name: 'Reitweg Isartal' })]);
+      const viaTrip = await request(server)
+        .get('/api/trips/5/tours/horse-routes')
+        .query({ bbox: view })
+        .set('Cookie', sessionCookie(OWNER));
+      expect(res.body).toEqual(viaTrip.body);
+    });
+
+    it('with Tours off on the instance, a trip that switched it on opens the lookup to its members only', async () => {
+      overpassQuery.mockResolvedValue(overpassAnswer);
+      await setAddonEnabled(orm, 'tours', false);
+      await setTripAddon(orm, 5, 'tours', true);
+      try {
+        expect((await ask(VIEWER)).status).toBe(200);
+        const outsider = await ask(OUTSIDER);
+        expect([outsider.status, outsider.body]).toEqual([404, { error: 'Tours addon is not enabled' }]);
+      } finally {
+        await deleteRows(orm, TripAddonOverrides);
+      }
     });
   });
 });

@@ -11,6 +11,7 @@
 import { DayAssignments } from '../../src/db/entities/DayAssignments.entity';
 import { Places } from '../../src/db/entities/Places.entity';
 import { Tours } from '../../src/db/entities/Tours.entity';
+import { TripAddonOverrides } from '../../src/db/entities/TripAddonOverrides.entity';
 import { Trips } from '../../src/db/entities/Trips.entity';
 import { TrekExceptionFilter } from '../../src/nest/common/trek-exception.filter';
 import { ZodValidationPipe } from '../../src/nest/common/zod-validation.pipe';
@@ -24,7 +25,7 @@ import { RealtimeService } from '../../src/nest/realtime/realtime.service';
 import { ToursModule } from '../../src/nest/tours/tours.module';
 import { createSnapshotTestDb } from '../helpers/db-mock';
 import { countRows, deleteRows, findRow, insertRows } from '../helpers/factories/rows';
-import { setAddonEnabled } from '../helpers/factories/settings';
+import { setAddonEnabled, setTripAddon } from '../helpers/factories/settings';
 import { addTripMember } from '../helpers/factories/trips';
 import { makeUser } from '../helpers/factories/users';
 import { FakeRealtimeService } from '../helpers/fake-realtime';
@@ -359,6 +360,47 @@ describe('Bike tours e2e (real guards + temp SQLite)', () => {
       );
       expect(statuses).toEqual([400, 400, 400]);
       expect((await ask({ way_ids: [1] })).status).toBe(401);
+    });
+  });
+
+  describe('POST /api/tours/trail-grades, the twin without a trip', () => {
+    const ask = (body: unknown, userId?: number) => {
+      const req = request(server).post('/api/tours/trail-grades');
+      return (userId ? req.set('Cookie', sessionCookie(userId)) : req).send(body as object);
+    };
+    const way = { type: 'way', id: 31, tags: { 'mtb:scale': '2', surface: 'gravel' } };
+
+    it('401 without a session; 404 while Tours is off on the instance and on none of the caller trips', async () => {
+      expect((await ask({ way_ids: [31] })).status).toBe(401);
+      await setAddonEnabled(orm, 'tours', false);
+      const off = await ask({ way_ids: [31] }, OUTSIDER);
+      expect([off.status, off.body]).toEqual([404, { error: 'Tours addon is not enabled' }]);
+    });
+
+    it('answers a caller on no trip at all the grades the trip route answers, and refuses a body it does not know', async () => {
+      overpassQuery.mockResolvedValue([way]);
+      const res = await ask({ way_ids: [31] }, OUTSIDER);
+      expect(res.status).toBe(200);
+      expect(res.body.ways).toEqual([expect.objectContaining({ id: 31, mtb_scale: '2', surface: 'gravel' })]);
+      const viaTrip = await request(server)
+        .post('/api/trips/5/tours/trail-grades')
+        .set('Cookie', sessionCookie(OWNER))
+        .send({ way_ids: [31] });
+      expect(res.body).toEqual(viaTrip.body);
+      expect((await ask({ way_ids: [] }, OUTSIDER)).status).toBe(400);
+    });
+
+    it('with Tours off on the instance, a trip that switched it on opens the lookup to its members only', async () => {
+      overpassQuery.mockResolvedValue([way]);
+      await setAddonEnabled(orm, 'tours', false);
+      await setTripAddon(orm, 5, 'tours', true);
+      try {
+        expect((await ask({ way_ids: [31] }, VIEWER)).status).toBe(200);
+        const outsider = await ask({ way_ids: [31] }, OUTSIDER);
+        expect([outsider.status, outsider.body]).toEqual([404, { error: 'Tours addon is not enabled' }]);
+      } finally {
+        await deleteRows(orm, TripAddonOverrides);
+      }
     });
   });
 });

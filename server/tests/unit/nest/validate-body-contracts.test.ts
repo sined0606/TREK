@@ -58,6 +58,17 @@ class SubfieldController {
   }
 }
 
+/** A handler on a base the router never mounts; the controller below mounts it as its own. */
+abstract class InheritedBodyHandlers {
+  @Post()
+  create(@Body() body: Record<string, unknown>) {
+    return body;
+  }
+}
+
+@Controller('gate-test/inherited')
+class InheritedBodyController extends InheritedBodyHandlers {}
+
 async function buildApp(controllers: unknown[]): Promise<INestApplication> {
   const moduleRef = await Test.createTestingModule({
     controllers: controllers as never[],
@@ -70,16 +81,24 @@ describe('validateBodyContracts (fail-closed boot gate)', () => {
   let badApp: INestApplication;
   let subfieldApp: INestApplication;
   let deleteBodyApp: INestApplication;
+  let inheritedApp: INestApplication;
 
   beforeAll(async () => {
     goodApp = await buildApp([GoodController]);
     badApp = await buildApp([GoodController, BadController]);
     subfieldApp = await buildApp([SubfieldController]);
     deleteBodyApp = await buildApp([DeleteBodyController]);
+    inheritedApp = await buildApp([InheritedBodyController]);
   });
 
   afterAll(async () => {
-    await Promise.all([goodApp.close(), badApp.close(), subfieldApp.close(), deleteBodyApp.close()]);
+    await Promise.all([
+      goodApp.close(),
+      badApp.close(),
+      subfieldApp.close(),
+      deleteBodyApp.close(),
+      inheritedApp.close(),
+    ]);
   });
 
   it('GATE-001 — passes when every mutation body is a createZodDto class', () => {
@@ -96,6 +115,10 @@ describe('validateBodyContracts (fail-closed boot gate)', () => {
 
   it('GATE-007 — a DELETE that reads a body is held to the same contract', () => {
     expect(() => validateBodyContracts(deleteBodyApp, [])).toThrow(/DeleteBodyController\.remove/);
+  });
+
+  it('GATE-008 — a handler the controller inherits is held to the same contract, under the controller', () => {
+    expect(() => validateBodyContracts(inheritedApp, [])).toThrow(/InheritedBodyController\.create/);
   });
 
   it('GATE-004 — an allow-listed legacy route passes', () => {

@@ -6,6 +6,7 @@
  * a schema the sample does not satisfy (a refinement, a pattern) gets no body.
  * The same walk lists every route's body and query DTO (`routeRequestDtos`).
  */
+import { controllerMethodNames } from '../../src/nest/common/controller-handlers';
 import { RequestMethod } from '@nestjs/common';
 import type { INestApplication } from '@nestjs/common';
 import { METHOD_METADATA, PATH_METADATA, ROUTE_ARGS_METADATA } from '@nestjs/common/constants';
@@ -141,9 +142,10 @@ function routeDtos(app: INestApplication, paramtype: RouteParamtypes): RouteDto[
       const ctor = wrapper.metatype as (new (...args: never[]) => object) | undefined;
       if (!ctor?.prototype) continue;
       const controllerPaths = [Reflect.getMetadata(PATH_METADATA, ctor) as string | string[] | undefined].flat();
-      for (const name of Object.getOwnPropertyNames(ctor.prototype)) {
+      // Inherited handlers too: the router mounts them like the class's own.
+      for (const name of controllerMethodNames(ctor)) {
         const handler = (ctor.prototype as Record<string, unknown>)[name];
-        if (name === 'constructor' || typeof handler !== 'function') continue;
+        if (typeof handler !== 'function') continue;
         const method = Reflect.getMetadata(METHOD_METADATA, handler) as RequestMethod | undefined;
         if (method === undefined) continue;
         const args = (Reflect.getMetadata(ROUTE_ARGS_METADATA, ctor, name) ?? {}) as Record<

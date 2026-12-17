@@ -6,7 +6,7 @@ import { TripMembershipModule } from '../trip-membership/trip-membership.module'
 import { SkiAreasJob } from './ski-areas.job';
 import { SkiAreasService } from './ski-areas.service';
 import { InlineSkiRouterRunner, SKI_ROUTER_RUNNER } from './ski-router-runner';
-import { SkiRoutingController } from './ski-routing.controller';
+import { SkiRoutingController, TourSkiRoutingController } from './ski-routing.controller';
 import { SkiRoutingMcp } from './ski-routing.mcp';
 import { SkiRoutingService } from './ski-routing.service';
 import { WorkerSkiRouterRunner } from './worker-router-runner';
@@ -29,7 +29,7 @@ function routerRunner() {
  */
 @Module({
   imports: [AddonsModule, PermissionsModule, TripMembershipModule, SchedulingModule],
-  controllers: [SkiRoutingController],
+  controllers: [SkiRoutingController, TourSkiRoutingController],
   providers: [
     SkiRoutingService,
     SkiRoutingMcp,

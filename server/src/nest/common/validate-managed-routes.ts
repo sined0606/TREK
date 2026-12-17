@@ -1,3 +1,4 @@
+import { controllerMethodNames } from './controller-handlers';
 import { MANAGED_FORBIDDEN } from './managed';
 import type { INestApplication } from '@nestjs/common';
 import { METHOD_METADATA } from '@nestjs/common/constants';
@@ -31,8 +32,8 @@ export function collectManagedRoutes(app: INestApplication): ManagedRouteEntry[]
       const classMark = Reflect.getMetadata(MANAGED_FORBIDDEN, ctor) as
         { reason?: string; enforcedInHandler?: boolean } | undefined;
 
-      for (const name of Object.getOwnPropertyNames(ctor.prototype)) {
-        if (name === 'constructor') continue;
+      // Inherited handlers too: the router mounts them like the class's own.
+      for (const name of controllerMethodNames(ctor)) {
         const handler = (ctor.prototype as Record<string, unknown>)[name];
         if (typeof handler !== 'function') continue;
         if (Reflect.getMetadata(METHOD_METADATA, handler) === undefined) continue;

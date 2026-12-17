@@ -2,10 +2,13 @@
  * Paddle routing e2e (PAD-11): `POST /api/trips/:tripId/paddle/route` through
  * the real AddonGuard, JwtAuthGuard and TripAccessGuard, the Zod pipe and the
  * response contract, over the real service, repository and router on a
- * migrated temp SQLite db. The region's network is built from an extract the
- * test draws (tests/helpers/water-world.ts) and handed over as the import does.
+ * migrated temp SQLite db, and its twin without a trip,
+ * `POST /api/tours/paddle/route`. The region's network is built from an
+ * extract the test draws (tests/helpers/water-world.ts) and handed over as the
+ * import does.
  */
 import { PaddleRegions } from '../../src/db/entities/PaddleRegions.entity';
+import { TripAddonOverrides } from '../../src/db/entities/TripAddonOverrides.entity';
 import { AppConfigModule } from '../../src/nest/app-config/app-config.module';
 import { DataPathsService } from '../../src/nest/app-config/data-paths.service';
 import { TrekExceptionFilter } from '../../src/nest/common/trek-exception.filter';
@@ -15,8 +18,8 @@ import { importExtract } from '../../src/nest/paddle-obstacles/paddle-import';
 import { PaddleRoutingModule } from '../../src/nest/paddle-routing/paddle-routing.module';
 import { PaddleRoutingService } from '../../src/nest/paddle-routing/paddle-routing.service';
 import { createSnapshotTestDb } from '../helpers/db-mock';
-import { insertRow } from '../helpers/factories/rows';
-import { setAddonEnabled } from '../helpers/factories/settings';
+import { deleteRows, insertRow } from '../helpers/factories/rows';
+import { setAddonEnabled, setTripAddon } from '../helpers/factories/settings';
 import { addTripMember, makeTrip } from '../helpers/factories/trips';
 import { makeUser } from '../helpers/factories/users';
 import { createTestMikroOrmModule, createTestOrm, type TestOrm } from '../helpers/test-orm';
@@ -196,5 +199,48 @@ describe('POST /api/trips/:tripId/paddle/route', () => {
       { status: 'failed', code: 'not_on_water', at: regen.at(900, 3000) },
       { status: 'failed', code: 'no_region', at: { lat: 53.4, lng: 12.7 } },
     ]);
+  });
+});
+
+describe('POST /api/tours/paddle/route', () => {
+  const tourRoute = (body: unknown, userId?: number) => {
+    const req = request(server)
+      .post('/api/tours/paddle/route')
+      .send(body as object);
+    return userId === undefined ? req : req.set({ Cookie: sessionCookie(userId) });
+  };
+
+  it("PADROUTE-E2E-006: 401 without a session; 404 while Tours is off on the instance and on none of the caller's trips", async () => {
+    expect((await tourRoute({ legs: [leg] })).status).toBe(401);
+    await setAddonEnabled(orm, 'tours', false);
+    const off = await tourRoute({ legs: [leg] }, OWNER);
+    expect(off.status).toBe(404);
+    expect(off.body).toEqual({ error: 'Tours addon is not enabled' });
+  });
+
+  it('PADROUTE-E2E-007: plans for a caller on no trip at all on the same contract, the answer the trip route gives', async () => {
+    expect((await tourRoute({ legs: [] }, STRANGER)).status).toBe(400);
+    const res = await tourRoute({ legs: [leg], boat: 'canoe' }, STRANGER);
+    expect(res.status).toBe(200);
+    const planned = paddleRouteResponseSchema.parse(res.body).legs[0];
+    if (planned?.status !== 'ok') throw new Error('not planned');
+    expect(planned.segments.find((segment) => segment.kind === 'portage')).toMatchObject({
+      name: 'Lindenmühle',
+      source: 'inferred',
+    });
+    expect(res.body).toEqual((await route({ legs: [leg], boat: 'canoe' }, OWNER)).body);
+  });
+
+  it('PADROUTE-E2E-008: with Tours off on the instance, a trip that switched it on opens the route to its members only', async () => {
+    await setAddonEnabled(orm, 'tours', false);
+    await setTripAddon(orm, tripId, 'tours', true);
+    try {
+      expect((await tourRoute({ legs: [leg] }, MEMBER)).status).toBe(200);
+      const stranger = await tourRoute({ legs: [leg] }, STRANGER);
+      expect(stranger.status).toBe(404);
+      expect(stranger.body).toEqual({ error: 'Tours addon is not enabled' });
+    } finally {
+      await deleteRows(orm, TripAddonOverrides);
+    }
   });
 });

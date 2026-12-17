@@ -11,6 +11,7 @@
  */
 import { Places } from '../../src/db/entities/Places.entity';
 import { Tours } from '../../src/db/entities/Tours.entity';
+import { TripAddonOverrides } from '../../src/db/entities/TripAddonOverrides.entity';
 import { Trips } from '../../src/db/entities/Trips.entity';
 import { TrekExceptionFilter } from '../../src/nest/common/trek-exception.filter';
 import { ZodValidationPipe } from '../../src/nest/common/zod-validation.pipe';
@@ -22,8 +23,8 @@ import { RealtimeService } from '../../src/nest/realtime/realtime.service';
 import { ToursModule } from '../../src/nest/tours/tours.module';
 import { PORTO_RIBEIRA } from '../fixtures/google-maps-walks';
 import { createSnapshotTestDb } from '../helpers/db-mock';
-import { countRows, insertRows } from '../helpers/factories/rows';
-import { setAddonEnabled } from '../helpers/factories/settings';
+import { countRows, deleteRows, insertRows } from '../helpers/factories/rows';
+import { setAddonEnabled, setTripAddon } from '../helpers/factories/settings';
 import { addTripMember } from '../helpers/factories/trips';
 import { makeUser } from '../helpers/factories/users';
 import { FakeRealtimeService } from '../helpers/fake-realtime';
@@ -114,6 +115,11 @@ describe('Tours walk import e2e (real guards + temp SQLite)', () => {
     return (userId === null ? req : req.set('Cookie', sessionCookie(userId))).send(body as object);
   };
 
+  const freePreview = (userId: number | null, body: unknown) => {
+    const req = request(server).post('/api/tours/import/google-maps/preview');
+    return (userId === null ? req : req.set('Cookie', sessionCookie(userId))).send(body as object);
+  };
+
   beforeAll(async () => {
     orm = await createTestOrm(db);
     // Pinned ids: the session cookies sign for exactly these users.
@@ -164,6 +170,42 @@ describe('Tours walk import e2e (real guards + temp SQLite)', () => {
     const off = await preview(OWNER, body);
     expect([off.status, off.body]).toEqual([404, { error: 'Tours addon is not enabled' }]);
     expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
+  it('twin: 401 without a session; 404 while Tours is off on the instance and on none of the caller trips', async () => {
+    const body = { url: PORTO_RIBEIRA };
+    expect((await freePreview(null, body)).status).toBe(401);
+    await setAddonEnabled(orm, 'tours', false);
+    const off = await freePreview(OUTSIDER, body);
+    expect([off.status, off.body]).toEqual([404, { error: 'Tours addon is not enabled' }]);
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
+  it('twin: previews for a caller on no trip, and for one the trip route refuses, with the trip route answer', async () => {
+    const body = { url: PORTO_RIBEIRA };
+    const res = await freePreview(OUTSIDER, body);
+    expect(res.status).toBe(200);
+    expect(res.body.stations).toHaveLength(5);
+    // The trip route refuses a member without place_edit; the twin has no trip to read it from.
+    expect((await preview(VIEWER, body)).status).toBe(403);
+    expect((await freePreview(VIEWER, body)).status).toBe(200);
+    expect(res.body).toEqual((await preview(OWNER, body)).body);
+    expect((await freePreview(OWNER, { url: '   ' })).status).toBe(400);
+    expect(fetchSpy).not.toHaveBeenCalled();
+    expect(await countRows(orm, Places, {})).toBe(0);
+    expect(await countRows(orm, Tours, {})).toBe(0);
+  });
+
+  it('twin: with Tours off on the instance, a trip that switched it on opens the preview to its members only', async () => {
+    await setAddonEnabled(orm, 'tours', false);
+    await setTripAddon(orm, 5, 'tours', true);
+    try {
+      expect((await freePreview(VIEWER, { url: PORTO_RIBEIRA })).status).toBe(200);
+      const outsider = await freePreview(OUTSIDER, { url: PORTO_RIBEIRA });
+      expect([outsider.status, outsider.body]).toEqual([404, { error: 'Tours addon is not enabled' }]);
+    } finally {
+      await deleteRows(orm, TripAddonOverrides);
+    }
   });
 
   it('400 from the contract for an empty link, one longer than a link may be, or a field it does not know', async () => {

@@ -1,5 +1,6 @@
 import { BODY_CONTRACT_ALLOW_LIST } from './body-contract-allow-list';
 import { byCodeUnit } from './compare';
+import { controllerMethodNames } from './controller-handlers';
 import type { INestApplication } from '@nestjs/common';
 import { RequestMethod } from '@nestjs/common';
 import { METHOD_METADATA, ROUTE_ARGS_METADATA } from '@nestjs/common/constants';
@@ -47,8 +48,8 @@ export function validateBodyContracts(
       const ctor = wrapper.metatype as (abstract new (...args: never[]) => unknown) | undefined;
       if (!ctor || typeof ctor !== 'function') continue;
 
-      for (const name of Object.getOwnPropertyNames(ctor.prototype)) {
-        if (name === 'constructor') continue;
+      // Inherited handlers too: the router mounts them like the class's own.
+      for (const name of controllerMethodNames(ctor)) {
         const handler = (ctor.prototype as Record<string, unknown>)[name];
         if (typeof handler !== 'function') continue;
         const methodEnum = Reflect.getMetadata(METHOD_METADATA, handler) as RequestMethod | undefined;

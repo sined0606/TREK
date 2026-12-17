@@ -868,5 +868,60 @@ describe('Tours planned e2e (real guards + temp SQLite)', () => {
       expect(refused).toEqual([400, 400, 400, 400]);
       expect((await request(server).post('/api/trips/5/tours/poi-search').send(body)).status).toBe(401);
     });
+
+    describe('POST /api/tours/poi-search, the twin without a trip', () => {
+      const ask = (sent: unknown, userId?: number) => {
+        const req = request(server).post('/api/tours/poi-search');
+        return (userId ? req.set('Cookie', sessionCookie(userId)) : req).send(sent as object);
+      };
+
+      it('401 without a session; 404 while Tours is off on the instance and on none of the caller trips', async () => {
+        expect((await ask(body)).status).toBe(401);
+        await setAddonEnabled(orm, 'tours', false);
+        const off = await ask(body, OUTSIDER);
+        expect([off.status, off.body]).toEqual([404, { error: 'Tours addon is not enabled' }]);
+      });
+
+      it('answers a caller on no trip at all the places the trip route answers, and writes nothing', async () => {
+        mapsPoisAlong.mockResolvedValue({
+          pois: [spring],
+          failed: [],
+          partial: false,
+          truncated: false,
+          capped: false,
+        });
+        const places = await countRows(orm, Places);
+        const res = await ask(body, OUTSIDER);
+        expect(res.status).toBe(200);
+        expect(res.body.pois).toEqual([expect.objectContaining({ id: 'node:7', name: 'Spring' })]);
+        const viaTrip = await request(server)
+          .post('/api/trips/5/tours/poi-search')
+          .set('Cookie', sessionCookie(OWNER))
+          .send(body);
+        expect(res.body).toEqual(viaTrip.body);
+        expect((await ask({ ...body, add: 1 }, OUTSIDER)).status).toBe(400);
+        expect(await countRows(orm, Places)).toBe(places);
+        expect(realtime.broadcastMock).not.toHaveBeenCalled();
+      });
+
+      it('with Tours off on the instance, a trip that switched it on opens the search to its members only', async () => {
+        mapsPoisAlong.mockResolvedValue({
+          pois: [spring],
+          failed: [],
+          partial: false,
+          truncated: false,
+          capped: false,
+        });
+        await setAddonEnabled(orm, 'tours', false);
+        await setTripAddon(orm, 5, 'tours', true);
+        try {
+          expect((await ask(body, VIEWER)).status).toBe(200);
+          const outsider = await ask(body, OUTSIDER);
+          expect([outsider.status, outsider.body]).toEqual([404, { error: 'Tours addon is not enabled' }]);
+        } finally {
+          await deleteRows(orm, TripAddonOverrides);
+        }
+      });
+    });
   });
 });

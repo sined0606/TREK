@@ -68,6 +68,18 @@ class WholeController {
   }
 }
 
+/** A marked handler on a base the router never mounts; the controller below mounts it as its own. */
+abstract class MarkedHandlers {
+  @ManagedForbidden('the operator rotates this key')
+  @Post('rotate')
+  rotate() {
+    return {};
+  }
+}
+
+@Controller('managed-gate/inherited')
+class InheritingController extends MarkedHandlers {}
+
 async function buildApp(controllers: unknown[]): Promise<INestApplication> {
   const moduleRef = await Test.createTestingModule({
     controllers: controllers as never[],
@@ -78,14 +90,16 @@ async function buildApp(controllers: unknown[]): Promise<INestApplication> {
 describe('collectManagedRoutes', () => {
   let markedApp: INestApplication;
   let wholeApp: INestApplication;
+  let inheritedApp: INestApplication;
 
   beforeAll(async () => {
     markedApp = await buildApp([PlainController, MarkedController]);
     wholeApp = await buildApp([WholeController]);
+    inheritedApp = await buildApp([InheritingController]);
   });
 
   afterAll(async () => {
-    await Promise.all([markedApp.close(), wholeApp.close()]);
+    await Promise.all([markedApp.close(), wholeApp.close(), inheritedApp.close()]);
   });
 
   it('MANAGED-BOOT-001: inventories the marked routes and leaves the rest alone', () => {
@@ -110,6 +124,12 @@ describe('collectManagedRoutes', () => {
 
     expect(entries.map((e) => e.id)).toEqual(['WholeController.a', 'WholeController.b']);
     expect(entries.every((e) => e.reason === 'this entire surface belongs to the operator')).toBe(true);
+  });
+
+  it('MANAGED-BOOT-010: a marked handler the controller inherits is inventoried under the controller', () => {
+    expect(collectManagedRoutes(inheritedApp)).toEqual([
+      { id: 'InheritingController.rotate', reason: 'the operator rotates this key', enforcedInHandler: false },
+    ]);
   });
 });
 
