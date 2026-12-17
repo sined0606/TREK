@@ -20,6 +20,8 @@ const workspaceText = readFileSync(resolve(process.cwd(), 'src/pages/tripPlanner
 const mapStageText = readFileSync(resolve(process.cwd(), 'src/pages/tripPlanner/TourPlannerMapStage.tsx'), 'utf8')
 // Which clicks place a point is decided by the map stage's points hook.
 const mapPointsText = readFileSync(resolve(process.cwd(), 'src/pages/tripPlanner/useTourMapPoints.ts'), 'utf8')
+// The lines the Tours map draws come from the map lines hook the page hook calls.
+const mapLinesText = readFileSync(resolve(process.cwd(), 'src/pages/tripPlanner/useTourMapLines.ts'), 'utf8')
 const parse = (file: string, text: string) => ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true)
 const page = parse(pagePath, pageText)
 const hook = parse(hookPath, hookText)
@@ -220,9 +222,10 @@ test('B4A dedicated desktop controller retains GPX, draft, focus, and saved rail
   assert.ok(callNamed(pageController, 'useTourWorkspace'))
   assert.ok(callNamed(workspace, 'useTourPlanner'))
   assert.ok(pageText.includes('const pageState = useTripPlannerPage()'))
-  assert.ok(pageControllerText.includes("tourPlanner.mode.type === 'view-gpx'"))
+  assert.ok(callNamed(pageController, 'useTourMapLines'))
+  assert.ok(mapLinesText.includes("tourPlanner.mode.type === 'view-gpx'"))
   for (const mode of ['new-draft', 'edit-saved']) assert.ok(mapPointsText.includes(`tourPlanner.mode.type === '${mode}'`))
-  assert.match(pageControllerText, /readOnlyGpxAnalysis\?\.routeCoordinates/)
+  assert.match(mapLinesText, /readOnlyGpxAnalysis\?\.routeCoordinates/)
   assert.match(mapStageText, /routeProfileFocus=\{tourPlanner\.routeProfileFocus\}/)
   assert.match(workspaceText, /viewGpxTour\(tour, place\?\.route_geometry \?\? null\)/)
   assert.match(pageText, /onViewGpxTour=\{viewImportedTour\}/)

@@ -14,7 +14,7 @@
     "react-hooks/exhaustive-deps": 112,
     "@typescript-eslint/no-unused-vars": 92,
     "react-hooks/immutability": 26,
-    "max-lines-per-function": 125,
+    "max-lines-per-function": 124,
     "react-hooks/static-components": 34,
     "react-hooks/preserve-manual-memoization": 12,
     "no-useless-assignment": 7,
