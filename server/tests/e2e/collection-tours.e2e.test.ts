@@ -12,6 +12,7 @@ import { CollectionPlaces } from '../../src/db/entities/CollectionPlaces.entity'
 import { CollectionTours } from '../../src/db/entities/CollectionTours.entity';
 import { DayAssignments } from '../../src/db/entities/DayAssignments.entity';
 import { Places } from '../../src/db/entities/Places.entity';
+import { TourTypes } from '../../src/db/entities/TourTypes.entity';
 import { TourWaypoints } from '../../src/db/entities/TourWaypoints.entity';
 import { Trips } from '../../src/db/entities/Trips.entity';
 import { TrekExceptionFilter } from '../../src/nest/common/trek-exception.filter';
@@ -23,7 +24,7 @@ import { RealtimeService } from '../../src/nest/realtime/realtime.service';
 import { ToursModule } from '../../src/nest/tours/tours.module';
 import { createSnapshotTestDb } from '../helpers/db-mock';
 import { addCollectionMember, makeCollection } from '../helpers/factories/collections';
-import { countRows, deleteRows, findRow, insertRows } from '../helpers/factories/rows';
+import { countRows, deleteRows, findRow, insertRows, updateRows } from '../helpers/factories/rows';
 import { setAddonEnabled } from '../helpers/factories/settings';
 import { addTripMember } from '../helpers/factories/trips';
 import { makeUser } from '../helpers/factories/users';
@@ -123,6 +124,13 @@ describe('Collection tours e2e (real guards + temp SQLite)', () => {
       .post(`/api/addons/collections/${collectionId}/tours`)
       .set(as(userId))
       .send({ source_trip_id: 5, source_place_id: placeId, ...extra });
+
+  /** The planner's payload posted to the list itself, from the socket named when there is one. */
+  const plan = async (userId = OWNER, body: Record<string, unknown> = tourBody(), socketId?: string) =>
+    request(server)
+      .post(`/api/addons/collections/${collectionId}/tours/planned`)
+      .set({ ...as(userId), ...(socketId ? { 'X-Socket-Id': socketId } : {}) })
+      .send(body);
 
   beforeAll(async () => {
     orm = await createTestOrm(db);
@@ -327,6 +335,123 @@ describe('Collection tours e2e (real guards + temp SQLite)', () => {
     const tours = await request(server).get(`/api/addons/collections/${collectionId}/tours`).set(as(OWNER));
     expect(tours.body.tours).toHaveLength(2);
     expect(tours.body.tours.every((tour: { has_line: boolean }) => tour.has_line)).toBe(true);
+  });
+
+  it('plans a tour in the list itself: kept like a saved tour, answered as the planner reads one, told to every member', async () => {
+    const planned = await plan(OWNER, tourBody(), 'sock-planner');
+    expect(planned.status).toBe(201);
+    const id = planned.body.tour.place_id as number;
+    expect(planned.body.tour).toMatchObject({
+      name: 'Ridge walk',
+      tour_type: 'hike',
+      origin: 'trek',
+      max_hiking_difficulty: 3,
+      duration: 60,
+      derived_from_place_id: null,
+      planned: false,
+      has_waypoints: true,
+      revision: 1,
+    });
+    const points = planned.body.waypoints as Array<{ role: string; name?: string | null; key?: string }>;
+    expect(points.map((point) => [point.role, point.name ?? null])).toEqual([
+      ['start', null],
+      ['via', 'Saddle'],
+      ['end', null],
+    ]);
+    expect(points.every((point) => typeof point.key === 'string' && point.key.length > 0)).toBe(true);
+    const told = { type: 'collections:updated', collectionId };
+    expect(realtime.broadcastToUserMock).toHaveBeenCalledWith(OWNER, told, 'sock-planner');
+    expect(realtime.broadcastToUserMock).toHaveBeenCalledWith(MEMBER, told, 'sock-planner');
+    // It comes from no trip: no trip gains a place or hears of it.
+    expect(await countRows(orm, Places)).toBe(0);
+    expect(realtime.broadcastMock).not.toHaveBeenCalled();
+
+    const listed = await request(server).get(`/api/addons/collections/${collectionId}/tours`).set(as(MEMBER));
+    expect(listed.status).toBe(200);
+    expect(listed.body.tours).toEqual([
+      expect.objectContaining({ id, source: null, has_line: true, waypoint_count: 3, saved_by: 'owner' }),
+    ]);
+    const list = await request(server).get(`/api/addons/collections/${collectionId}`).set(as(MEMBER));
+    expect(list.status).toBe(200);
+    const places = list.body.places as Array<{ id: number; tour_place_id?: number | null }>;
+    expect(places.find((place) => place.id === id)).toMatchObject({ tour_place_id: id, lat: 47, lng: 11 });
+
+    const taken = await request(server)
+      .post('/api/trips/6/tours/from-collection')
+      .set(as(OWNER))
+      .send({ collection_id: collectionId, collection_tour_id: id, include_waypoints: true });
+    expect(taken.status).toBe(201);
+    expect(taken.body.tour).toMatchObject({ name: 'Ridge walk', tour_type: 'hike', max_hiking_difficulty: 3 });
+    expect(taken.body.provenance.takenOverFrom).toBeNull();
+    expect(await countRows(orm, TourWaypoints, { place: taken.body.tour.place_id as number })).toBe(3);
+  });
+
+  it('keeps a hike planned in a list without a limit at T2, and a ski tour with its route build and planned legs', async () => {
+    const hike = await plan(OWNER, tourBody({ max_hiking_difficulty: undefined }));
+    expect(hike.status).toBe(201);
+    expect(hike.body.tour.max_hiking_difficulty).toBe(2);
+
+    const ski = await plan(
+      OWNER,
+      tourBody({
+        name: 'Pistes',
+        tour_type: 'ski',
+        max_hiking_difficulty: null,
+        ski_discipline: 'alpine',
+        ski_options: { max_difficulty: 'advanced', lit_only: false },
+        ski_route_build: '2026-11-02',
+        ski_planned_legs: [0],
+        // It names an import of a trip, which a list has none of: dropped, not refused.
+        derived_from_place_id: 77,
+      }),
+    );
+    expect(ski.status).toBe(201);
+    expect(ski.body.tour).toMatchObject({
+      tour_type: 'ski',
+      ski_discipline: 'alpine',
+      max_hiking_difficulty: null,
+      derived_from_place_id: null,
+      ski_options: { max_difficulty: 'advanced' },
+      ski_route_build: '2026-11-02',
+      ski_planned_legs: [0],
+    });
+    const stored = await findRow(orm, CollectionTours, { collectionPlace: ski.body.tour.place_id as number });
+    expect(JSON.parse(String(stored?.ski_options))).toMatchObject({ build: '2026-11-02', planned_legs: [0] });
+  });
+
+  it('refuses planning in a list to a viewer, a stranger, no session, either addon off and what a trip tour write refuses', async () => {
+    const viewer = await plan(MEMBER);
+    expect(viewer.status).toBe(403);
+    expect(viewer.body).toEqual({ error: 'You have read-only access to this list' });
+    const stranger = await plan(OUTSIDER);
+    expect(stranger.status).toBe(404);
+    expect(stranger.body).toEqual({ error: 'Collection not found' });
+    const anonymous = await request(server)
+      .post(`/api/addons/collections/${collectionId}/tours/planned`)
+      .send(tourBody());
+    expect(anonymous.status).toBe(401);
+
+    const onePoint = await plan(OWNER, tourBody({ waypoints: [{ lat: 47, lng: 11, role: 'start', sequence: 0 }] }));
+    expect(onePoint.status).toBe(400);
+    await updateRows(orm, TourTypes, { key: 'hike' }, { enabled: 0 });
+    try {
+      const switchedOff = await plan(OWNER);
+      expect(switchedOff.status).toBe(400);
+      expect(switchedOff.body).toEqual({ error: 'Tour type is not available' });
+    } finally {
+      await updateRows(orm, TourTypes, { key: 'hike' }, { enabled: 1 });
+    }
+
+    await setAddonEnabled(orm, 'collections', false);
+    const noCollections = await plan(OWNER);
+    expect(noCollections.status).toBe(404);
+    expect(noCollections.body).toEqual({ error: 'Collections addon is not enabled' });
+    await setAddonEnabled(orm, 'tours', false);
+    const noTours = await plan(OWNER);
+    expect(noTours.status).toBe(404);
+    expect(noTours.body).toEqual({ error: 'Tours addon is not enabled' });
+    expect(await countRows(orm, CollectionTours)).toBe(0);
+    expect(realtime.broadcastToUserMock).not.toHaveBeenCalled();
   });
 
   it('removes a kept tour for the owner only, and answers malformed ids, sessions and addons as the guards do', async () => {

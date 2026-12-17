@@ -10,7 +10,7 @@ import { ResponseContract } from '../common/response-contract';
 import { toRowId } from '../common/row-id';
 import { RequirePermission, TripAccessGuard } from '../permissions/trip-access.guard';
 import { CollectionToursService } from './collection-tours.service';
-import { CollectionTourSaveDto, CollectionTourTakeOverDto } from './dto/collection-tours.dto';
+import { CollectionTourPlanDto, CollectionTourSaveDto, CollectionTourTakeOverDto } from './dto/collection-tours.dto';
 import { Body, Controller, Delete, Get, Headers, Param, Post, UseGuards } from '@nestjs/common';
 import {
   collectionTourDetailResponseSchema,
@@ -55,6 +55,18 @@ export class CollectionToursController {
     @Headers('x-socket-id') socketId?: string,
   ) {
     return await this.kept.save(user.id, rowId(collectionId, 'Collection not found'), body, socketId);
+  }
+
+  /** A tour planned in the list itself, answered as the planner reads a saved tour. */
+  @Post('planned')
+  @ResponseContract(tourCreateResponseSchema)
+  async plan(
+    @CurrentUser() user: User,
+    @Param('collectionId') collectionId: string,
+    @Body() body: CollectionTourPlanDto,
+    @Headers('x-socket-id') socketId?: string,
+  ) {
+    return await this.kept.createPlanned(user.id, rowId(collectionId, 'Collection not found'), body, socketId);
   }
 
   /** #2937: declared before ':tourId', so 'map' never reads as a tour id. */

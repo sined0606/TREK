@@ -9,6 +9,7 @@ import { CollectionPlaces } from '../../../src/db/entities/CollectionPlaces.enti
 import { CollectionTours } from '../../../src/db/entities/CollectionTours.entity';
 import { DayAssignments } from '../../../src/db/entities/DayAssignments.entity';
 import { Places } from '../../../src/db/entities/Places.entity';
+import { TourTypes } from '../../../src/db/entities/TourTypes.entity';
 import { TourWaypoints } from '../../../src/db/entities/TourWaypoints.entity';
 import { Tours } from '../../../src/db/entities/Tours.entity';
 import type { CollectionToursRepository } from '../../../src/db/repositories/CollectionTours.repository';
@@ -29,6 +30,11 @@ import { resetTestDb } from '../../helpers/test-db';
 import { createTestModule, type TestModule } from '../../helpers/test-module';
 import { createTestOrm, type TestOrm } from '../../helpers/test-orm';
 import { getRepositoryToken } from '@mikro-orm/nestjs';
+import {
+  collectionTourPlanRequestSchema,
+  type CollectionTourPlanInput,
+  type CollectionTourPlanRequest,
+} from '@trek/shared';
 
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -106,6 +112,20 @@ async function fixture() {
   await addCollectionMember(orm, list.id, editor.id, { role: 'editor' });
   await addCollectionMember(orm, list.id, viewer.id, { role: 'viewer' });
   return { owner, editor, viewer, outsider, alps, next, away, hut, ridge, list };
+}
+
+/** A hike planned over the fixture's line, as the Zod pipe hands the planner's payload on. */
+function plannedHike(overrides: Partial<CollectionTourPlanInput> = {}): CollectionTourPlanRequest {
+  return collectionTourPlanRequestSchema.parse({
+    name: 'Planned ridge',
+    route_geometry: LINE,
+    waypoints: [
+      { lat: 47, lng: 11, role: 'start', sequence: 0 },
+      { lat: 47.01, lng: 11.01, role: 'via', sequence: 1, name: 'Saddle' },
+      { lat: 47.02, lng: 11.02, role: 'end', sequence: 2 },
+    ],
+    ...overrides,
+  });
 }
 
 async function keep(f: Awaited<ReturnType<typeof fixture>>, name?: string) {
@@ -471,5 +491,77 @@ describe('CollectionToursService', () => {
     expect(await countRows(orm, CollectionTours)).toBe(1);
     const detail = await service.detail({ id: f.owner.id, role: 'user' }, f.list.id, tour.id);
     expect(detail.trips.map((trip) => trip.title).sort()).toEqual(['Away', 'Next']);
+  });
+
+  it('LIB3-SVC-015: an editor plans a tour in the list itself, kept as a saved tour is and read as the planner reads one', async () => {
+    const f = await fixture();
+    const places = await countRows(orm, Places);
+    const result = await service.createPlanned(f.editor.id, f.list.id, plannedHike(), 'sock-1');
+    const id = result.tour.place_id;
+    expect(result.tour).toMatchObject({
+      name: 'Planned ridge',
+      tour_type: 'hike',
+      max_hiking_difficulty: 2,
+      origin: 'trek',
+      derived_from_place_id: null,
+      planned: false,
+      has_waypoints: true,
+      route_pending: false,
+      revision: 1,
+    });
+    expect(result.waypoints.map((point) => [point.role, point.sequence, point.name ?? null])).toEqual([
+      ['start', 0, null],
+      ['via', 1, 'Saddle'],
+      ['end', 2, null],
+    ]);
+    expect(result.waypoints.every((point) => typeof point.key === 'string')).toBe(true);
+    // The tour is a place of the list at the line's start; no trip gains a place.
+    expect(await findRow(orm, CollectionPlaces, { id })).toMatchObject({
+      collection_id: f.list.id,
+      owner_id: f.owner.id,
+      saved_by: f.editor.id,
+      route_geometry: JSON.stringify(LINE),
+      lat: 47,
+      lng: 11,
+      status: 'idea',
+    });
+    expect(await countRows(orm, Places)).toBe(places);
+    const [listed] = (await service.list(f.viewer.id, f.list.id)).tours;
+    expect(listed).toMatchObject({ id, source: null, saved_by: 'editor', has_line: true, waypoint_count: 3 });
+    // Every member hears of it, the socket that planned it left out.
+    const told = t.realtime.broadcastToUserMock.mock.calls;
+    expect(told.map(([userId]) => userId).sort()).toEqual([f.owner.id, f.editor.id, f.viewer.id].sort());
+    expect(told.every(([, event, socketId]) => socketId === 'sock-1' && event.type === 'collections:updated')).toBe(
+      true,
+    );
+  });
+
+  it('LIB3-SVC-016: refuses a viewer, a stranger, the addon off and a switched-off tour type, writing and telling nothing', async () => {
+    const f = await fixture();
+    expect(await refusal(service.createPlanned(f.viewer.id, f.list.id, plannedHike()))).toEqual({
+      status: 403,
+      error: 'You have read-only access to this list',
+    });
+    expect(await refusal(service.createPlanned(f.outsider.id, f.list.id, plannedHike()))).toEqual({
+      status: 404,
+      error: 'Collection not found',
+    });
+    await updateRows(orm, TourTypes, { key: 'hike' }, { enabled: 0 });
+    try {
+      expect(await refusal(service.createPlanned(f.owner.id, f.list.id, plannedHike()))).toEqual({
+        status: 400,
+        error: 'Tour type is not available',
+      });
+    } finally {
+      await updateRows(orm, TourTypes, { key: 'hike' }, { enabled: 1 });
+    }
+    await setAddonEnabled(orm, 'collections', false);
+    expect(await refusal(service.createPlanned(f.owner.id, f.list.id, plannedHike()))).toEqual({
+      status: 404,
+      error: 'Collections addon is not enabled',
+    });
+    expect(await countRows(orm, CollectionTours)).toBe(0);
+    expect(await countRows(orm, CollectionPlaces)).toBe(0);
+    expect(t.realtime.broadcastToUserMock).not.toHaveBeenCalled();
   });
 });

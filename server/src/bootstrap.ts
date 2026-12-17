@@ -209,7 +209,10 @@ export async function buildApp(): Promise<INestApplication> {
    * kilobytes, so those two routes are measured against TOUR_WRITE_MAX_BYTES.
    * The planner's unsaved draft carries the same points and fixed legs (its
    * contract caps it at TOUR_DRAFT_MAX_CHARS), so its write takes that ceiling
-   * too.
+   * too. A tour planned in a list itself (LIB-03) is the planner's same
+   * payload, line and fixed legs included, so its create is measured alike;
+   * saving a trip's tour into a list sends its ids and a name only and keeps
+   * the ordinary limit.
    *
    * Creating drafts from gallery photos sends the chosen groups together, with
    * every photo ID plus titles and place names. Give this one route space for
@@ -234,7 +237,8 @@ export async function buildApp(): Promise<INestApplication> {
   const isTourWrite = (req: Request) =>
     (req.method === 'POST' && /^\/api\/trips\/\d+\/tours$/.test(req.path)) ||
     (req.method === 'PUT' && /^\/api\/trips\/\d+\/tours\/\d+$/.test(req.path)) ||
-    (req.method === 'PUT' && /^\/api\/trips\/\d+\/tour-draft$/.test(req.path));
+    (req.method === 'PUT' && /^\/api\/trips\/\d+\/tour-draft$/.test(req.path)) ||
+    (req.method === 'POST' && /^\/api\/addons\/collections\/\d+\/tours\/planned$/.test(req.path));
   const isReservationWrite = (req: Request) =>
     (req.method === 'POST' && /^\/api\/trips\/\d+\/reservations$/.test(req.path)) ||
     (req.method === 'PUT' && /^\/api\/trips\/\d+\/reservations\/\d+$/.test(req.path));

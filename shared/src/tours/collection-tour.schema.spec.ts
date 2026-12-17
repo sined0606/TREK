@@ -2,11 +2,27 @@ import {
   collectionTourDetailResponseSchema,
   collectionTourListResponseSchema,
   collectionTourMapResponseSchema,
+  collectionTourPlanRequestSchema,
   collectionTourSaveRequestSchema,
   collectionTourTakeOverRequestSchema,
+  type CollectionTourPlanInput,
+  type CollectionTourPlanRequest,
 } from './collection-tour.schema';
+import type { TourCreateInput, TourCreateRequest } from './tours.schema';
 
-import { describe, expect, it } from 'vitest';
+import { describe, expect, expectTypeOf, it } from 'vitest';
+
+/** The least the planner sends for a tour planned in a list: a hike from one point to another. */
+const start = { lat: 47, lng: 11, role: 'start', sequence: 0 };
+const end = { lat: 47.02, lng: 11.02, role: 'end', sequence: 1 };
+const plannedHike = {
+  name: 'Ridge walk',
+  route_geometry: [
+    [47, 11, 600],
+    [47.02, 11.02, 650],
+  ],
+  waypoints: [start, end],
+};
 
 const item = {
   id: 4,
@@ -43,6 +59,56 @@ describe('collection tour contracts (LIB-03)', () => {
     expect(
       collectionTourSaveRequestSchema.safeParse({ source_trip_id: 2, source_place_id: 7, collection_id: 1 }).success,
     ).toBe(false);
+  });
+
+  it('plans a tour in the list as a trip tour is planned, a hike without a limit routed at T2', () => {
+    expect(collectionTourPlanRequestSchema.parse(plannedHike)).toMatchObject({
+      name: 'Ridge walk',
+      tour_type: 'hike',
+      max_hiking_difficulty: 2,
+    });
+    const steep = collectionTourPlanRequestSchema.parse({ ...plannedHike, max_hiking_difficulty: 4 });
+    expect(steep.max_hiking_difficulty).toBe(4);
+    expect(collectionTourPlanRequestSchema.safeParse({ ...plannedHike, max_hiking_difficulty: null }).success).toBe(
+      false,
+    );
+  });
+
+  it('drops the import a trip tour is planned from, so a planner payload that names one still passes', () => {
+    const planned = collectionTourPlanRequestSchema.parse({ ...plannedHike, derived_from_place_id: 12 });
+    expect(planned).not.toHaveProperty('derived_from_place_id');
+    expect(collectionTourPlanRequestSchema.parse({ ...plannedHike, expected_revision: 3 }).expected_revision).toBe(3);
+  });
+
+  it('keeps what a ski tour was planned on: its options, the piste data build and the legs the router planned', () => {
+    const ski = collectionTourPlanRequestSchema.parse({
+      ...plannedHike,
+      tour_type: 'ski',
+      ski_discipline: 'alpine',
+      ski_options: { max_difficulty: 'advanced' },
+      ski_route_build: '2026-11-02',
+      ski_planned_legs: [0],
+    });
+    expect(ski).toMatchObject({ ski_route_build: '2026-11-02', ski_planned_legs: [0], max_hiking_difficulty: null });
+    expect(ski.ski_options?.max_difficulty).toBe('advanced');
+  });
+
+  it('refuses what a trip tour write refuses: one point, points out of order, a run without its profile', () => {
+    expect(collectionTourPlanRequestSchema.safeParse({ ...plannedHike, waypoints: [start] }).success).toBe(false);
+    expect(() =>
+      collectionTourPlanRequestSchema.parse({ ...plannedHike, waypoints: [start, { ...end, role: 'via' }] }),
+    ).toThrow(/Waypoint 1 must be end with sequence 1/);
+    expect(() =>
+      collectionTourPlanRequestSchema.parse({ ...plannedHike, waypoints: [start, { ...end, sequence: 4 }] }),
+    ).toThrow(/Waypoint 1 must be end with sequence 1/);
+    expect(() => collectionTourPlanRequestSchema.parse({ ...plannedHike, tour_type: 'run' })).toThrow(
+      /a run needs a run profile/,
+    );
+  });
+
+  it('types a tour planned in a list as a trip tour create without the import it came from', () => {
+    expectTypeOf<CollectionTourPlanRequest>().toEqualTypeOf<Omit<TourCreateRequest, 'derived_from_place_id'>>();
+    expectTypeOf<CollectionTourPlanInput>().toEqualTypeOf<Omit<TourCreateInput, 'derived_from_place_id'>>();
   });
 
   it('takes a kept tour into a trip only once the choice about its points is said', () => {

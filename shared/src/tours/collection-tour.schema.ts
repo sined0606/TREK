@@ -1,6 +1,14 @@
 import { idSchema } from '../common/primitives.schema';
 import { tourOriginSchema } from './tour-provenance.schema';
-import { tourListItemSchema, tourNameSchema, tourTypeKeySchema, tourWaypointRoleSchema } from './tours.schema';
+import {
+  hikeLimitOf,
+  tourCreateFieldsSchema,
+  tourListItemSchema,
+  tourNameSchema,
+  tourTypeKeySchema,
+  tourWaypointRoleSchema,
+  tourWriteIssues,
+} from './tours.schema';
 
 import { z } from 'zod';
 
@@ -25,6 +33,24 @@ export const collectionTourSaveRequestSchema = z
   })
   .strict();
 export type CollectionTourSaveRequest = z.infer<typeof collectionTourSaveRequestSchema>;
+
+/**
+ * A tour planned in a collection itself: the planner's payload as a trip's
+ * tour create takes it, checked like a trip tour write and kept as a snapshot
+ * like a tour saved from a trip, with no trip to come from. Only
+ * derived_from_place_id is left out, since it names an import of a trip and a
+ * list has none; a ski tour keeps its route build and planned legs, as a tour
+ * kept from a trip does. Like the trip's schema it drops a key it does not
+ * know, so a payload that still names an import is not refused for it, and a
+ * create ignores expected_revision.
+ */
+export const collectionTourPlanRequestSchema = tourCreateFieldsSchema
+  .omit({ derived_from_place_id: true })
+  .superRefine(tourWriteIssues)
+  .transform((value) => ({ ...value, max_hiking_difficulty: hikeLimitOf(value) }));
+export type CollectionTourPlanRequest = z.infer<typeof collectionTourPlanRequestSchema>;
+/** What the planner sends for one: the fields the server fills in may be left out. */
+export type CollectionTourPlanInput = z.input<typeof collectionTourPlanRequestSchema>;
 
 /**
  * Which tour of which collection to take into the trip, whether its control

@@ -5,6 +5,7 @@
  */
 import type { CollectionTourRow } from '../../../src/db/repositories/CollectionTours.repository';
 import {
+  keptTourAsDetail,
   keptTourCopySource,
   keptTourItem,
   keptTourLine,
@@ -12,8 +13,12 @@ import {
   keptTourOrigin,
   keptTourPoints,
   keptTourSnapshot,
+  plannedTourSnapshot,
 } from '../../../src/nest/tours/collection-tours.helpers';
 import { copiedFacet, copyStart } from '../../../src/nest/tours/tour-copy.helpers';
+import { tourRouteFields } from '../../../src/nest/tours/tour-write.helpers';
+import type { TourRouteWrite } from '../../../src/nest/tours/tours.service';
+import { collectionTourPlanRequestSchema, type CollectionTourPlanInput } from '@trek/shared';
 
 import { describe, expect, it } from 'vitest';
 
@@ -63,6 +68,12 @@ const row: CollectionTourRow = {
   source_tour_name: 'Ridge',
   created_at: '2026-10-20 10:00:00',
 };
+
+/** A tour planned in a list as the route write checks it, the way createPlanned hands it on. */
+function plannedWrite(body: CollectionTourPlanInput): TourRouteWrite {
+  const input = collectionTourPlanRequestSchema.parse(body);
+  return { input, start: [46.99, 10.99, 590], fields: tourRouteFields(input) };
+}
 
 describe('collection tour helpers (LIB-03)', () => {
   it('LIB3-HLP-001: a copy starts at the line, a walk without one at its first station, nothing without either', () => {
@@ -243,5 +254,98 @@ describe('collection tour helpers (LIB-03)', () => {
   it('LIB3-HLP-006: a point that is no control point refuses the whole snapshot', () => {
     const broken = keptTourCopySource({ ...row, waypoints: [{ lat: 147, lng: 11, role: 'start', sequence: 0 }] }, true);
     expect(() => keptTourSnapshot(broken, { collectionId: 9, userId: 1, name: 'Kept', tripTitle: 'Coast' })).toThrow();
+  });
+
+  it('LIB3-HLP-009: a tour planned in a list is kept from its route write as a saved tour is, from no trip', () => {
+    const write = plannedWrite({
+      name: 'Planned ridge',
+      description: 'Over the saddle',
+      route_geometry: [
+        [46.99, 10.99, 590],
+        [47.01, 11.01, 700],
+        [47.02, 11.02, 650],
+      ],
+      waypoints: [
+        { lat: 47, lng: 11, role: 'start', sequence: 0, key: 'kept-key' },
+        { lat: 47.01, lng: 11.01, role: 'via', sequence: 1, name: 'Saddle' },
+        { lat: 47.02, lng: 11.02, role: 'end', sequence: 2 },
+      ],
+      duration_seconds: 3600,
+      planned_duration_minutes: 95,
+    });
+    const snapshot = plannedTourSnapshot(write, { collectionId: 9, userId: 1 });
+    expect(snapshot).toMatchObject({
+      collection_id: 9,
+      saved_by: 1,
+      name: 'Planned ridge',
+      description: 'Over the saddle',
+      website: null,
+      route_geometry: JSON.stringify(write.input.route_geometry),
+      // Its place stands where the line starts, not at the first point set.
+      lat: 46.99,
+      lng: 10.99,
+      tour_type: 'hike',
+      max_hiking_difficulty: 2,
+      distance: write.fields.distance,
+      elevation_gain: write.fields.elevation_gain,
+      duration: 60,
+      planned_duration_minutes: 95,
+      break_additional_minutes: null,
+      match_confidence: 1,
+      hiking_preferences: null,
+      difficulty: null,
+      wanderer_ref: null,
+      track_marks: null,
+      origin: 'trek',
+      origin_file_name: null,
+      track_started_at: null,
+      track_ended_at: null,
+      source_trip_title: null,
+      source_tour_name: null,
+    });
+    const points = JSON.parse(snapshot.waypoints) as Array<{ key?: string; name?: string; linked_place_id?: null }>;
+    expect(points[0]?.key).toBe('kept-key');
+    expect(points.every((point) => typeof point.key === 'string' && point.key.length > 0)).toBe(true);
+    expect(new Set(points.map((point) => point.key)).size).toBe(3);
+    expect(points.map((point) => point.linked_place_id)).toEqual([null, null, null]);
+    expect(points[1]?.name).toBe('Saddle');
+  });
+
+  it('LIB3-HLP-010: a kept tour reads as the planner reads a saved tour, never planned or recorded, at revision 1', () => {
+    const detail = keptTourAsDetail(row);
+    expect(detail.waypoints).toBe(row.waypoints);
+    expect(detail.tour).toMatchObject({
+      place_id: 4,
+      name: 'Ridge',
+      website: 'https://example.test/ridge',
+      tour_type: 'bike',
+      bike_profile: 'gravel',
+      distance: 12,
+      planned_duration_minutes: 120,
+      origin: 'gpx',
+      derived_from_place_id: null,
+      planned: false,
+      caution: false,
+      has_recorded_track: false,
+      has_waypoints: true,
+      route_pending: false,
+      revision: 1,
+      stage_count: null,
+    });
+    // A walk kept with its stations only waits for its way to be planned; one without points has nothing to plan.
+    const stations = keptTourAsDetail({ ...row, tour_type: 'walk', bike_profile: null, route_geometry: null });
+    expect(stations.tour).toMatchObject({ has_waypoints: true, route_pending: true });
+    const empty = keptTourAsDetail({ ...row, route_geometry: null, waypoints: [] });
+    expect(empty.tour).toMatchObject({ has_waypoints: false, route_pending: false });
+    const hutToHut = keptTourAsDetail({
+      ...row,
+      waypoints: [
+        { lat: 47, lng: 11, role: 'start', sequence: 0 },
+        { lat: 47.01, lng: 11.01, role: 'via', sequence: 1, stage_end: true },
+        { lat: 47.015, lng: 11.015, role: 'via', sequence: 2, stage_end: true },
+        { lat: 47.02, lng: 11.02, role: 'end', sequence: 3 },
+      ],
+    });
+    expect(hutToHut.tour.stage_count).toBe(3);
   });
 });

@@ -1,8 +1,12 @@
 import { COLLECTION_TOUR_WAYPOINTS } from '../../db/json-columns';
 import type { CollectionTourInsert, CollectionTourRow } from '../../db/repositories/CollectionTours.repository';
+import type { TourListRow } from '../../db/repositories/Tours.repository';
 import { encodeJson } from '../../utils/json-column';
 import { copiedColumns, copyStart, type TakenOverFrom, type TourCopySource } from './tour-copy.helpers';
+import { tourItemOf } from './tour-item.helpers';
+import { keyedWaypoints } from './tour-write.helpers';
 import { parseRouteGeometry, thinnedLine } from './tours.helpers';
+import type { TourRouteWrite } from './tours.service';
 import {
   COLLECTION_TOUR_MAP_POINTS,
   COLLECTION_TOUR_PREVIEW_POINTS,
@@ -14,6 +18,7 @@ import {
   type RunProfile,
   type SkiDiscipline,
   type SkiTechnique,
+  type TourCreateResponse,
   type TourOrigin,
   type TourTypeKey,
 } from '@trek/shared';
@@ -134,6 +139,68 @@ export function keptTourSnapshot(
     source_trip_title: keep.tripTitle,
     source_tour_name: keep.tripTitle === null ? null : source.name,
   };
+}
+
+/**
+ * A tour planned in a collection itself as the snapshot it is kept as, the
+ * one a tour saved from a trip is kept as: the line, the fields and the
+ * points of its checked route write, each point with its key, read as the
+ * copy model reads a tour. TREK planned it, so nothing of a recording, an
+ * import or another trip comes along, and it names no trip it came from.
+ */
+export function plannedTourSnapshot(
+  write: TourRouteWrite,
+  keep: { collectionId: number; userId: number },
+): CollectionTourInsert {
+  const { input, fields } = write;
+  const source: TourCopySource = {
+    place_id: null,
+    name: input.name,
+    description: input.description ?? null,
+    website: input.website ?? null,
+    route_geometry: input.route_geometry ? JSON.stringify(input.route_geometry) : null,
+    facet: {
+      ...fields,
+      planned_duration_minutes: fields.planned_duration_minutes ?? null,
+      break_additional_minutes: fields.break_additional_minutes ?? null,
+      hiking_preferences: fields.hiking_preferences ?? null,
+      difficulty: null,
+      wanderer_ref: null,
+      track_marks: null,
+      origin: 'trek',
+      track_started_at: null,
+      track_ended_at: null,
+      origin_file_name: null,
+      taken_over_from_trip_title: null,
+      taken_over_from_tour_name: null,
+    },
+    waypoints: keyedWaypoints(input.waypoints),
+  };
+  return keptTourSnapshot(source, { ...keep, name: input.name, tripTitle: null });
+}
+
+/**
+ * A kept tour as the planner reads a saved tour of a trip: the list item a
+ * trip's tour has, read off the kept row (its place's id, on no day, never
+ * recorded, at the first revision every tour starts at, since a kept tour
+ * keeps no revision of its own), and its points as kept.
+ */
+export function keptTourAsDetail(row: CollectionTourRow): TourCreateResponse {
+  const listed: TourListRow = {
+    ...copiedColumns(row),
+    place_id: row.id,
+    name: row.name,
+    description: row.description,
+    website: row.website,
+    derived_from_place_id: null,
+    has_recorded_track: 0,
+    planned: 0,
+    has_waypoints: row.waypoints.length > 0 ? 1 : 0,
+    route_missing: row.route_geometry === null ? 1 : 0,
+    revision: 1,
+    stage_ends: row.waypoints.filter((point) => point.stage_end === true).length,
+  };
+  return { tour: tourItemOf(listed, row.waypoints), waypoints: row.waypoints };
 }
 
 /**

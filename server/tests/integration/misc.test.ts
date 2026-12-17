@@ -1,6 +1,6 @@
 /**
  * Miscellaneous integration tests.
- * Covers MISC-001, 002, 004, 007, 008, 009 to 014.
+ * Covers MISC-001, 002, 004, 007, 008, 009 to 016.
  */
 import { buildApp } from '../../src/bootstrap';
 import { authCookie } from '../helpers/auth';
@@ -202,5 +202,28 @@ describe('Request body ceiling', () => {
       .set('Content-Type', 'application/json')
       .send({ payload: 'x'.repeat(TOUR_WRITE_MAX_BYTES + 1) });
     expect(huge.status).toBe(413);
+  });
+
+  // A tour planned in a list itself (LIB-03) is the planner's same payload, so
+  // its create takes the tour ceiling; saving a trip's tour into a list sends
+  // its ids only and keeps 100kb.
+  it('MISC-016: a tour planned in a list over 100kb reaches the router, a tour saved into a list keeps 100kb', async () => {
+    const planned = await request(app)
+      .post('/api/addons/collections/3/tours/planned')
+      .set('Content-Type', 'application/json')
+      .send({ name: 'x'.repeat(300 * 1024) });
+    expect(planned.status).not.toBe(413);
+
+    const huge = await request(app)
+      .post('/api/addons/collections/3/tours/planned')
+      .set('Content-Type', 'application/json')
+      .send({ name: 'x'.repeat(TOUR_WRITE_MAX_BYTES + 1) });
+    expect(huge.status).toBe(413);
+
+    const saved = await request(app)
+      .post('/api/addons/collections/3/tours')
+      .set('Content-Type', 'application/json')
+      .send({ name: 'x'.repeat(200 * 1024) });
+    expect(saved.status).toBe(413);
   });
 });

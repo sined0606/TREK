@@ -2,6 +2,7 @@ import { tourGpxImportFieldsSchema } from './tour-gpx-import.schema';
 import {
   BIKE_PROFILES,
   HIKING_PREFERENCE_KEYS,
+  hikeLimitOf,
   hikingPreferencesOf,
   MAX_PADDLE_SPEED_KMH,
   MAX_PLANNED_TOUR_DURATION_MINUTES,
@@ -11,15 +12,19 @@ import {
   RUN_PROFILES,
   stationKeySchema,
   tourCopyRequestSchema,
+  tourCreateFieldsSchema,
   tourCreateRequestSchema,
   tourDescriptionSchema,
   tourListItemSchema,
   tourMaxHikingDifficultySchema,
   tourNameSchema,
   tourWebsiteSchema,
+  type TourCreateInput,
+  type TourCreateRequest,
 } from './tours.schema';
 
-import { describe, expect, it } from 'vitest';
+import { describe, expect, expectTypeOf, it } from 'vitest';
+import type { z } from 'zod';
 
 const baseRequest = {
   name: 'Ridge walk',
@@ -40,6 +45,19 @@ describe('Tours maximum hiking difficulty', () => {
 
   it('keeps a drawn tour from saving without one', () => {
     expect(() => tourCreateRequestSchema.parse({ ...baseRequest, max_hiking_difficulty: null })).toThrow();
+  });
+
+  it('keeps a hike its limit or T2, and no other type any', () => {
+    expect(hikeLimitOf({ tour_type: 'hike' })).toBe(2);
+    expect(hikeLimitOf({ tour_type: 'hike', max_hiking_difficulty: 5 })).toBe(5);
+    expect(hikeLimitOf({ tour_type: 'kayak', max_hiking_difficulty: 3 })).toBeNull();
+  });
+
+  it('sends a write as its fields, and reads it back checked with its limit always said', () => {
+    expectTypeOf<TourCreateInput>().toEqualTypeOf<z.input<typeof tourCreateFieldsSchema>>();
+    expectTypeOf<TourCreateRequest>().branded.toEqualTypeOf<
+      Omit<z.output<typeof tourCreateFieldsSchema>, 'max_hiking_difficulty'> & { max_hiking_difficulty: number | null }
+    >();
   });
 
   it('lets a GPX-imported tour carry none', () => {

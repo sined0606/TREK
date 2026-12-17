@@ -541,109 +541,143 @@ const enrichedRoutePointSchema = z.tuple([
   z.number().finite(),
 ]);
 
-export const tourCreateRequestSchema = z
-  .object({
-    name: tourNameSchema,
-    tour_type: plannableTourTypeSchema.default('hike'),
-    route_geometry: z.array(enrichedRoutePointSchema).min(2),
-    waypoints: z.array(tourWaypointSchema).min(2),
-    /** A hike's routing limit (2 when left out); a paddle tour has none. */
-    max_hiking_difficulty: tourMaxHikingDifficultySchema.nullable().optional(),
-    /** MF-08, a hike's only: what it asks the router for besides its limit. */
-    hiking_preferences: hikingPreferencesSchema.nullable().optional(),
-    /** BIK-01, a bike tour's only, and its one requirement. */
-    bike_profile: bikeProfileSchema.nullable().optional(),
-    /** RUN-01, a run's only, and its one requirement. */
-    run_profile: runProfileSchema.nullable().optional(),
-    /** RUN-01, a run's only: the pace it is planned at, seconds per km; null while none is entered. */
-    run_pace_seconds_per_km: runPaceSecondsPerKmSchema.nullable().optional(),
-    /** SKI-02, a ski tour's only, and its one requirement: the discipline, for cross-country the technique too. */
-    ski_discipline: skiDisciplineSchema.nullable().optional(),
-    ski_technique: skiTechniqueSchema.nullable().optional(),
-    /** A ski tour's only: what the piste router was asked for (the server keeps what its discipline reads). */
-    ski_options: skiRouteOptionsSchema.nullable().optional(),
-    /** A ski tour's only: the piste data build its legs were planned on, so newer data can be offered later. */
-    ski_route_build: skiRouteBuildSchema.nullable().optional(),
-    /** A ski tour's only: the legs the piste router planned, by the index of the point each starts at. */
-    ski_planned_legs: skiPlannedLegsSchema.nullable().optional(),
-    boat_type: paddleBoatTypeSchema.nullable().optional(),
-    water_context: paddleWaterContextSchema.nullable().optional(),
-    paddle_speed_kmh: paddleSpeedKmhSchema.nullable().optional(),
-    portage_speed_kmh: portageSpeedKmhSchema.nullable().optional(),
-    paddle_lake_style: paddleLakeStyleSchema.nullable().optional(),
-    duration_seconds: z.number().finite().nonnegative().nullable().optional(),
-    planned_duration_minutes: plannedTourDurationMinutesSchema.optional(),
-    break_additional_minutes: plannedTourDurationMinutesSchema.optional(),
-    description: tourDescriptionSchema,
-    website: tourWebsiteSchema.nullable().optional(),
-    /**
-     * Creating only: the import of this trip the tour was planned from. It is
-     * where the tour came from, so an edit later neither sets nor changes it.
-     */
-    derived_from_place_id: z.number().int().positive().nullable().optional(),
-    /** P2C-03, editing only: the revision the draft was opened at. A create ignores it. */
-    expected_revision: expectedTourRevisionSchema,
-  })
-  .superRefine((value, ctx) => {
-    if (
-      value.planned_duration_minutes == null &&
-      value.duration_seconds != null &&
-      value.break_additional_minutes != null &&
-      Math.round(value.duration_seconds / 60) + value.break_additional_minutes >
-        maxTourMinutesFor(tourStageCountOf(value.waypoints))
-    ) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ['break_additional_minutes'],
-        message: plannedTimeLimitMessage(tourStageCountOf(value.waypoints)),
-      });
-    }
-    tourTypeIssues(value).forEach((issue) => ctx.addIssue({ code: z.ZodIssueCode.custom, ...issue }));
-    tourStageIssues(value.waypoints).forEach((issue) => ctx.addIssue({ code: z.ZodIssueCode.custom, ...issue }));
-    value.waypoints.forEach((point, index) => {
-      const leg = point.fixed_leg;
-      const next = value.waypoints[index + 1];
-      if (leg) {
-        const first = leg.geometry[0];
-        const last = leg.geometry[leg.geometry.length - 1];
-        const joins =
-          !!next &&
-          !!first &&
-          !!last &&
-          fixedLegGapM(first, [point.lat, point.lng]) <= TOUR_FIXED_LEG_END_TOLERANCE_M &&
-          fixedLegGapM(last, [next.lat, next.lng]) <= TOUR_FIXED_LEG_END_TOLERANCE_M;
-        if (!joins) {
-          ctx.addIssue({
-            code: z.ZodIssueCode.custom,
-            path: ['waypoints', index, 'fixed_leg'],
-            message: `Waypoint ${index}'s fixed leg must run from it to the next waypoint`,
-          });
-        }
-        if (leg.kind === 'ferry' && !crossingsInOrder(leg.crossings, leg.geometry.length)) {
-          ctx.addIssue({
-            code: z.ZodIssueCode.custom,
-            path: ['waypoints', index, 'fixed_leg', 'crossings'],
-            message:
-              'a crossing runs between two points of its leg, the first before the second, after the one before it',
-          });
-        }
-      }
-      const expectedRole: TourWaypointRole =
-        index === 0 ? 'start' : index === value.waypoints.length - 1 ? 'end' : 'via';
-      if (point.sequence !== index || point.role !== expectedRole) {
+/**
+ * The fields of a tour write as the planner sends them, before the checks
+ * across them. A trip's tour create and edit and a tour planned in a
+ * collection (LIB-03) are each built from it with tourWriteIssues and
+ * hikeLimitOf; it holds no refinement itself, since Zod refuses to omit a
+ * field from an object that does.
+ */
+export const tourCreateFieldsSchema = z.object({
+  name: tourNameSchema,
+  tour_type: plannableTourTypeSchema.default('hike'),
+  route_geometry: z.array(enrichedRoutePointSchema).min(2),
+  waypoints: z.array(tourWaypointSchema).min(2),
+  /** A hike's routing limit (2 when left out); a paddle tour has none. */
+  max_hiking_difficulty: tourMaxHikingDifficultySchema.nullable().optional(),
+  /** MF-08, a hike's only: what it asks the router for besides its limit. */
+  hiking_preferences: hikingPreferencesSchema.nullable().optional(),
+  /** BIK-01, a bike tour's only, and its one requirement. */
+  bike_profile: bikeProfileSchema.nullable().optional(),
+  /** RUN-01, a run's only, and its one requirement. */
+  run_profile: runProfileSchema.nullable().optional(),
+  /** RUN-01, a run's only: the pace it is planned at, seconds per km; null while none is entered. */
+  run_pace_seconds_per_km: runPaceSecondsPerKmSchema.nullable().optional(),
+  /** SKI-02, a ski tour's only, and its one requirement: the discipline, for cross-country the technique too. */
+  ski_discipline: skiDisciplineSchema.nullable().optional(),
+  ski_technique: skiTechniqueSchema.nullable().optional(),
+  /** A ski tour's only: what the piste router was asked for (the server keeps what its discipline reads). */
+  ski_options: skiRouteOptionsSchema.nullable().optional(),
+  /** A ski tour's only: the piste data build its legs were planned on, so newer data can be offered later. */
+  ski_route_build: skiRouteBuildSchema.nullable().optional(),
+  /** A ski tour's only: the legs the piste router planned, by the index of the point each starts at. */
+  ski_planned_legs: skiPlannedLegsSchema.nullable().optional(),
+  boat_type: paddleBoatTypeSchema.nullable().optional(),
+  water_context: paddleWaterContextSchema.nullable().optional(),
+  paddle_speed_kmh: paddleSpeedKmhSchema.nullable().optional(),
+  portage_speed_kmh: portageSpeedKmhSchema.nullable().optional(),
+  paddle_lake_style: paddleLakeStyleSchema.nullable().optional(),
+  duration_seconds: z.number().finite().nonnegative().nullable().optional(),
+  planned_duration_minutes: plannedTourDurationMinutesSchema.optional(),
+  break_additional_minutes: plannedTourDurationMinutesSchema.optional(),
+  description: tourDescriptionSchema,
+  website: tourWebsiteSchema.nullable().optional(),
+  /**
+   * Creating only: the import of this trip the tour was planned from. It is
+   * where the tour came from, so an edit later neither sets nor changes it.
+   */
+  derived_from_place_id: z.number().int().positive().nullable().optional(),
+  /** P2C-03, editing only: the revision the draft was opened at. A create ignores it. */
+  expected_revision: expectedTourRevisionSchema,
+});
+
+/**
+ * What the checks across a tour write's fields read of it: what belongs to its
+ * type, its times and its points. Read structurally, so a schema built from
+ * tourCreateFieldsSchema without some of its other fields is checked alike.
+ */
+type TourWriteFields = Omit<Parameters<typeof tourTypeIssues>[0], 'waypoints'> & {
+  planned_duration_minutes?: number | null;
+  break_additional_minutes?: number | null;
+  waypoints: readonly TourWaypoint[];
+};
+
+/**
+ * The checks a tour write passes across its fields: its walking time and
+ * breaks within a day (a day a stage), what belongs to its type, where its
+ * stages end, every fixed leg running from its waypoint to the next with a
+ * ferry's crossings in order, and its waypoints in route order from start to end.
+ */
+export function tourWriteIssues(value: TourWriteFields, ctx: z.RefinementCtx): void {
+  if (
+    value.planned_duration_minutes == null &&
+    value.duration_seconds != null &&
+    value.break_additional_minutes != null &&
+    Math.round(value.duration_seconds / 60) + value.break_additional_minutes >
+      maxTourMinutesFor(tourStageCountOf(value.waypoints))
+  ) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['break_additional_minutes'],
+      message: plannedTimeLimitMessage(tourStageCountOf(value.waypoints)),
+    });
+  }
+  tourTypeIssues(value).forEach((issue) => ctx.addIssue({ code: z.ZodIssueCode.custom, ...issue }));
+  tourStageIssues(value.waypoints).forEach((issue) => ctx.addIssue({ code: z.ZodIssueCode.custom, ...issue }));
+  value.waypoints.forEach((point, index) => {
+    const leg = point.fixed_leg;
+    const next = value.waypoints[index + 1];
+    if (leg) {
+      const first = leg.geometry[0];
+      const last = leg.geometry[leg.geometry.length - 1];
+      const joins =
+        !!next &&
+        !!first &&
+        !!last &&
+        fixedLegGapM(first, [point.lat, point.lng]) <= TOUR_FIXED_LEG_END_TOLERANCE_M &&
+        fixedLegGapM(last, [next.lat, next.lng]) <= TOUR_FIXED_LEG_END_TOLERANCE_M;
+      if (!joins) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
-          path: ['waypoints', index],
-          message: `Waypoint ${index} must be ${expectedRole} with sequence ${index}`,
+          path: ['waypoints', index, 'fixed_leg'],
+          message: `Waypoint ${index}'s fixed leg must run from it to the next waypoint`,
         });
       }
-    });
-  })
-  // A hike left without a limit is routed at T2, as before the field could be null.
-  .transform((value) => ({
-    ...value,
-    max_hiking_difficulty: value.tour_type === 'hike' ? (value.max_hiking_difficulty ?? 2) : null,
-  }));
+      if (leg.kind === 'ferry' && !crossingsInOrder(leg.crossings, leg.geometry.length)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['waypoints', index, 'fixed_leg', 'crossings'],
+          message:
+            'a crossing runs between two points of its leg, the first before the second, after the one before it',
+        });
+      }
+    }
+    const expectedRole: TourWaypointRole = index === 0 ? 'start' : index === value.waypoints.length - 1 ? 'end' : 'via';
+    if (point.sequence !== index || point.role !== expectedRole) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['waypoints', index],
+        message: `Waypoint ${index} must be ${expectedRole} with sequence ${index}`,
+      });
+    }
+  });
+}
+
+/**
+ * The hiking limit a checked tour write keeps: a hike left without one is
+ * routed at T2, as before the field could be null; any other type has none.
+ * Each schema spreads it in itself, so its inferred type stays one plain object.
+ */
+export function hikeLimitOf(value: {
+  tour_type: PlannableTourType;
+  max_hiking_difficulty?: number | null;
+}): number | null {
+  return value.tour_type === 'hike' ? (value.max_hiking_difficulty ?? 2) : null;
+}
+
+export const tourCreateRequestSchema = tourCreateFieldsSchema
+  .superRefine(tourWriteIssues)
+  .transform((value) => ({ ...value, max_hiking_difficulty: hikeLimitOf(value) }));
 export type TourCreateRequest = z.infer<typeof tourCreateRequestSchema>;
 /** What a client sends: the fields the server fills in may be left out. */
 export type TourCreateInput = z.input<typeof tourCreateRequestSchema>;

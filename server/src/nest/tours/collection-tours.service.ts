@@ -10,6 +10,7 @@ import { PermissionsService } from '../permissions/permissions.service';
 import { TripAccessService } from '../trip-membership/trip-access.service';
 import { TripMembershipService } from '../trip-membership/trip-membership.service';
 import {
+  keptTourAsDetail,
   keptTourCopySource,
   keptTourItem,
   keptTourLine,
@@ -17,6 +18,7 @@ import {
   keptTourOrigin,
   keptTourPoints,
   keptTourSnapshot,
+  plannedTourSnapshot,
 } from './collection-tours.helpers';
 import { copyStart } from './tour-copy.helpers';
 import { ToursService } from './tours.service';
@@ -26,6 +28,7 @@ import type {
   CollectionTourDetailResponse,
   CollectionTourListResponse,
   CollectionTourMapResponse,
+  CollectionTourPlanRequest,
   CollectionTourSaveRequest,
   CollectionTourSaveResponse,
   CollectionTourTakeOverRequest,
@@ -116,6 +119,28 @@ export class CollectionToursService implements KeptTourCopyPort {
     });
     await this.collections.notifyCollectionUsers(collectionId, socketId);
     return { tour: keptTourItem(await this.found(collectionId, id)) };
+  }
+
+  /**
+   * Keeps a tour planned in the list itself, which comes from no trip: the
+   * planner's payload checked as a trip tour write is, then kept as the
+   * snapshot a tour saved from a trip is, and answered as the planner reads
+   * a saved tour.
+   */
+  async createPlanned(
+    userId: number,
+    collectionId: number,
+    body: CollectionTourPlanRequest,
+    socketId?: string,
+  ): Promise<TourCreateResponse> {
+    await this.assertCollectionsOn();
+    await this.collections.assertCanEdit(userId, collectionId);
+    const write = await this.tours.routeWrite(body);
+    const id = await this.uow.transactional(() =>
+      this.kept.insertSnapshot(plannedTourSnapshot(write, { collectionId, userId })),
+    );
+    await this.collections.notifyCollectionUsers(collectionId, socketId);
+    return keptTourAsDetail(await this.found(collectionId, id));
   }
 
   /** Removes a kept tour from its collection; like a saved place, only its owner or an admin of it may. */

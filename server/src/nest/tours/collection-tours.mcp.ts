@@ -50,7 +50,7 @@ export class CollectionToursMcp {
   @Tool({
     name: 'list_collection_tours',
     description:
-      "List the whole tours kept in a collection (a saved-places list), the newest first: name, type, distance in km, ascent and descent in metres, the planned times, how many control points it keeps, whether it has a line, the trip and tour it was saved from and who saved it. Each is an independent snapshot; later changes to the tour it came from do not reach it. Values a tour does not have stay null. Each kept tour is also a place of the collection, positioned at its start: its id is that place's id, the tour_place_id the collection's places carry.",
+      "List the whole tours kept in a collection (a saved-places list), the newest first: name, type, distance in km, ascent and descent in metres, the planned times, how many control points it keeps, whether it has a line, the trip and tour it was saved from (null for a tour planned in the collection itself) and who saved it. Each is an independent snapshot; later changes to the tour it came from do not reach it. Values a tour does not have stay null. Each kept tour is also a place of the collection, positioned at its start: its id is that place's id, the tour_place_id the collection's places carry.",
     inputSchema: { collection_id: idSchema.describe('The collection to read') },
     annotations: TOOL_ANNOTATIONS_READONLY,
     when: keptToursOn,
@@ -63,7 +63,7 @@ export class CollectionToursMcp {
   @Tool({
     name: 'get_collection_tour',
     description:
-      'One tour kept in a collection, with what taking it into a trip asks about: its facts, its line thinned to at most 400 points, its control points in order with their roles (start, via, end), names and whether they only shape the route, and every trip the user can open with can_add saying whether they may add a tour to it.',
+      'One tour kept in a collection, with what taking it into a trip asks about: its facts as list_collection_tours gives them (no trip and tour it was saved from for a tour planned in the collection itself), its line thinned to at most 400 points, its control points in order with their roles (start, via, end), names and whether they only shape the route, and every trip the user can open with can_add saying whether they may add a tour to it.',
     inputSchema: {
       collection_id: idSchema.describe('The collection the tour is kept in'),
       collection_tour_id: idSchema.describe('The kept tour, as list_collection_tours gives it'),
@@ -99,7 +99,7 @@ export class CollectionToursMcp {
   @Tool({
     name: 'take_over_collection_tour',
     description:
-      'Make a new, independent tour of a trip from a tour kept in a collection. include_waypoints must be said: true brings its control points along in their order with their roles, false keeps only its line as saved and adds no points (a kept tour without a line needs its points). It gets no days and no new places, remembers the trip and tour it was first saved from, and neither the collection nor the tour it came from changes. Needs place_edit on the trip.',
+      'Make a new, independent tour of a trip from a tour kept in a collection. include_waypoints must be said: true brings its control points along in their order with their roles, false keeps only its line as saved and adds no points (a kept tour without a line needs its points). It gets no days and no new places, remembers the trip and tour it was first saved from (a tour planned in the collection itself came from none), and neither the collection nor the tour it came from changes. Needs place_edit on the trip.',
     inputSchema: {
       tripId: idSchema.describe('The trip to add the tour to'),
       collection_id: takeOver.collection_id,
