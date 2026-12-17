@@ -51,13 +51,9 @@ const PASSING: ReadonlySet<string> = new Set([
   'disabled',
 ]);
 
-function keyOf(
-  tripId: number | string,
-  legs: ReadonlyArray<{ from: SkiRoutePoint; to: SkiRoutePoint }>,
-  ask: SkiRouteAsk
-): string {
+function keyOf(legs: ReadonlyArray<{ from: SkiRoutePoint; to: SkiRoutePoint }>, ask: SkiRouteAsk): string {
   const points = legs.map(({ from, to }) => [from.lat, from.lng, to.lat, to.lng].map((v) => v.toFixed(6)).join(','));
-  return [tripId, ask.discipline, ask.technique ?? '', JSON.stringify(ask.options), ...points].join('|');
+  return [ask.discipline, ask.technique ?? '', JSON.stringify(ask.options), ...points].join('|');
 }
 
 function remember(key: string, answer: SkiPlanAnswer): void {
@@ -90,12 +86,11 @@ function merged(answers: SkiRouteResponse[]): SkiPlanAnswer {
  */
 export const skiRouteRepo = {
   async plan(
-    tripId: number | string,
     legs: ReadonlyArray<{ from: SkiRoutePoint; to: SkiRoutePoint }>,
     ask: SkiRouteAsk,
     signal?: AbortSignal
   ): Promise<SkiPlanAnswer> {
-    const key = keyOf(tripId, legs, ask);
+    const key = keyOf(legs, ask);
     const known = remembered.get(key);
     if (known) return known;
     if (isEffectivelyOffline()) {
@@ -115,7 +110,6 @@ export const skiRouteRepo = {
     const answers = await Promise.all(
       batches.map((batch) =>
         skiRouteApi.plan(
-          tripId,
           { legs: batch, discipline: ask.discipline, technique: ask.technique, options: ask.options },
           signal
         )

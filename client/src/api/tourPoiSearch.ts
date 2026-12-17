@@ -10,8 +10,6 @@ import apiClient from './client';
 const POI_SEARCH_TIMEOUT_MS = 75_000;
 
 export const tourPoiSearchApi = {
-  search: (tripId: number | string, body: TourPoiSearchRequest, signal?: AbortSignal): Promise<TourPoiSearchResponse> =>
-    apiClient
-      .post(`/trips/${tripId}/tours/poi-search`, body, { signal, timeout: POI_SEARCH_TIMEOUT_MS })
-      .then((r) => r.data),
+  search: (body: TourPoiSearchRequest, signal?: AbortSignal): Promise<TourPoiSearchResponse> =>
+    apiClient.post('/tours/poi-search', body, { signal, timeout: POI_SEARCH_TIMEOUT_MS }).then((r) => r.data),
 };

@@ -63,7 +63,6 @@ function mostlyOf(rows: readonly FacetRow[]): FacetRow | null {
  * (RUN-02) is read the same way, its line matched as a run on foot.
  */
 export function useHikeWays(input: {
-  tripId: number | string;
   /** The tour's own line, or null while there is none. */
   route: [number, number][] | null;
   /** False while the line is being planned anew: the card stays, and waits for the new one. */
@@ -71,14 +70,14 @@ export function useHikeWays(input: {
   /** How the line is matched to the ways: on foot for a hike, as a run for a run. */
   matching?: 'foot' | 'run';
 }): HikeWays {
-  const { tripId, route, current = true, matching = 'foot' } = input;
+  const { route, current = true, matching = 'foot' } = input;
   const available = !!route && route.length >= 2;
   const [shown, setShown] = useState(false);
   const [facet, setFacet] = useState<HikeFacet>('sac');
   const [picked, setPicked] = useState<string | null>(null);
   const on = available && shown;
   const line = current ? route : null;
-  const state = useRouteWays({ tripId, active: on, route: line, matching, withGrades: true });
+  const state = useRouteWays({ active: on, route: line, matching, withGrades: true });
   const { ways, grades } = state;
   const spec = HIKE_FACETS[facet];
   const strays = useMemo(() => (ways && line ? straysFrom(ways, line) : NO_STRAYS), [ways, line]);

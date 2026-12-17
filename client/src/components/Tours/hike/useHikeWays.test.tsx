@@ -63,7 +63,7 @@ const READY: RouteWaysState = {
 
 function shownHook(state: RouteWaysState, route: [number, number][] | null = ROUTE) {
   hook.state = state;
-  const view = renderHook((props: { route: [number, number][] | null }) => useHikeWays({ tripId: 5, ...props }), {
+  const view = renderHook((props: { route: [number, number][] | null }) => useHikeWays({ ...props }), {
     initialProps: { route },
   });
   act(() => view.result.current.toggle());
@@ -80,7 +80,7 @@ beforeEach(() => {
 describe('useHikeWays (MAP-03, MAP-04)', () => {
   it('FE-HIKE-WAYS-HOOK-001: without a line of two points there is nothing to read and nothing is asked', () => {
     for (const route of [null, ROUTE.slice(0, 1)]) {
-      const { result } = renderHook(() => useHikeWays({ tripId: 5, route }));
+      const { result } = renderHook(() => useHikeWays({ route }));
       expect(result.current.available).toBe(false);
       expect(result.current.status).toBe('off');
       expect(hook.input).toMatchObject({ active: false });
@@ -88,9 +88,9 @@ describe('useHikeWays (MAP-03, MAP-04)', () => {
   });
 
   it('FE-HIKE-WAYS-HOOK-002: off until switched on, then asks for the ways on foot with what OpenStreetMap records', () => {
-    const { result } = renderHook(() => useHikeWays({ tripId: 5, route: ROUTE }));
+    const { result } = renderHook(() => useHikeWays({ route: ROUTE }));
     expect(result.current).toMatchObject({ available: true, shown: false, status: 'off', facet: 'sac', rows: [] });
-    expect(hook.input).toMatchObject({ tripId: 5, active: false, route: ROUTE, matching: 'foot', withGrades: true });
+    expect(hook.input).toMatchObject({ active: false, route: ROUTE, matching: 'foot', withGrades: true });
     hook.state = { status: 'loading', ways: null, grades: null };
     act(() => result.current.toggle());
     expect(result.current.shown).toBe(true);
@@ -182,7 +182,7 @@ describe('useHikeWays (MAP-03, MAP-04)', () => {
 
   it('FE-HIKE-WAYS-HOOK-008: while the line is planned anew the card waits for it and reads nothing of the old one', () => {
     hook.state = READY;
-    const { result } = renderHook(() => useHikeWays({ tripId: 5, route: ROUTE, current: false }));
+    const { result } = renderHook(() => useHikeWays({ route: ROUTE, current: false }));
     act(() => result.current.toggle());
     expect(result.current.available).toBe(true);
     expect(result.current.status).toBe('loading');
@@ -231,7 +231,7 @@ describe('useHikeWays (MAP-03, MAP-04)', () => {
 
   it('FE-HIKE-WAYS-HOOK-012: a run is read the same way, matched as a run, and hands the router answer on once read (RUN-02)', () => {
     hook.state = READY;
-    const { result } = renderHook(() => useHikeWays({ tripId: 5, route: ROUTE, matching: 'run' }));
+    const { result } = renderHook(() => useHikeWays({ route: ROUTE, matching: 'run' }));
     expect(result.current.routeWays).toBeNull();
     act(() => result.current.toggle());
     expect(hook.input).toMatchObject({ active: true, matching: 'run', withGrades: true });

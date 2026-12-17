@@ -114,7 +114,7 @@ describe('useTourPlanner route tools', () => {
     draftStore.clear();
     routeWalkingTour.mockReset().mockResolvedValue(routed);
     routeCityWalk.mockReset().mockResolvedValue(routed);
-    paddlePlan.mockReset().mockImplementation(async (_trip: number, legs: LegAsked[]) => onWater(legs));
+    paddlePlan.mockReset().mockImplementation(async (legs: LegAsked[]) => onWater(legs));
     paddleForget.mockReset();
     enrichTourElevations.mockReset().mockResolvedValue(enriched);
     createTour.mockReset();
@@ -281,7 +281,6 @@ describe('useTourPlanner route tools', () => {
       });
       expect(routeWalkingTour).not.toHaveBeenCalled();
       expect(paddlePlan).toHaveBeenLastCalledWith(
-        31,
         expect.any(Array),
         { boat: 'kayak', lakeStyle: 'direct' },
         expect.any(AbortSignal)
@@ -492,7 +491,7 @@ describe('useTourPlanner route tools', () => {
       expect(paddlePlan).toHaveBeenCalledTimes(1);
       const [start, end] = result.current.waypoints;
       act(() => result.current.recomputeLeg(must(start).id));
-      expect(paddleForget).toHaveBeenCalledWith(31, start, end, { boat: 'kayak', lakeStyle: 'direct' });
+      expect(paddleForget).toHaveBeenCalledWith(start, end, { boat: 'kayak', lakeStyle: 'direct' });
       await settle();
       expect(paddlePlan).toHaveBeenCalledTimes(2);
       act(() => result.current.recomputeLeg(must(end).id));
@@ -516,7 +515,7 @@ describe('useTourPlanner route tools', () => {
     });
 
     it('keeps a tour with an unplanned leg from being saved, and says it per leg', async () => {
-      paddlePlan.mockImplementation(async (_trip: number, legs: LegAsked[]) =>
+      paddlePlan.mockImplementation(async (legs: LegAsked[]) =>
         legs.map(() => ({ status: 'failed', code: 'not_on_water', at: { lat: 48.01, lng: 11.02 } }))
       );
       const { result } = plannerWith([
@@ -538,7 +537,7 @@ describe('useTourPlanner route tools', () => {
     });
 
     it('sets the portage and the lock the router found as points of their own, and they go when their leg changes', async () => {
-      paddlePlan.mockImplementation(async (_trip: number, legs: LegAsked[]) =>
+      paddlePlan.mockImplementation(async (legs: LegAsked[]) =>
         legs.map(({ from, to }) => {
           const mid = (a: number, b: number, t: number) => a + (b - a) * t;
           const at = (t: number): [number, number] => [mid(from.lat, to.lat, t), mid(from.lng, to.lng, t)];

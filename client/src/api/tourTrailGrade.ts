@@ -9,12 +9,6 @@ import apiClient from './client';
 const TRAIL_GRADE_TIMEOUT_MS = 60_000;
 
 export const tourTrailGradeApi = {
-  grades: (
-    tripId: number | string,
-    body: TourTrailGradeRequest,
-    signal?: AbortSignal
-  ): Promise<TourTrailGradeResponse> =>
-    apiClient
-      .post(`/trips/${tripId}/tours/trail-grades`, body, { signal, timeout: TRAIL_GRADE_TIMEOUT_MS })
-      .then((r) => r.data),
+  grades: (body: TourTrailGradeRequest, signal?: AbortSignal): Promise<TourTrailGradeResponse> =>
+    apiClient.post('/tours/trail-grades', body, { signal, timeout: TRAIL_GRADE_TIMEOUT_MS }).then((r) => r.data),
 };

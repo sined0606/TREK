@@ -21,9 +21,11 @@ vi.mock('../sync/networkMode', () => ({ isEffectivelyOffline: vi.fn(() => false)
 vi.mock('../api/skiRoute', () => ({ skiRouteApi: { plan: vi.fn() } }));
 
 const ALPINE: SkiRouteAsk = { discipline: 'alpine', technique: null, options: {} };
-const A = { lat: 47.1, lng: 11.1 };
-const B = { lat: 47.11, lng: 11.12 };
-const C = { lat: 47.12, lng: 11.14 };
+// The memory of planned requests lives as long as the module, so every test plans on points of its own.
+let A = { lat: 47.1, lng: 11.1 };
+let B = { lat: 47.11, lng: 11.12 };
+let C = { lat: 47.12, lng: 11.14 };
+let tests = 0;
 
 /** A planned leg: one easy run straight from one point to the next. */
 function okLeg(from: SkiRoutePoint, to: SkiRoutePoint): SkiRouteLeg {
@@ -74,12 +76,16 @@ function response(legs: SkiRouteLeg[], extra: Partial<SkiRouteResponse> = {}): S
 }
 
 function answerAll() {
-  vi.mocked(skiRouteApi.plan).mockImplementation(async (_tripId, request) =>
+  vi.mocked(skiRouteApi.plan).mockImplementation(async (request) =>
     response(request.legs.map(({ from, to }) => okLeg(from, to)))
   );
 }
 
 beforeEach(() => {
+  tests += 1;
+  A = { lat: 47.1, lng: 11.1 + tests * 0.01 };
+  B = { lat: 47.11, lng: 11.12 + tests * 0.01 };
+  C = { lat: 47.12, lng: 11.14 + tests * 0.01 };
   vi.mocked(isEffectivelyOffline).mockReturnValue(false);
   vi.mocked(skiRouteApi.plan).mockReset();
   answerAll();
@@ -88,7 +94,6 @@ beforeEach(() => {
 describe('skiRouteRepo (SKI-02)', () => {
   it('FE-REPO-SKIROUTE-001: asks for the legs of a tour in one request and hands on the build, areas and colours', async () => {
     const answer = await skiRouteRepo.plan(
-      201,
       [
         { from: A, to: B },
         { from: B, to: C },
@@ -96,7 +101,7 @@ describe('skiRouteRepo (SKI-02)', () => {
       { discipline: 'cross_country', technique: 'skating', options: { lit_only: true } }
     );
     expect(skiRouteApi.plan).toHaveBeenCalledTimes(1);
-    expect(vi.mocked(skiRouteApi.plan).mock.calls[0]?.[1]).toEqual({
+    expect(vi.mocked(skiRouteApi.plan).mock.calls[0]?.[0]).toEqual({
       legs: [
         { from: A, to: B },
         { from: B, to: C },
@@ -112,10 +117,10 @@ describe('skiRouteRepo (SKI-02)', () => {
   });
 
   it('FE-REPO-SKIROUTE-002: the same request again comes from memory, another option asks again', async () => {
-    await skiRouteRepo.plan(202, [{ from: A, to: B }], ALPINE);
-    await skiRouteRepo.plan(202, [{ from: A, to: B }], ALPINE);
+    await skiRouteRepo.plan([{ from: A, to: B }], ALPINE);
+    await skiRouteRepo.plan([{ from: A, to: B }], ALPINE);
     expect(skiRouteApi.plan).toHaveBeenCalledTimes(1);
-    await skiRouteRepo.plan(202, [{ from: A, to: B }], { ...ALPINE, options: { pace: 'sporty' } });
+    await skiRouteRepo.plan([{ from: A, to: B }], { ...ALPINE, options: { pace: 'sporty' } });
     expect(skiRouteApi.plan).toHaveBeenCalledTimes(2);
   });
 
@@ -123,16 +128,16 @@ describe('skiRouteRepo (SKI-02)', () => {
     vi.mocked(skiRouteApi.plan).mockResolvedValueOnce(
       response([{ status: 'failed', code: 'loading', at: null, hint: null, detail: null }], { build: null })
     );
-    const first = await skiRouteRepo.plan(203, [{ from: A, to: B }], ALPINE);
+    const first = await skiRouteRepo.plan([{ from: A, to: B }], ALPINE);
     expect(first.legs[0]).toMatchObject({ status: 'failed', code: 'loading' });
-    const again = await skiRouteRepo.plan(203, [{ from: A, to: B }], ALPINE);
+    const again = await skiRouteRepo.plan([{ from: A, to: B }], ALPINE);
     expect(again.legs[0]?.status).toBe('ok');
     expect(skiRouteApi.plan).toHaveBeenCalledTimes(2);
   });
 
   it('FE-REPO-SKIROUTE-004: offline every leg comes back failed as offline and nothing is sent', async () => {
     vi.mocked(isEffectivelyOffline).mockReturnValue(true);
-    const answer = await skiRouteRepo.plan(204, [{ from: A, to: B }], ALPINE);
+    const answer = await skiRouteRepo.plan([{ from: A, to: B }], ALPINE);
     expect(answer.legs).toEqual([{ status: 'failed', code: 'offline', at: null, hint: null, detail: null }]);
     expect(answer.build).toBeNull();
     expect(answer.attribution).toBeNull();
@@ -140,7 +145,7 @@ describe('skiRouteRepo (SKI-02)', () => {
   });
 
   it('FE-REPO-SKIROUTE-005: more legs than one request takes go in batches, merged in order, a stale copy said so', async () => {
-    vi.mocked(skiRouteApi.plan).mockImplementation(async (_tripId, request) => {
+    vi.mocked(skiRouteApi.plan).mockImplementation(async (request) => {
       const legs = request.legs.map(({ from, to }) => okLeg(from, to));
       return response(legs, { stale: legs.length < MAX_SKI_ROUTE_LEGS, area_names: [`Area ${legs.length}`] });
     });
@@ -148,7 +153,7 @@ describe('skiRouteRepo (SKI-02)', () => {
       from: { lat: 47 + index * 0.001, lng: 11 },
       to: { lat: 47 + (index + 1) * 0.001, lng: 11 },
     }));
-    const answer = await skiRouteRepo.plan(205, many, ALPINE);
+    const answer = await skiRouteRepo.plan(many, ALPINE);
     expect(skiRouteApi.plan).toHaveBeenCalledTimes(2);
     expect(answer.legs).toHaveLength(MAX_SKI_ROUTE_LEGS + 2);
     expect(answer.stale).toBe(true);
@@ -159,18 +164,18 @@ describe('skiRouteRepo (SKI-02)', () => {
     vi.mocked(skiRouteApi.plan).mockResolvedValueOnce(
       response([{ status: 'failed', code: 'disabled', at: null, hint: null, detail: null }], { build: null })
     );
-    const off = await skiRouteRepo.plan(206, [{ from: A, to: B }], ALPINE);
+    const off = await skiRouteRepo.plan([{ from: A, to: B }], ALPINE);
     expect(off.legs[0]).toMatchObject({ status: 'failed', code: 'disabled' });
-    const on = await skiRouteRepo.plan(206, [{ from: A, to: B }], ALPINE);
+    const on = await skiRouteRepo.plan([{ from: A, to: B }], ALPINE);
     expect(on.legs[0]?.status).toBe('ok');
     expect(skiRouteApi.plan).toHaveBeenCalledTimes(2);
   });
 
   it('FE-REPO-SKIROUTE-007: a plan on an older copy of the piste data is asked again, a current one comes from memory', async () => {
     vi.mocked(skiRouteApi.plan).mockResolvedValueOnce(response([okLeg(A, B)], { stale: true }));
-    expect((await skiRouteRepo.plan(207, [{ from: A, to: B }], ALPINE)).stale).toBe(true);
-    expect((await skiRouteRepo.plan(207, [{ from: A, to: B }], ALPINE)).stale).toBe(false);
-    await skiRouteRepo.plan(207, [{ from: A, to: B }], ALPINE);
+    expect((await skiRouteRepo.plan([{ from: A, to: B }], ALPINE)).stale).toBe(true);
+    expect((await skiRouteRepo.plan([{ from: A, to: B }], ALPINE)).stale).toBe(false);
+    await skiRouteRepo.plan([{ from: A, to: B }], ALPINE);
     expect(skiRouteApi.plan).toHaveBeenCalledTimes(2);
   });
 });
@@ -182,24 +187,24 @@ async function realApi() {
 }
 
 describe('skiRouteApi', () => {
-  it('FE-API-SKIROUTE-001: posts the legs to the trip and answers the parsed reply', async () => {
+  it('FE-API-SKIROUTE-001: posts the legs and answers the parsed reply', async () => {
     const api = await realApi();
     server.use(
       contractHandler(
         'post',
-        '/api/trips/7/ski/route',
+        '/api/tours/ski/route',
         { request: skiRouteRequestSchema, response: skiRouteResponseSchema },
         ({ body }) => response(body.legs.map(({ from, to }) => okLeg(from, to)))
       )
     );
-    const answer = await api.plan(7, { legs: [{ from: A, to: B }], discipline: 'touring' });
+    const answer = await api.plan({ legs: [{ from: A, to: B }], discipline: 'touring' });
     expect(answer.legs[0]).toMatchObject({ status: 'ok', distance_m: 1500 });
     expect(answer.build).toBe('2026-11-02');
   });
 
   it('FE-API-SKIROUTE-002: an answer off the contract is refused instead of handed on', async () => {
     const api = await realApi();
-    server.use(http.post('/api/trips/7/ski/route', () => HttpResponse.json({ legs: [{ status: 'maybe' }] })));
-    await expect(api.plan(7, { legs: [{ from: A, to: B }], discipline: 'alpine' })).rejects.toThrow();
+    server.use(http.post('/api/tours/ski/route', () => HttpResponse.json({ legs: [{ status: 'maybe' }] })));
+    await expect(api.plan({ legs: [{ from: A, to: B }], discipline: 'alpine' })).rejects.toThrow();
   });
 });

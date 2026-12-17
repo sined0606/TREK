@@ -67,7 +67,7 @@ async function heightsAlong(line: [number, number][]): Promise<[number, number, 
 type Point = { lat: number; lng: number };
 
 /** The piste router's answer for every leg asked: a lift up and a run down, with the graph's heights. */
-async function pisteLegs(_tripId: number, legs: Array<{ from: Point; to: Point }>) {
+async function pisteLegs(legs: Array<{ from: Point; to: Point }>) {
   return {
     legs: legs.map(({ from, to }) => ({
       status: 'ok' as const,
@@ -177,7 +177,6 @@ describe('useTourPlanner, a ski and winter tour (SKI-02)', () => {
     act(() => result.current.ski.change({ discipline: 'alpine', technique: null }));
     await settle();
     expect(planSki).toHaveBeenCalledWith(
-      83,
       [{ from: { lat: 47, lng: 11 }, to: { lat: 47.01, lng: 11.02 } }],
       { discipline: 'alpine', technique: null, options: {} },
       expect.anything()
@@ -204,7 +203,6 @@ describe('useTourPlanner, a ski and winter tour (SKI-02)', () => {
     act(() => result.current.ski.setOption({ pace: 'sporty' }));
     await settle();
     expect(planSki).toHaveBeenLastCalledWith(
-      87,
       expect.anything(),
       { discipline: 'snowboard', technique: null, options: { avoid_lifts: ['drag'], pace: 'sporty' } },
       expect.anything()

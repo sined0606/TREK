@@ -52,7 +52,7 @@ export function TourTypeSections({
     );
   }
   if (tour.tour_type === 'bike') {
-    return <BikeWaysView tripId={place.trip_id} route={route} bikeProfile={tour.bike_profile} active={measured} />;
+    return <BikeWaysView route={route} bikeProfile={tour.bike_profile} active={measured} />;
   }
   if (tour.tour_type === 'kayak') {
     return (

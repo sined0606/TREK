@@ -23,14 +23,12 @@ const ICON = { size: 13, strokeWidth: 2 } as const;
  * as a run, with what a runner reads first in the card's head.
  */
 export function HikeWaysCard({
-  tripId,
   route,
   routeCurrent = true,
   routingLimit,
   matching = 'foot',
   aside,
 }: {
-  tripId: number | string;
   /** The tour's own line, or null while there is none. */
   route: [number, number][] | null;
   /** False while the line is being planned anew. */
@@ -43,7 +41,7 @@ export function HikeWaysCard({
   aside?: (ways: HikeWays) => ReactNode;
 }) {
   const { t } = useTranslation();
-  const ways = useHikeWays({ tripId, route, current: routeCurrent, matching });
+  const ways = useHikeWays({ route, current: routeCurrent, matching });
   if (!ways.available) return null;
   const facets: SegmentedOption<HikeFacet>[] = [
     { value: 'sac', label: t('tours.hike.ways.facet.sac'), icon: <MountainSnow {...ICON} /> },

@@ -14,9 +14,9 @@ import { requireOnline } from './onlineOnly';
  * Offline the dialog says so instead of reading.
  */
 export const tourWalkImportRepo = {
-  async preview(tripId: number | string, url: string, signal?: AbortSignal): Promise<WalkImportPreviewResponse> {
+  async preview(url: string, signal?: AbortSignal): Promise<WalkImportPreviewResponse> {
     requireOnline();
-    return walkImportPreviewResponseSchema.parse(await tourWalkImportApi.preview(tripId, { url }, signal));
+    return walkImportPreviewResponseSchema.parse(await tourWalkImportApi.preview({ url }, signal));
   },
 };
 

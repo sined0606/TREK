@@ -37,7 +37,7 @@ function askableBbox(bounds: FerrataBbox | null): string | null {
  * search changes neither the list nor the ride. `stale` says the map has moved
  * since the routes shown were found.
  */
-export function useHorseRoutes(tripId: number | string) {
+export function useHorseRoutes() {
   const [state, setState] = useState<HorseRoutesState>(IDLE);
   const abortRef = useRef<AbortController | null>(null);
   const view = useTourMapViewportStore((store) => store.bounds);
@@ -55,14 +55,14 @@ export function useHorseRoutes(tripId: number | string) {
     abortRef.current = controller;
     setState((current) => ({ ...current, status: 'loading' }));
     try {
-      const answer = await horseRouteRepo.list(tripId, bbox, controller.signal);
+      const answer = await horseRouteRepo.list(bbox, controller.signal);
       if (controller.signal.aborted) return;
       setState({ status: 'ready', routes: answer.routes, truncated: answer.truncated, searched: bbox });
     } catch (failure) {
       if (controller.signal.aborted) return;
       setState((current) => ({ ...current, status: failure instanceof OnlineOnlyError ? 'offline' : 'failed' }));
     }
-  }, [tripId]);
+  }, []);
 
   const stale = state.searched !== null && view !== null && horseRouteBbox(view) !== state.searched;
   return { ...state, stale, search };

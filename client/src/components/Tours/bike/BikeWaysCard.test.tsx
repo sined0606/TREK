@@ -34,7 +34,6 @@ const WAYS: RouteWays = {
 
 function planner(overrides: Partial<TourPlannerController> = {}) {
   return {
-    tripId: 4,
     mode: { type: 'new-draft' },
     isBike: true,
     bikeProfile: 'touring',
@@ -151,7 +150,7 @@ describe('BikeWaysCard (BIK-01 to BIK-05)', () => {
     hike.unmount();
     show({}, { routeCurrent: false, mode: { type: 'view-gpx' } } as Partial<TourPlannerController>);
     expect(screen.queryByTestId('bike-ways-card')).toBeNull();
-    expect(hook.input).toMatchObject({ tripId: 4, active: false, route: null, matching: 'bike', withGrades: false });
+    expect(hook.input).toMatchObject({ active: false, route: null, matching: 'bike', withGrades: false });
   });
 
   it('FE-TOUR-BIKECARD-009: matches the line as ridden, and asks the trail grades for a mountain bike tour only', () => {

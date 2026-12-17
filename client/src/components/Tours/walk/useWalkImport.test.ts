@@ -20,7 +20,7 @@ const PREVIEW: WalkImportPreviewResponse = {
 };
 
 let preview: ReturnType<typeof vi.spyOn>;
-const planner = () => ({ tripId: 5, startDerivedTour: vi.fn(() => true) });
+const planner = () => ({ startDerivedTour: vi.fn(() => true) });
 
 function setup(p = planner()) {
   const hook = renderHook(() => useWalkImport({ planner: p }), { wrapper: TranslationProvider });
@@ -48,7 +48,7 @@ describe('useWalkImport (CW-07)', () => {
     act(() => result.current.setUrl(' https://maps.app.goo.gl/abc '));
     expect(result.current.canRead).toBe(true);
     await act(() => result.current.read());
-    expect(preview).toHaveBeenCalledWith(5, 'https://maps.app.goo.gl/abc', expect.any(AbortSignal));
+    expect(preview).toHaveBeenCalledWith('https://maps.app.goo.gl/abc', expect.any(AbortSignal));
     expect(result.current.phase).toBe('preview');
     expect(result.current.preview).toBe(PREVIEW);
     expect(result.current.unplaced).toBe(1);
@@ -58,10 +58,9 @@ describe('useWalkImport (CW-07)', () => {
   it('FE-WALK-IMPORT-002: takes the one link out of the share text of the Google Maps app, and sends anything else as typed', async () => {
     const { result } = setup();
     await readLink(result, 'Walk through the old town\nhttps://maps.app.goo.gl/abc');
-    expect(preview).toHaveBeenLastCalledWith(5, 'https://maps.app.goo.gl/abc', expect.any(AbortSignal));
+    expect(preview).toHaveBeenLastCalledWith('https://maps.app.goo.gl/abc', expect.any(AbortSignal));
     await readLink(result, 'https://maps.app.goo.gl/a https://maps.app.goo.gl/b');
     expect(preview).toHaveBeenLastCalledWith(
-      5,
       'https://maps.app.goo.gl/a https://maps.app.goo.gl/b',
       expect.any(AbortSignal)
     );
@@ -103,13 +102,13 @@ describe('useWalkImport (CW-07)', () => {
     });
     expect(result.current.phase).toBe('reading');
     expect(result.current.canRead).toBe(false);
-    const firstSignal = preview.mock.calls[0][2] as AbortSignal;
+    const firstSignal = preview.mock.calls[0][1] as AbortSignal;
     let second: Promise<void> = Promise.resolve();
     act(() => {
       second = result.current.read();
     });
     expect(firstSignal.aborted).toBe(true);
-    const secondSignal = preview.mock.calls[1][2] as AbortSignal;
+    const secondSignal = preview.mock.calls[1][1] as AbortSignal;
     act(() => result.current.close());
     expect(secondSignal.aborted).toBe(true);
     await act(async () => {
@@ -142,7 +141,7 @@ describe('useWalkImport (CW-07)', () => {
     act(() => {
       void result.current.read();
     });
-    const signal = preview.mock.calls[1][2] as AbortSignal;
+    const signal = preview.mock.calls[1][1] as AbortSignal;
     unmount();
     expect(signal.aborted).toBe(true);
   });
@@ -167,7 +166,7 @@ describe('useWalkImport (CW-07)', () => {
   });
 
   it('FE-WALK-IMPORT-007: stays open when the planner does not take it, and loads nothing with fewer than two positions', async () => {
-    const refusing = { tripId: 5, startDerivedTour: vi.fn(() => false) };
+    const refusing = { startDerivedTour: vi.fn(() => false) };
     const { result } = setup(refusing);
     await readLink(result, ROUTE);
     act(() => result.current.load());

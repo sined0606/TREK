@@ -9,12 +9,8 @@ import apiClient from './client';
 const WALK_IMPORT_TIMEOUT_MS = 20_000;
 
 export const tourWalkImportApi = {
-  preview: (
-    tripId: number | string,
-    body: WalkImportPreviewRequest,
-    signal?: AbortSignal
-  ): Promise<WalkImportPreviewResponse> =>
+  preview: (body: WalkImportPreviewRequest, signal?: AbortSignal): Promise<WalkImportPreviewResponse> =>
     apiClient
-      .post(`/trips/${tripId}/tours/import/google-maps/preview`, body, { signal, timeout: WALK_IMPORT_TIMEOUT_MS })
+      .post('/tours/import/google-maps/preview', body, { signal, timeout: WALK_IMPORT_TIMEOUT_MS })
       .then((r) => r.data),
 };

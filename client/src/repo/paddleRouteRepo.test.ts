@@ -20,9 +20,11 @@ vi.mock('../sync/networkMode', () => ({ isEffectivelyOffline: vi.fn(() => false)
 vi.mock('../api/paddleRoute', () => ({ paddleRouteApi: { plan: vi.fn() } }));
 
 const KAYAK: PaddleRouteProfile = { boat: 'kayak', lakeStyle: 'direct' };
-const A = { lat: 49.1283, lng: 12.1303 };
-const B = { lat: 49.0922, lng: 12.1108 };
-const C = { lat: 49.022, lng: 12.111 };
+// The memory of planned legs lives as long as the module, so every test plans on points of its own.
+let A = { lat: 49.1283, lng: 12.1303 };
+let B = { lat: 49.0922, lng: 12.1108 };
+let C = { lat: 49.022, lng: 12.111 };
+let tests = 0;
 
 /** The router's answer for a leg: straight on the water, its length the leg's index in metres. */
 function okLeg(from: PaddleRoutePoint, to: PaddleRoutePoint, distance = 1000): PaddleRouteLeg {
@@ -40,13 +42,17 @@ function okLeg(from: PaddleRoutePoint, to: PaddleRoutePoint, distance = 1000): P
 
 /** Answers every leg it is asked for on the water. */
 function answerAll() {
-  vi.mocked(paddleRouteApi.plan).mockImplementation(async (_trip, request) => ({
+  vi.mocked(paddleRouteApi.plan).mockImplementation(async (request) => ({
     legs: request.legs.map(({ from, to }) => okLeg(from, to)),
     graph_rev: 'rev-1',
   }));
 }
 
 beforeEach(() => {
+  tests += 1;
+  A = { lat: 49.1283, lng: 12.1303 + tests * 0.01 };
+  B = { lat: 49.0922, lng: 12.1108 + tests * 0.01 };
+  C = { lat: 49.022, lng: 12.111 + tests * 0.01 };
   vi.clearAllMocks();
   vi.mocked(isEffectivelyOffline).mockReturnValue(false);
   answerAll();
@@ -55,7 +61,6 @@ beforeEach(() => {
 describe('paddleRouteRepo', () => {
   it('FE-REPO-PADDLEROUTE-001: asks the server for every leg once, with the boat and the lake style', async () => {
     const legs = await paddleRouteRepo.plan(
-      101,
       [
         { from: A, to: B },
         { from: B, to: C },
@@ -64,7 +69,7 @@ describe('paddleRouteRepo', () => {
     );
     expect(legs.map((leg) => leg.status)).toEqual(['ok', 'ok']);
     expect(paddleRouteApi.plan).toHaveBeenCalledTimes(1);
-    expect(vi.mocked(paddleRouteApi.plan).mock.calls[0]?.[1]).toEqual({
+    expect(vi.mocked(paddleRouteApi.plan).mock.calls[0]?.[0]).toEqual({
       legs: [
         { from: A, to: B },
         { from: B, to: C },
@@ -76,7 +81,6 @@ describe('paddleRouteRepo', () => {
 
   it('FE-REPO-PADDLEROUTE-002: a leg planned before comes from memory; moving one point asks only for its legs', async () => {
     await paddleRouteRepo.plan(
-      102,
       [
         { from: A, to: B },
         { from: B, to: C },
@@ -85,7 +89,6 @@ describe('paddleRouteRepo', () => {
     );
     vi.mocked(paddleRouteApi.plan).mockClear();
     await paddleRouteRepo.plan(
-      102,
       [
         { from: A, to: B },
         { from: B, to: C },
@@ -96,47 +99,45 @@ describe('paddleRouteRepo', () => {
 
     const moved = { lat: C.lat + 0.001, lng: C.lng };
     await paddleRouteRepo.plan(
-      102,
       [
         { from: A, to: B },
         { from: B, to: moved },
       ],
       KAYAK
     );
-    expect(vi.mocked(paddleRouteApi.plan).mock.calls[0]?.[1].legs).toEqual([{ from: B, to: moved }]);
+    expect(vi.mocked(paddleRouteApi.plan).mock.calls[0]?.[0].legs).toEqual([{ from: B, to: moved }]);
   });
 
   it('FE-REPO-PADDLEROUTE-003: another boat or lake style is another leg; a failed leg is asked again next time', async () => {
-    await paddleRouteRepo.plan(103, [{ from: A, to: B }], KAYAK);
-    await paddleRouteRepo.plan(103, [{ from: A, to: B }], { boat: 'sup', lakeStyle: 'direct' });
-    await paddleRouteRepo.plan(103, [{ from: A, to: B }], { boat: 'kayak', lakeStyle: 'shore' });
+    await paddleRouteRepo.plan([{ from: A, to: B }], KAYAK);
+    await paddleRouteRepo.plan([{ from: A, to: B }], { boat: 'sup', lakeStyle: 'direct' });
+    await paddleRouteRepo.plan([{ from: A, to: B }], { boat: 'kayak', lakeStyle: 'shore' });
     expect(paddleRouteApi.plan).toHaveBeenCalledTimes(3);
 
     vi.mocked(paddleRouteApi.plan).mockResolvedValue({
       legs: [{ status: 'failed', code: 'busy', at: null }],
       graph_rev: null,
     });
-    await expect(paddleRouteRepo.plan(103, [{ from: B, to: C }], KAYAK)).resolves.toEqual([
+    await expect(paddleRouteRepo.plan([{ from: B, to: C }], KAYAK)).resolves.toEqual([
       { status: 'failed', code: 'busy', at: null },
     ]);
     answerAll();
-    const again = await paddleRouteRepo.plan(103, [{ from: B, to: C }], KAYAK);
+    const again = await paddleRouteRepo.plan([{ from: B, to: C }], KAYAK);
     expect(again[0]?.status).toBe('ok');
   });
 
   it('FE-REPO-PADDLEROUTE-004: forgetting a leg asks the server again (P2A-05)', async () => {
-    await paddleRouteRepo.plan(104, [{ from: A, to: B }], KAYAK);
-    paddleRouteRepo.forget(104, A, B, KAYAK);
-    await paddleRouteRepo.plan(104, [{ from: A, to: B }], KAYAK);
+    await paddleRouteRepo.plan([{ from: A, to: B }], KAYAK);
+    paddleRouteRepo.forget(A, B, KAYAK);
+    await paddleRouteRepo.plan([{ from: A, to: B }], KAYAK);
     expect(paddleRouteApi.plan).toHaveBeenCalledTimes(2);
   });
 
   it('FE-REPO-PADDLEROUTE-005: offline, a leg not planned before comes back failed as offline; a remembered one still answers', async () => {
-    await paddleRouteRepo.plan(105, [{ from: A, to: B }], KAYAK);
+    await paddleRouteRepo.plan([{ from: A, to: B }], KAYAK);
     vi.mocked(isEffectivelyOffline).mockReturnValue(true);
     vi.mocked(paddleRouteApi.plan).mockClear();
     const legs = await paddleRouteRepo.plan(
-      105,
       [
         { from: A, to: B },
         { from: B, to: C },
@@ -153,13 +154,13 @@ describe('paddleRouteRepo', () => {
       from: { lat: 49 + index * 0.001, lng: 12 },
       to: { lat: 49 + (index + 1) * 0.001, lng: 12 },
     }));
-    const legs = await paddleRouteRepo.plan(106, many, KAYAK);
+    const legs = await paddleRouteRepo.plan(many, KAYAK);
     expect(paddleRouteApi.plan).toHaveBeenCalledTimes(2);
-    expect(vi.mocked(paddleRouteApi.plan).mock.calls[1]?.[1].legs).toHaveLength(3);
+    expect(vi.mocked(paddleRouteApi.plan).mock.calls[1]?.[0].legs).toHaveLength(3);
     expect(legs.every((leg) => leg.status === 'ok')).toBe(true);
 
     vi.mocked(paddleRouteApi.plan).mockResolvedValue({ legs: [], graph_rev: null });
-    await expect(paddleRouteRepo.plan(106, [{ from: C, to: A }], KAYAK)).resolves.toEqual([
+    await expect(paddleRouteRepo.plan([{ from: C, to: A }], KAYAK)).resolves.toEqual([
       { status: 'failed', code: 'no_water_path', at: null },
     ]);
   });
@@ -172,24 +173,24 @@ async function realApi() {
 }
 
 describe('paddleRouteApi', () => {
-  it('FE-API-PADDLEROUTE-001: posts the legs to the trip and answers the parsed reply', async () => {
+  it('FE-API-PADDLEROUTE-001: posts the legs and answers the parsed reply', async () => {
     const api = await realApi();
     server.use(
       contractHandler(
         'post',
-        '/api/trips/7/paddle/route',
+        '/api/tours/paddle/route',
         { request: paddleRouteRequestSchema, response: paddleRouteResponseSchema },
         ({ body }) => ({ legs: body.legs.map(({ from, to }) => okLeg(from, to, 2400)), graph_rev: 'abc' })
       )
     );
-    const answer = await api.plan(7, { legs: [{ from: A, to: B }], boat: 'canoe' });
+    const answer = await api.plan({ legs: [{ from: A, to: B }], boat: 'canoe' });
     expect(answer.legs[0]).toMatchObject({ status: 'ok', distance_m: 2400 });
     expect(answer.graph_rev).toBe('abc');
   });
 
   it('FE-API-PADDLEROUTE-002: an answer off the contract is refused instead of handed on', async () => {
     const api = await realApi();
-    server.use(http.post('/api/trips/7/paddle/route', () => HttpResponse.json({ legs: [{ status: 'maybe' }] })));
-    await expect(api.plan(7, { legs: [{ from: A, to: B }] })).rejects.toThrow();
+    server.use(http.post('/api/tours/paddle/route', () => HttpResponse.json({ legs: [{ status: 'maybe' }] })));
+    await expect(api.plan({ legs: [{ from: A, to: B }] })).rejects.toThrow();
   });
 });

@@ -7,12 +7,8 @@ import { requireOnline } from './onlineOnly';
  * behind the server, and nothing of them is kept. Offline the card says so.
  */
 export const tourPoiSearchRepo = {
-  async search(
-    tripId: number | string,
-    body: TourPoiSearchRequest,
-    signal?: AbortSignal
-  ): Promise<TourPoiSearchResponse> {
+  async search(body: TourPoiSearchRequest, signal?: AbortSignal): Promise<TourPoiSearchResponse> {
     requireOnline();
-    return await tourPoiSearchApi.search(tripId, body, signal);
+    return await tourPoiSearchApi.search(body, signal);
   },
 };

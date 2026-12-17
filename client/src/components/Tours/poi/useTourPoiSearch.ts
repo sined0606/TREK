@@ -44,7 +44,7 @@ function keyOf(route: Array<[number, number]> | null, type: string, categories: 
   return JSON.stringify([ends, type, [...categories].sort((a, b) => a.localeCompare(b)), corridor]);
 }
 
-export type TourPoiPlanner = Pick<TourPlannerController, 'tripId' | 'tourType' | 'route' | 'mode'>;
+export type TourPoiPlanner = Pick<TourPlannerController, 'tourType' | 'route' | 'mode'>;
 
 /**
  * PLN-02: places along the tour open in the planner, searched only when asked.
@@ -108,7 +108,6 @@ export function useTourPoiSearch(planner: TourPoiPlanner) {
       setLoadingKey(key);
       try {
         const data = await tourPoiSearchRepo.search(
-          planner.tripId,
           {
             tour_type: type,
             categories: [...categories],
@@ -133,7 +132,7 @@ export function useTourPoiSearch(planner: TourPoiPlanner) {
         }
       }
     },
-    [categories, clear, corridorM, locale, planner.tripId, publish, route, startRetry, theme, type]
+    [categories, clear, corridorM, locale, publish, route, startRetry, theme, type]
   );
 
   // Nothing found: the next wider corridor, chosen and searched in one step.

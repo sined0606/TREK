@@ -8,12 +8,8 @@ import { requireOnline } from './onlineOnly';
  * says so.
  */
 export const tourTrailGradeRepo = {
-  async grades(
-    tripId: number | string,
-    body: TourTrailGradeRequest,
-    signal?: AbortSignal
-  ): Promise<TourTrailGradeResponse> {
+  async grades(body: TourTrailGradeRequest, signal?: AbortSignal): Promise<TourTrailGradeResponse> {
     requireOnline();
-    return await tourTrailGradeApi.grades(tripId, body, signal);
+    return await tourTrailGradeApi.grades(body, signal);
   },
 };

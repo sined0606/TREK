@@ -60,7 +60,6 @@ const READY: RouteWaysState = {
 
 function planner(overrides: Partial<Planner> = {}): Planner {
   return {
-    tripId: 4,
     mode: { type: 'new-draft' },
     isRun: true,
     route: LINE,
@@ -89,7 +88,7 @@ describe('RunWaysCard (RUN-02)', () => {
     expect(hook.input).toMatchObject({ active: false, matching: 'run' });
     expect(screen.queryByTestId('sac-row-t1')).toBeNull();
     switchOn();
-    expect(hook.input).toMatchObject({ tripId: 4, active: true, route: LINE, matching: 'run', withGrades: true });
+    expect(hook.input).toMatchObject({ active: true, route: LINE, matching: 'run', withGrades: true });
     // The same words and the same paint as a hike's, never a raw tag in a label.
     expect(screen.getByTestId('sac-row-t1')).toHaveTextContent('Hiking');
     expect(screen.getByTestId('sac-row-t2')).toHaveTextContent('Mountain hiking');

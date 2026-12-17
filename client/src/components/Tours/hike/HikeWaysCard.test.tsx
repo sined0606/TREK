@@ -59,7 +59,7 @@ function ways(overrides: Partial<HikeWays> = {}): HikeWays {
 
 function show(state: HikeWays, routingLimit: number | null = 3) {
   hook.ways = state;
-  return render(<HikeWaysCard tripId={4} route={LINE} routingLimit={routingLimit} />);
+  return render(<HikeWaysCard route={LINE} routingLimit={routingLimit} />);
 }
 
 async function tooltipOf(testId: string, text: string | RegExp) {
@@ -74,7 +74,7 @@ describe('HikeWaysCard (MAP-03, MAP-04)', () => {
   it('FE-HIKE-WAYSCARD-001: without a line to describe there is no card', () => {
     show(ways({ available: false, shown: false, status: 'off', rows: [] }));
     expect(screen.queryByTestId('hike-ways-card')).toBeNull();
-    expect(hook.input).toEqual({ tripId: 4, route: LINE, current: true, matching: 'foot' });
+    expect(hook.input).toEqual({ route: LINE, current: true, matching: 'foot' });
   });
 
   it('FE-HIKE-WAYSCARD-002: switched off it only offers the switch, and the switch turns it on', () => {
@@ -208,14 +208,13 @@ describe('HikeWaysCard (MAP-03, MAP-04)', () => {
     hook.ways = ways();
     render(
       <HikeWaysCard
-        tripId={4}
         route={LINE}
         routingLimit={null}
         matching="run"
         aside={(state) => <span data-testid="run-aside">{state.facet}</span>}
       />
     );
-    expect(hook.input).toMatchObject({ tripId: 4, route: LINE, matching: 'run' });
+    expect(hook.input).toMatchObject({ route: LINE, matching: 'run' });
     expect(screen.getByTestId('run-aside')).toHaveTextContent('sac');
     expect(screen.queryByTestId('sac-routing-limit')).toBeNull();
   });

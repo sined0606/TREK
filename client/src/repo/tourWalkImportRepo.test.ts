@@ -26,22 +26,22 @@ describe('tourWalkImportRepo', () => {
   it('FE-REPO-WALK-IMPORT-001: reads only online, and offline asks nothing', async () => {
     network.offline = true;
     const post = vi.spyOn(apiClient, 'post');
-    await expect(tourWalkImportRepo.preview(5, 'https://maps.app.goo.gl/abc')).rejects.toBeInstanceOf(OnlineOnlyError);
+    await expect(tourWalkImportRepo.preview('https://maps.app.goo.gl/abc')).rejects.toBeInstanceOf(OnlineOnlyError);
     expect(post).not.toHaveBeenCalled();
   });
 
-  it('FE-REPO-WALK-IMPORT-002: posts the link to the trip’s preview and reads the answer through the contract', async () => {
+  it('FE-REPO-WALK-IMPORT-002: posts the link to the preview and reads the answer through the contract', async () => {
     const post = vi.spyOn(apiClient, 'post').mockResolvedValue({ data: answer });
     const controller = new AbortController();
-    expect(await tourWalkImportRepo.preview(5, 'https://maps.app.goo.gl/abc', controller.signal)).toEqual(answer);
+    expect(await tourWalkImportRepo.preview('https://maps.app.goo.gl/abc', controller.signal)).toEqual(answer);
     expect(post).toHaveBeenCalledWith(
-      '/trips/5/tours/import/google-maps/preview',
+      '/tours/import/google-maps/preview',
       { url: 'https://maps.app.goo.gl/abc' },
       { signal: controller.signal, timeout: 20_000 }
     );
     // An answer the contract does not describe is a failure, not a preview.
     vi.spyOn(tourWalkImportApi, 'preview').mockResolvedValue({ ...answer, stations: [] });
-    await expect(tourWalkImportRepo.preview(5, 'https://maps.app.goo.gl/abc')).rejects.toThrow();
+    await expect(tourWalkImportRepo.preview('https://maps.app.goo.gl/abc')).rejects.toThrow();
   });
 
   it('FE-REPO-WALK-IMPORT-003: names the reason of a refusal, and nothing for any other failure', () => {

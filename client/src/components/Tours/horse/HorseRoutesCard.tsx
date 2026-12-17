@@ -97,7 +97,7 @@ function SearchStatus({ found }: { found: HorseRoutes }) {
 
 function HorseRoutesBody({ planner }: { planner: TourPlannerController }) {
   const { t } = useTranslation();
-  const found = useHorseRoutes(planner.tripId);
+  const found = useHorseRoutes();
   const [open, setOpen] = useState<HorseRoute | null>(null);
   const searched = found.searched !== null;
   const again = searched && (found.stale || found.status === 'failed' || found.status === 'offline');

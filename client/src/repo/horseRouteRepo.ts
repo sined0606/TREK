@@ -11,8 +11,8 @@ import { requireOnline } from './onlineOnly';
  * than cast, because its names and lines go on to be shown and saved.
  */
 export const horseRouteRepo = {
-  async list(tripId: number | string, bbox: string, signal: AbortSignal): Promise<HorseRoutesResponse> {
+  async list(bbox: string, signal: AbortSignal): Promise<HorseRoutesResponse> {
     requireOnline();
-    return horseRoutesResponseSchema.parse(await horseRoutesApi.list(tripId, bbox, signal));
+    return horseRoutesResponseSchema.parse(await horseRoutesApi.list(bbox, signal));
   },
 };

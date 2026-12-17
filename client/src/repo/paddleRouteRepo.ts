@@ -24,14 +24,8 @@ const REMEMBERED_LEGS = 300;
 
 const remembered = new Map<string, PaddleRouteLeg>();
 
-function keyOf(
-  tripId: number | string,
-  from: PaddleRoutePoint,
-  to: PaddleRoutePoint,
-  profile: PaddleRouteProfile
-): string {
+function keyOf(from: PaddleRoutePoint, to: PaddleRoutePoint, profile: PaddleRouteProfile): string {
   return [
-    tripId,
     from.lat.toFixed(6),
     from.lng.toFixed(6),
     to.lat.toFixed(6),
@@ -56,12 +50,11 @@ function remember(key: string, leg: PaddleRouteLeg): void {
  */
 export const paddleRouteRepo = {
   async plan(
-    tripId: number | string,
     legs: ReadonlyArray<{ from: PaddleRoutePoint; to: PaddleRoutePoint }>,
     profile: PaddleRouteProfile,
     signal?: AbortSignal
   ): Promise<PaddleLegAnswer[]> {
-    const keys = legs.map(({ from, to }) => keyOf(tripId, from, to, profile));
+    const keys = legs.map(({ from, to }) => keyOf(from, to, profile));
     const answers: Array<PaddleLegAnswer | undefined> = keys.map((key) => remembered.get(key));
     const missing = answers.flatMap((answer, index) => (answer ? [] : [index]));
     if (missing.length > 0 && isEffectivelyOffline()) return answers.map((answer) => answer ?? OFFLINE);
@@ -72,7 +65,6 @@ export const paddleRouteRepo = {
         return leg ? [{ index, leg }] : [];
       });
       const planned = await paddleRouteApi.plan(
-        tripId,
         { legs: asked.map(({ leg }) => leg), boat: profile.boat, lake_style: profile.lakeStyle },
         signal
       );
@@ -88,8 +80,8 @@ export const paddleRouteRepo = {
   },
 
   /** P2A-05: forget a leg, so the next plan asks the server again (on its current data). */
-  forget(tripId: number | string, from: PaddleRoutePoint, to: PaddleRoutePoint, profile: PaddleRouteProfile): void {
-    const key = keyOf(tripId, from, to, profile);
+  forget(from: PaddleRoutePoint, to: PaddleRoutePoint, profile: PaddleRouteProfile): void {
+    const key = keyOf(from, to, profile);
     remembered.delete(key);
   },
 };

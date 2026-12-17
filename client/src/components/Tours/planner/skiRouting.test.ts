@@ -111,7 +111,7 @@ describe('skiRouting (SKI-02)', () => {
   });
 
   it('FE-TOUR-SKI-ROUTE-002: before a discipline is chosen every leg is drawn straight, nothing asked and no time', async () => {
-    const route = await routeSkiTour([start, col, hut], { discipline: null, technique: null }, 7);
+    const route = await routeSkiTour([start, col, hut], { discipline: null, technique: null });
     expect(plan).not.toHaveBeenCalled();
     expect(route?.durationSeconds).toBeNull();
     expect(route?.parts.every((part) => part.free)).toBe(true);
@@ -128,11 +128,11 @@ describe('skiRouting (SKI-02)', () => {
   });
 
   it('FE-TOUR-SKI-ROUTE-003: fewer than two points, or a request called off, draw nothing', async () => {
-    expect(await routeSkiTour([start], alpine, 7)).toBeNull();
+    expect(await routeSkiTour([start], alpine)).toBeNull();
     const controller = new AbortController();
     controller.abort();
     plan.mockResolvedValue(answer([okLeg(start, col)]));
-    expect(await routeSkiTour([start, col], alpine, 7, controller.signal)).toBeNull();
+    expect(await routeSkiTour([start, col], alpine, controller.signal)).toBeNull();
   });
 
   it('FE-TOUR-SKI-ROUTE-004: the discipline, a cross-country technique and the options plan the legs; nothing before', () => {
@@ -150,9 +150,8 @@ describe('skiRouting (SKI-02)', () => {
 
   it('FE-TOUR-SKI-ROUTE-005: planned legs follow the router, styled by kind and grade, with its time and heights', async () => {
     plan.mockResolvedValue(answer([okLeg(start, col), okLeg(col, hut)]));
-    const route = await routeSkiTour([start, col, hut], { ...alpine, options: { pace: 'relaxed' } }, 7);
+    const route = await routeSkiTour([start, col, hut], { ...alpine, options: { pace: 'relaxed' } });
     expect(plan).toHaveBeenCalledWith(
-      7,
       [
         { from: start, to: col },
         { from: col, to: hut },
@@ -175,7 +174,7 @@ describe('skiRouting (SKI-02)', () => {
 
   it('FE-TOUR-SKI-ROUTE-006: a leg it cannot plan stays straight and unrouted, with its reason, hint and name', async () => {
     plan.mockResolvedValue(answer([okLeg(start, col), failed('blocked_by_difficulty')]));
-    const route = await routeSkiTour([start, col, hut], alpine, 7);
+    const route = await routeSkiTour([start, col, hut], alpine);
     expect(route?.durationSeconds).toBeNull();
     expect(route?.elevations).toBeNull();
     expect(route?.plannedLegs).toEqual([0]);
@@ -208,7 +207,7 @@ describe('skiRouting (SKI-02)', () => {
       distanceMeters: 1200,
       durationSeconds: 900,
     });
-    const route = await routeSkiTour([start, col], snowshoe, 7);
+    const route = await routeSkiTour([start, col], snowshoe);
     expect(summer).toHaveBeenCalled();
     expect(route?.problems[0]).toMatchObject({ code: 'not_on_piste', summer: true });
     expect(route?.parts[0]).toMatchObject({ mark: 'gap', ski: { kind: 'summer' } });
@@ -218,7 +217,7 @@ describe('skiRouting (SKI-02)', () => {
   it('FE-TOUR-SKI-ROUTE-008: an area still downloading is asked again until it is in', async () => {
     vi.useFakeTimers();
     plan.mockResolvedValueOnce(answer([failed('loading')])).mockResolvedValueOnce(answer([okLeg(start, col)]));
-    const pending = routeSkiTour([start, col], alpine, 7);
+    const pending = routeSkiTour([start, col], alpine);
     await vi.advanceTimersByTimeAsync(2_000);
     const route = await pending;
     expect(plan).toHaveBeenCalledTimes(2);
@@ -234,8 +233,8 @@ describe('skiRouting (SKI-02)', () => {
         [47.01, 11.01],
       ] as [number, number][],
     };
-    const route = await routeSkiTour([start, { ...col, fixedLeg: drawn }, hut], alpine, 7);
-    expect(plan).toHaveBeenCalledWith(7, [{ from: start, to: col }], expect.anything(), undefined);
+    const route = await routeSkiTour([start, { ...col, fixedLeg: drawn }, hut], alpine);
+    expect(plan).toHaveBeenCalledWith([{ from: start, to: col }], expect.anything(), undefined);
     expect(route?.problems).toEqual([
       { index: 0, code: 'places_unavailable', hint: { free_draw: true }, name: null, summer: false },
     ]);

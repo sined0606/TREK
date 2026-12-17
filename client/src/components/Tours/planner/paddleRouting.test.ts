@@ -80,9 +80,9 @@ describe('routePaddleTour', () => {
         [B.lat, B.lng],
       ] as [number, number][],
     };
-    const route = await routePaddleTour([{ ...A, fixedLeg: drawn }, B, C], 7, KAYAK);
+    const route = await routePaddleTour([{ ...A, fixedLeg: drawn }, B, C], KAYAK);
 
-    expect(vi.mocked(paddleRouteRepo.plan).mock.calls[0]?.[1]).toEqual([{ from: B, to: C }]);
+    expect(vi.mocked(paddleRouteRepo.plan).mock.calls[0]?.[0]).toEqual([{ from: B, to: C }]);
     expect(route.legs[0]).toBeNull();
     expect(route.legs[1]?.status).toBe('ok');
     expect(route.parts.map((part) => [part.free, !!part.land])).toEqual([
@@ -107,7 +107,7 @@ describe('routePaddleTour', () => {
       ],
     };
     vi.mocked(paddleRouteRepo.plan).mockResolvedValue([marked]);
-    const route = await routePaddleTour([A, B], 7, KAYAK);
+    const route = await routePaddleTour([A, B], KAYAK);
     expect(route.parts.map((part) => part.land ?? part.mark ?? 'water')).toEqual(['water', true, 'rapids', 'gap']);
     // Whitewater and the boat pass next to it are one amber line.
     expect(route.parts[2]?.coordinates).toHaveLength(3);
@@ -118,7 +118,7 @@ describe('routePaddleTour', () => {
       straight(A, B),
       { status: 'failed', code: 'not_on_water', at: { lat: C.lat, lng: C.lng } },
     ]);
-    const route = await routePaddleTour([A, B, C], 7, KAYAK);
+    const route = await routePaddleTour([A, B, C], KAYAK);
     expect(route.failures).toEqual([{ index: 1, code: 'not_on_water', at: { lat: C.lat, lng: C.lng } }]);
     expect(route.parts[route.parts.length - 1]).toMatchObject({
       mark: 'unrouted',
@@ -133,7 +133,7 @@ describe('routePaddleTour', () => {
 
   it('FE-PADDLE-ROUTING-004: a leg the answer leaves out is unrouted, never silently straight water', async () => {
     vi.mocked(paddleRouteRepo.plan).mockResolvedValue([]);
-    const route = await routePaddleTour([A, B], 7, KAYAK);
+    const route = await routePaddleTour([A, B], KAYAK);
     expect(route.failures).toEqual([{ index: 0, code: 'no_water_path', at: null }]);
   });
 
@@ -146,7 +146,7 @@ describe('routePaddleTour', () => {
       ] as [number, number][],
       extra_minutes: null,
     };
-    const route = await routePaddleTour([{ ...A, fixedLeg: carried }, B], 7, KAYAK);
+    const route = await routePaddleTour([{ ...A, fixedLeg: carried }, B], KAYAK);
     expect(paddleRouteRepo.plan).not.toHaveBeenCalled();
     expect(route.parts[0]?.land).toBe(true);
   });
@@ -209,17 +209,17 @@ describe('planPaddleStep', () => {
   it('FE-PADDLE-ROUTING-010: prunes first, then sets what the router found, then answers the route', async () => {
     const signal = new AbortController().signal;
     vi.mocked(paddleRouteRepo.plan).mockResolvedValue([WEIR_AND_LOCK]);
-    const first = await planPaddleStep([A, B], 7, KAYAK, signal, newId);
+    const first = await planPaddleStep([A, B], KAYAK, signal, newId);
     expect('points' in first && first.points).toHaveLength(5);
 
     const found = 'points' in first ? first.points : [];
     vi.mocked(paddleRouteRepo.plan).mockResolvedValue(found.slice(0, -1).map(() => straight(A, B, 1500)));
-    const second = await planPaddleStep(found, 7, KAYAK, signal, newId);
+    const second = await planPaddleStep(found, KAYAK, signal, newId);
     expect('route' in second && second.route.legLengths).toHaveLength(4);
 
     const stale = found.map((point) => (point.id === 'a' ? { ...point, lng: point.lng + 0.01 } : point));
     vi.mocked(paddleRouteRepo.plan).mockClear();
-    const third = await planPaddleStep(stale, 7, KAYAK, signal, newId);
+    const third = await planPaddleStep(stale, KAYAK, signal, newId);
     expect('points' in third && third.points.map((point) => point.id)).toEqual(['a', 'b']);
     expect(paddleRouteRepo.plan).not.toHaveBeenCalled();
   });

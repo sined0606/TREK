@@ -46,18 +46,18 @@ beforeEach(() => {
 describe('horseRouteRepo.list', () => {
   it('FE-REPO-HORSE-001: asks the api for the trip and view with the signal and returns the parsed answer', async () => {
     const signal = new AbortController().signal;
-    await expect(horseRouteRepo.list(7, BBOX, signal)).resolves.toEqual(reply);
-    expect(horseRoutesApi.list).toHaveBeenCalledWith(7, BBOX, signal);
+    await expect(horseRouteRepo.list(BBOX, signal)).resolves.toEqual(reply);
+    expect(horseRoutesApi.list).toHaveBeenCalledWith(BBOX, signal);
   });
 
   it('FE-REPO-HORSE-002: offline it refuses without making the request', async () => {
     vi.mocked(isEffectivelyOffline).mockReturnValue(true);
-    await expect(horseRouteRepo.list(7, BBOX, new AbortController().signal)).rejects.toBeInstanceOf(OnlineOnlyError);
+    await expect(horseRouteRepo.list(BBOX, new AbortController().signal)).rejects.toBeInstanceOf(OnlineOnlyError);
     expect(horseRoutesApi.list).not.toHaveBeenCalled();
   });
 
   it('FE-REPO-HORSE-003: an answer off the contract is refused, never shown or taken onto a ride', async () => {
     vi.mocked(horseRoutesApi.list).mockResolvedValue({ ...reply, routes: [{ ...reply.routes[0], id: 'way/42' }] });
-    await expect(horseRouteRepo.list(7, BBOX, new AbortController().signal)).rejects.toThrow();
+    await expect(horseRouteRepo.list(BBOX, new AbortController().signal)).rejects.toThrow();
   });
 });

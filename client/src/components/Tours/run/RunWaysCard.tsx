@@ -34,7 +34,7 @@ function RunWaysBadges({ ways }: { ways: RouteWays | null }) {
   );
 }
 
-type RunWaysPlanner = Pick<TourPlannerController, 'tripId' | 'mode' | 'isRun' | 'route' | 'routeCurrent'>;
+type RunWaysPlanner = Pick<TourPlannerController, 'mode' | 'isRun' | 'route' | 'routeCurrent'>;
 
 /**
  * RUN-02: what the run being planned runs on, in the same card a hike shows
@@ -49,7 +49,6 @@ export function RunWaysCard({ planner }: { planner: RunWaysPlanner }) {
   if (!planner.isRun || !editing) return null;
   return (
     <HikeWaysCard
-      tripId={planner.tripId}
       route={planner.route}
       routeCurrent={planner.routeCurrent}
       routingLimit={null}

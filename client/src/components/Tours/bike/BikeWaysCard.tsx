@@ -144,7 +144,6 @@ function UnpavedNotice({ ways }: { ways: RouteWays }) {
 
 /** What the card reads: a tour's own line, whether it is current, and the profile that decides the extras. */
 export interface BikeWaysSubject {
-  tripId: number | string;
   route: [number, number][] | null;
   bikeProfile: BikeProfile | null | undefined;
   /** False while there is no bike tour to read, or the editor is not open on one. */
@@ -158,9 +157,9 @@ export interface BikeWaysSubject {
  * nothing the card says unknown. Nothing here changes the tour. The editor's
  * card and the tour's detail card on the Plan tab are this same view.
  */
-export function BikeWaysView({ tripId, route, bikeProfile, active }: BikeWaysSubject) {
+export function BikeWaysView({ route, bikeProfile, active }: BikeWaysSubject) {
   const { t } = useTranslation();
-  const state = useRouteWays({ tripId, active, route, matching: 'bike', withGrades: bikeProfile === 'mtb' });
+  const state = useRouteWays({ active, route, matching: 'bike', withGrades: bikeProfile === 'mtb' });
   const { ways } = state;
   const unpaved = useMemo(() => (ways ? unpavedShareOf(ways) : null), [ways]);
   if (!active || state.status === 'idle') return null;
@@ -198,7 +197,6 @@ export function BikeWaysCard({ planner }: { planner: TourPlannerController }) {
   const editing = planner.mode.type === 'new-draft' || planner.mode.type === 'edit-saved';
   return (
     <BikeWaysView
-      tripId={planner.tripId}
       route={planner.routeCurrent ? planner.route : null}
       bikeProfile={planner.bikeProfile}
       active={planner.isBike && editing}

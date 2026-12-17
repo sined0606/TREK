@@ -38,7 +38,6 @@ const IDLE: RouteWaysState = { status: 'idle', ways: null, grades: null };
 const NO_GRADES = { byWay: new Map<number, TourTrailGrade>(), unasked: new Set<number>() };
 
 interface Question {
-  tripId: number | string;
   route: [number, number][];
   matching: TraceMatching;
   withGrades: boolean;
@@ -60,7 +59,7 @@ function unaskedWays(ways: RouteWays, asked: readonly number[], unanswered: read
 
 /** The ways of a route, and where asked for their grades; the grades' outcome as it came. */
 async function askRouteWays(
-  { tripId, route, matching, withGrades }: Question,
+  { route, matching, withGrades }: Question,
   signal: AbortSignal,
   onWays: (ways: RouteWays) => void
 ): Promise<RouteWaysState> {
@@ -71,7 +70,7 @@ async function askRouteWays(
   const ids = wayIdsOf(ways, TOUR_TRAIL_GRADE_MAX_WAYS);
   if (ids.length === 0) return { status: 'ready', ways, grades: { status: 'ready', ...NO_GRADES } };
   try {
-    const answer = await tourTrailGradeRepo.grades(tripId, { way_ids: ids }, signal);
+    const answer = await tourTrailGradeRepo.grades({ way_ids: ids }, signal);
     const byWay = new Map(answer.ways.map((grade) => [grade.id, grade]));
     const unasked = unaskedWays(ways, ids, answer.unanswered);
     return { status: 'ready', ways, grades: { status: 'ready', byWay, unasked } };
@@ -90,14 +89,13 @@ async function askRouteWays(
  * it changes the tour.
  */
 export function useRouteWays(input: {
-  tripId: number | string;
   active: boolean;
   route: [number, number][] | null;
   /** How the line is matched to its ways: as a bike rides it, or on foot for a hike. */
   matching: TraceMatching;
   withGrades: boolean;
 }): RouteWaysState & { retry: () => void } {
-  const { tripId, active, route, matching, withGrades } = input;
+  const { active, route, matching, withGrades } = input;
   const { offline } = useNetworkMode();
   const [answer, setAnswer] = useState<Answer | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -112,7 +110,7 @@ export function useRouteWays(input: {
       if (!controller.signal.aborted) setAnswer({ ...state, route, matching, withGrades, attempt });
     };
     const timer = window.setTimeout(() => {
-      askRouteWays({ tripId, route, matching, withGrades }, controller.signal, (ways) =>
+      askRouteWays({ route, matching, withGrades }, controller.signal, (ways) =>
         settle({ status: 'ready', ways, grades: { status: 'loading', ...NO_GRADES } })
       )
         .then(settle)
@@ -123,7 +121,7 @@ export function useRouteWays(input: {
       window.clearTimeout(timer);
       controller.abort();
     };
-  }, [asking, attempt, matching, route, tripId, withGrades]);
+  }, [asking, attempt, matching, route, withGrades]);
 
   // The highlight belongs to the route it was drawn on.
   useEffect(() => () => useTourRouteHighlightStore.getState().clear(), []);

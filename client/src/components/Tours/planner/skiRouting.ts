@@ -90,7 +90,6 @@ const sleep = (ms: number, signal?: AbortSignal) =>
 
 /** The answers for the legs asked, a leg whose area still downloads asked again until it is in or the wait is over. */
 async function askRouter(
-  tripId: number | string,
   legs: Array<{ from: SkiRoutePoint; to: SkiRoutePoint }>,
   choice: SkiChoice,
   signal?: AbortSignal
@@ -101,10 +100,10 @@ async function askRouter(
     technique: choice.discipline === 'cross_country' ? choice.technique : null,
     options: choice.options ?? {},
   };
-  let answer = await skiRouteRepo.plan(tripId, legs, ask, signal);
+  let answer = await skiRouteRepo.plan(legs, ask, signal);
   for (let tries = 1; tries < LOADING_TRIES && answer.legs.some(isLoading) && !signal?.aborted; tries += 1) {
     await sleep(LOADING_POLL_MS, signal);
-    answer = await skiRouteRepo.plan(tripId, legs, ask, signal);
+    answer = await skiRouteRepo.plan(legs, ask, signal);
   }
   // Waited long enough: the area is not to be had now.
   const legsNow = answer.legs.map((leg): SkiLegAnswer => (isLoading(leg) ? notReachable : leg));
@@ -210,7 +209,6 @@ async function legOutcome(
 async function plannedAnswers(
   points: readonly SkiLegPoint[],
   choice: SkiChoice,
-  tripId: number | string,
   signal?: AbortSignal
 ): Promise<{ asked: number[]; plan: SkiPlanAnswer }> {
   const asked = points.slice(0, -1).flatMap((point, index) => (point.fixedLeg ? [] : [index]));
@@ -226,7 +224,7 @@ async function plannedAnswers(
   });
   if (legs.length === 0) return { asked, plan: none([]) };
   try {
-    return { asked, plan: await askRouter(tripId, legs, choice, signal) };
+    return { asked, plan: await askRouter(legs, choice, signal) };
   } catch {
     // The route request failed outright (the server, the network): every asked leg is said to be unrouted.
     return { asked, plan: none(legs.map(() => notReachable)) };
@@ -241,12 +239,11 @@ async function plannedAnswers(
 export async function routeSkiTour(
   points: readonly SkiLegPoint[],
   choice: SkiChoice,
-  tripId: number | string,
   signal?: AbortSignal
 ): Promise<SkiTourRoute | null> {
   if (points.length < 2) return null;
   if (choice.discipline === null) return drawnSkiTour(points);
-  const { asked, plan } = await plannedAnswers(points, choice, tripId, signal);
+  const { asked, plan } = await plannedAnswers(points, choice, signal);
   if (signal?.aborted) return null;
   const byLeg = new Map(asked.map((index, at) => [index, plan.legs[at]]));
   const onFoot = ON_FOOT.has(choice.discipline);

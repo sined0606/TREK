@@ -108,7 +108,7 @@ describe('useTourPlanner, multi-day tours (MDT-01)', () => {
     createTour.mockReset();
     detailTour.mockReset();
     updateTour.mockReset();
-    paddlePlan.mockReset().mockImplementation(async (_trip: number, legs: LegAsked[]) => withPortage(legs));
+    paddlePlan.mockReset().mockImplementation(async (legs: LegAsked[]) => withPortage(legs));
   });
 
   afterEach(() => vi.useRealTimers());

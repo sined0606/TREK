@@ -19,16 +19,16 @@ describe('tourTrailGradeRepo (BIK-05)', () => {
   it('FE-REPO-TRAIL-GRADE-001: asks only online, and offline says so instead', async () => {
     network.offline = true;
     const grades = vi.spyOn(tourTrailGradeApi, 'grades');
-    await expect(tourTrailGradeRepo.grades(3, { way_ids: [1] })).rejects.toBeInstanceOf(OnlineOnlyError);
+    await expect(tourTrailGradeRepo.grades({ way_ids: [1] })).rejects.toBeInstanceOf(OnlineOnlyError);
     expect(grades).not.toHaveBeenCalled();
   });
 
-  it('FE-REPO-TRAIL-GRADE-002: posts the ways to the trip, with a timeout long enough for a long tour', async () => {
+  it('FE-REPO-TRAIL-GRADE-002: posts the ways, with a timeout long enough for a long tour', async () => {
     const answer = { ways: [], unanswered: [] };
     const post = vi.spyOn(apiClient, 'post').mockResolvedValue({ data: answer });
     const signal = new AbortController().signal;
-    await expect(tourTrailGradeRepo.grades(3, { way_ids: [1, 2] }, signal)).resolves.toBe(answer);
-    expect(post).toHaveBeenCalledWith('/trips/3/tours/trail-grades', { way_ids: [1, 2] }, { signal, timeout: 60_000 });
+    await expect(tourTrailGradeRepo.grades({ way_ids: [1, 2] }, signal)).resolves.toBe(answer);
+    expect(post).toHaveBeenCalledWith('/tours/trail-grades', { way_ids: [1, 2] }, { signal, timeout: 60_000 });
   });
 });
 

@@ -59,7 +59,6 @@ afterEach(() => vi.restoreAllMocks());
 
 const searchPlanner = (over: Partial<TourPlannerController> = {}) =>
   ({
-    tripId: 4,
     tourType: 'hike',
     route: ROUTE,
     mode: { type: 'edit-saved', placeId: 9 },
@@ -74,7 +73,6 @@ describe('useTourPoiSearch (PLN-02)', () => {
     expect(result.current.categories).toEqual(['viewpoint', 'shelter', 'drinking_water']);
     await act(() => result.current.search());
     expect(search).toHaveBeenCalledWith(
-      4,
       expect.objectContaining({
         tour_type: 'hike',
         corridor_m: 500,
@@ -366,7 +364,6 @@ describe('a city walk along its places (CW-05)', () => {
     fireEvent.click(screen.getByTestId('tour-poi-search'));
     await waitFor(() =>
       expect(search).toHaveBeenCalledWith(
-        4,
         expect.objectContaining({ tour_type: 'walk', categories: ['cafe', 'restaurant', 'market'] }),
         expect.any(AbortSignal)
       )
@@ -590,7 +587,7 @@ describe('a search that could not ask, and its retry (PLN-05)', () => {
 
       await act(() => result.current.search());
       expect(search).toHaveBeenCalledTimes(2);
-      expect(search.mock.calls[1]?.[1]).toEqual(search.mock.calls[0]?.[1]);
+      expect(search.mock.calls[1]?.[0]).toEqual(search.mock.calls[0]?.[0]);
       expect(result.current.answer).toEqual(ANSWER);
       expect(result.current.retryInS).toBe(0);
     } finally {
@@ -612,7 +609,7 @@ describe('a search that could not ask, and its retry (PLN-05)', () => {
 
     expect(await screen.findByTestId('tour-poi-node:1')).toBeInTheDocument();
     expect(search).toHaveBeenCalledTimes(2);
-    expect(search.mock.calls[1]?.[1]).toMatchObject({
+    expect(search.mock.calls[1]?.[0]).toMatchObject({
       corridor_m: 500,
       categories: expect.arrayContaining(['viewpoint']),
     });
@@ -648,12 +645,12 @@ describe('a search that could not ask, and its retry (PLN-05)', () => {
 
     fireEvent.click(screen.getByTestId('tour-poi-widen'));
     await waitFor(() => expect(search).toHaveBeenCalledTimes(2));
-    expect(search.mock.calls[1]?.[1]).toMatchObject({ corridor_m: 1000 });
+    expect(search.mock.calls[1]?.[0]).toMatchObject({ corridor_m: 1000 });
     await waitFor(() => expect(screen.getByTestId('tour-poi-search')).not.toHaveAttribute('data-outdated'));
 
     fireEvent.click(await screen.findByTestId('tour-poi-widen'));
     await waitFor(() => expect(search).toHaveBeenCalledTimes(3));
-    expect(search.mock.calls[2]?.[1]).toMatchObject({ corridor_m: 2000 });
+    expect(search.mock.calls[2]?.[0]).toMatchObject({ corridor_m: 2000 });
     await waitFor(() => expect(screen.getByTestId('tour-poi-search')).toBeEnabled());
     expect(screen.queryByTestId('tour-poi-widen')).not.toBeInTheDocument();
   });
@@ -696,7 +693,7 @@ describe('e-bike charging along a bike tour (BIK-07)', () => {
     expect(result.current.categories).toEqual(['drinking_water', 'bike_repair', 'food']);
     act(() => result.current.toggleCategory('ebike_charging'));
     await act(() => result.current.search());
-    expect(search.mock.calls[0]?.[1]).toMatchObject({ categories: expect.arrayContaining(['ebike_charging']) });
+    expect(search.mock.calls[0]?.[0]).toMatchObject({ categories: expect.arrayContaining(['ebike_charging']) });
 
     useTourPoiStore.getState().clear();
     search.mockResolvedValue({ ...ANSWER, pois: [CHARGER] });

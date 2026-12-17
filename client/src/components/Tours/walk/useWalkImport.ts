@@ -42,7 +42,7 @@ function failureOf(err: unknown, t: Translate): string {
  * new, unsaved walk with their names, which TREK then routes on foot itself.
  * Closing, going back or a failure leaves the planner as it was.
  */
-export function useWalkImport({ planner }: { planner: Pick<TourPlannerController, 'tripId' | 'startDerivedTour'> }) {
+export function useWalkImport({ planner }: { planner: Pick<TourPlannerController, 'startDerivedTour'> }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [url, setUrl] = useState('');
@@ -85,7 +85,7 @@ export function useWalkImport({ planner }: { planner: Pick<TourPlannerController
     setPhase('reading');
     setFailure(null);
     try {
-      const answer = await tourWalkImportRepo.preview(planner.tripId, link, request.signal);
+      const answer = await tourWalkImportRepo.preview(link, request.signal);
       if (request.signal.aborted) return;
       setPreview(answer);
       setPhase('preview');

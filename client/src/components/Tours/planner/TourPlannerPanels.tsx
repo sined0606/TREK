@@ -279,7 +279,7 @@ function GpxViewRail({
             )}
           </RailCard>
           {tour.tour_type === 'hike' && (
-            <HikeWaysCard tripId={planner.tripId} route={analysis?.routeCoordinates ?? null} routingLimit={null} />
+            <HikeWaysCard route={analysis?.routeCoordinates ?? null} routingLimit={null} />
           )}
         </div>
         {tour.tour_type === 'kayak' && (
@@ -434,7 +434,7 @@ export function TourPlannerRail({ planner,
             <SkiPlannerSummary planner={planner} />
 
             {planner.tourType === 'hike' && (
-              <HikeWaysCard tripId={planner.tripId} route={planner.route} routeCurrent={planner.routeCurrent}
+              <HikeWaysCard route={planner.route} routeCurrent={planner.routeCurrent}
                 routingLimit={planner.maxHikingDifficulty} />
             )}
 

@@ -46,7 +46,6 @@ const ROUTE_DEBOUNCE_MS = 450;
 
 /** What the route of a draft is planned from: its points, its type and the choices the router is asked for. */
 export interface TourRouteInputs {
-  tripId: number | string;
   waypoints: TourPlannerWaypoint[];
   tourType: PlannableTourType;
   maxHikingDifficulty: TourMaxHikingDifficulty;
@@ -190,10 +189,10 @@ interface RouteRun {
 
 // PAD-11: a paddle tour is planned on the water by the server's router; its heights are no concern.
 async function routePaddle({ inputs, plannedKey, runKey, signal, stale, setPlanned }: RouteRun) {
-  const { waypoints, tripId, paddleBoat, paddleLakeStyle, setStatus, setError } = inputs;
+  const { waypoints, paddleBoat, paddleLakeStyle, setStatus, setError } = inputs;
   setStatus('routing');
   const profile = { boat: paddleBoat ?? 'kayak', lakeStyle: paddleLakeStyle } as const;
-  const step = await planPaddleStep(waypoints, tripId, profile, signal, randomId);
+  const step = await planPaddleStep(waypoints, profile, signal, randomId);
   if (stale()) return;
   if ('points' in step) return inputs.patchWaypoints(normalizePlannerWaypoints(step.points, 'kayak'));
   const planned = step.route;
@@ -290,9 +289,9 @@ export function interpolatedHeights(points: readonly TourElevationPoint[]): [num
 
 // SKI-02: a ski tour on the piste router's legs; heights from the piste data where it has them all, else the terrain.
 async function routeSki({ inputs, plannedKey, runKey, signal, stale, setPlanned }: RouteRun) {
-  const { waypoints, tripId, skiChoice, setStatus, setError } = inputs;
+  const { waypoints, skiChoice, setStatus, setError } = inputs;
   setStatus('routing');
-  const planned = await routeSkiTour(waypoints, skiChoice, tripId, signal);
+  const planned = await routeSkiTour(waypoints, skiChoice, signal);
   if (stale()) return;
   if (!planned) {
     setStatus('routing-failed');
@@ -367,7 +366,6 @@ function plannedKeyOf(waypointKey: string, inputs: TourRouteInputs): string {
  */
 export function useTourRoute(inputs: TourRouteInputs) {
   const {
-    tripId,
     waypoints,
     tourType,
     maxHikingDifficulty,
@@ -437,7 +435,6 @@ export function useTourRoute(inputs: TourRouteInputs) {
     const { controller, stale } = startRun([generationRef, abortRef]);
     const run: RouteRun = {
       inputs: {
-        tripId,
         waypoints: points,
         tourType,
         maxHikingDifficulty,
@@ -483,7 +480,6 @@ export function useTourRoute(inputs: TourRouteInputs) {
     setStatus,
     skiChoice,
     tourType,
-    tripId,
   ]);
 
   const { forKey, forRun: _run, ...shown } = planned;

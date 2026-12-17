@@ -30,7 +30,6 @@ const ANSWER = {
 
 type Input = Parameters<typeof useRouteWays>[0];
 const input = (overrides: Partial<Input> = {}): Input => ({
-  tripId: 3,
   active: true,
   route: ROUTE,
   matching: 'bike',
@@ -92,7 +91,7 @@ describe('useRouteWays (BIK-01 to BIK-05, RUN-02)', () => {
     });
     const { result } = renderHook(() => useRouteWays(input({ withGrades: true })));
     await settle();
-    expect(gradesRepo.grades).toHaveBeenCalledWith(3, { way_ids: [11, 12] }, expect.any(AbortSignal));
+    expect(gradesRepo.grades).toHaveBeenCalledWith({ way_ids: [11, 12] }, expect.any(AbortSignal));
     expect(result.current.grades?.status).toBe('ready');
     expect(result.current.grades?.byWay.get(11)?.mtb_scale).toBe('2');
     expect([...(result.current.grades?.unasked ?? [])]).toEqual([12]);
@@ -190,7 +189,7 @@ describe('useRouteWays (BIK-01 to BIK-05, RUN-02)', () => {
     gradesRepo.grades.mockResolvedValue({ ways: [], unanswered: [5] });
     const { result } = renderHook(() => useRouteWays(input({ matching: 'foot', withGrades: true })));
     await settle();
-    const asked = gradesRepo.grades.mock.calls[0][1].way_ids as number[];
+    const asked = gradesRepo.grades.mock.calls[0][0].way_ids as number[];
     expect(asked).toHaveLength(TOUR_TRAIL_GRADE_MAX_WAYS);
     const unasked = result.current.grades?.unasked;
     expect(unasked?.has(5)).toBe(true);

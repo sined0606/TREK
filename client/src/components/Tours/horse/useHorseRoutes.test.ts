@@ -45,18 +45,18 @@ beforeEach(() => {
 describe('useHorseRoutes (HOR-01)', () => {
   it('FE-HORSE-ROUTES-HOOK-001: looks only when asked, in the view the map reported', async () => {
     repo.list.mockResolvedValue(answer([ROUTE], true));
-    const { result } = renderHook(() => useHorseRoutes(7));
+    const { result } = renderHook(() => useHorseRoutes());
     expect(result.current.status).toBe('idle');
     expect(repo.list).not.toHaveBeenCalled();
     await act(async () => {
       await result.current.search();
     });
-    expect(repo.list).toHaveBeenCalledWith(7, '47.10000,11.20000,47.30000,11.50000', expect.any(AbortSignal));
+    expect(repo.list).toHaveBeenCalledWith('47.10000,11.20000,47.30000,11.50000', expect.any(AbortSignal));
     expect(result.current).toMatchObject({ status: 'ready', routes: [ROUTE], truncated: true, stale: false });
   });
 
   it('FE-HORSE-ROUTES-HOOK-002: asks to zoom in rather than send a view too wide, or none at all', async () => {
-    const { result } = renderHook(() => useHorseRoutes(7));
+    const { result } = renderHook(() => useHorseRoutes());
     act(() => publishTourMapViewport({ south: 46, west: 11, north: 47, east: 11.4 }));
     await act(async () => {
       await result.current.search();
@@ -72,7 +72,7 @@ describe('useHorseRoutes (HOR-01)', () => {
 
   it('FE-HORSE-ROUTES-HOOK-003: a failed search keeps the routes found before', async () => {
     repo.list.mockResolvedValueOnce(answer([ROUTE])).mockRejectedValueOnce(new Error('502'));
-    const { result } = renderHook(() => useHorseRoutes(7));
+    const { result } = renderHook(() => useHorseRoutes());
     await act(async () => {
       await result.current.search();
     });
@@ -84,7 +84,7 @@ describe('useHorseRoutes (HOR-01)', () => {
 
   it('FE-HORSE-ROUTES-HOOK-004: offline it says so instead of failing', async () => {
     repo.list.mockRejectedValue(new OnlineOnlyError());
-    const { result } = renderHook(() => useHorseRoutes(7));
+    const { result } = renderHook(() => useHorseRoutes());
     await act(async () => {
       await result.current.search();
     });
@@ -93,7 +93,7 @@ describe('useHorseRoutes (HOR-01)', () => {
 
   it('FE-HORSE-ROUTES-HOOK-005: says the routes shown are from another view once the map moved', async () => {
     repo.list.mockResolvedValue(answer([]));
-    const { result } = renderHook(() => useHorseRoutes(7));
+    const { result } = renderHook(() => useHorseRoutes());
     await act(async () => {
       await result.current.search();
     });
@@ -111,7 +111,7 @@ describe('useHorseRoutes (HOR-01)', () => {
         })
       )
       .mockResolvedValueOnce(answer([]));
-    const { result } = renderHook(() => useHorseRoutes(7));
+    const { result } = renderHook(() => useHorseRoutes());
     let earlier: Promise<void> = Promise.resolve();
     act(() => {
       earlier = result.current.search();

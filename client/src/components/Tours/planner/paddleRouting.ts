@@ -92,14 +92,12 @@ function mergeParts(parts: TourRoutePart[]): TourRoutePart[] {
 /** Plans the legs that need it and puts the whole line together. */
 export async function routePaddleTour(
   points: readonly PaddlePoint[],
-  tripId: number | string,
   profile: PaddleRouteProfile,
   signal?: AbortSignal
 ): Promise<PaddleTourRoute> {
   const routed = points.slice(0, -1).flatMap((point, index) => (point.fixedLeg ? [] : [index]));
   const answers = routed.length
     ? await paddleRouteRepo.plan(
-        tripId,
         routed.map((index) => ({ from: points[index], to: points[index + 1] })),
         profile,
         signal
@@ -254,14 +252,13 @@ export function adoptChangedPoints<T extends PaddlePoint>(before: readonly T[], 
  */
 export async function planPaddleStep<T extends PaddlePoint>(
   points: readonly T[],
-  tripId: number | string,
   profile: PaddleRouteProfile,
   signal: AbortSignal,
   newId: () => string
 ): Promise<{ points: T[] } | { route: PaddleTourRoute }> {
   const pruned = pruneAutoPoints(points);
   if (pruned.length !== points.length) return { points: pruned };
-  const route = await routePaddleTour(points, tripId, profile, signal);
+  const route = await routePaddleTour(points, profile, signal);
   // Points are only ever added: the same count means nothing new was found.
   const materialized = materializePaddleLegs(points, route, newId);
   return materialized.length !== points.length ? { points: materialized } : { route };
