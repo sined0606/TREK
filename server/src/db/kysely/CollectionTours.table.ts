@@ -32,7 +32,7 @@ export interface CollectionToursTable {
   origin_file_name: InsertOptional<string | null>;
   track_started_at: InsertOptional<string | null>;
   track_ended_at: InsertOptional<string | null>;
-  source_trip_title: string;
-  source_tour_name: string;
+  source_trip_title: InsertOptional<string | null>;
+  source_tour_name: InsertOptional<string | null>;
   ski_options: InsertOptional<string | null>;
 }

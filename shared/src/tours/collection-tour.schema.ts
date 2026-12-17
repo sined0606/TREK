@@ -78,8 +78,8 @@ export const collectionTourItemSchema = tourListItemSchema
     has_line: z.boolean(),
     /** The control points kept with it; shaping points count too. */
     waypoint_count: z.number().int().nonnegative(),
-    /** The trip and tour it was saved from, as they were called when it was saved. */
-    source: z.object({ tripTitle: z.string(), tourName: z.string() }),
+    /** The trip and tour it was saved from, as they were called when it was saved; null for one that came from no trip. */
+    source: z.object({ tripTitle: z.string(), tourName: z.string() }).nullable(),
     /** Who saved it; null once that account is gone. */
     saved_by: z.string().nullable(),
     saved_at: z.string(),

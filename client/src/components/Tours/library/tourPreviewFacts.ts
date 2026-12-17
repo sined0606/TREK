@@ -24,14 +24,15 @@ export type MeasuredTour = Pick<
 /**
  * The facts of a chosen tour as its preview shows them, each only where the
  * tour has it: where it comes from first, then its type, distance, planned
- * time, heights and how many control points it brings.
+ * time, heights and how many control points it brings. A null `from` leaves
+ * that fact out.
  */
 export function tourPreviewFacts(
   tour: MeasuredTour,
   waypoints: number,
   unit: Unit,
   t: Translate,
-  from: TourMetricField
+  from: TourMetricField | null
 ): TourMetricField[] {
   const total = plannedTotalText(tourPlannedTimes(tour), t);
   const fact = (show: boolean, label: string, value: () => string) => (show ? { label, value: value() } : null);

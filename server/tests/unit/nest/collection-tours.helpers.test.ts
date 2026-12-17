@@ -9,6 +9,7 @@ import {
   keptTourItem,
   keptTourLine,
   keptTourMapLines,
+  keptTourOrigin,
   keptTourPoints,
   keptTourSnapshot,
 } from '../../../src/nest/tours/collection-tours.helpers';
@@ -223,6 +224,20 @@ describe('collection tour helpers (LIB-03)', () => {
     expect(snapshot).toMatchObject({ tour_type: 'ski', ski_discipline: 'alpine', ski_options: skiOptions });
     expect(keptTourCopySource(ski, false).facet.ski_options).toBe(skiOptions);
     expect(keptTourCopySource(row, false).facet.ski_options).toBeNull();
+  });
+
+  it('LIB3-HLP-008: a kept tour names its origin only when it came from a trip', () => {
+    expect(keptTourOrigin(row)).toEqual({ tripTitle: 'Alps', tourName: 'Ridge' });
+    expect(keptTourOrigin({ ...row, source_trip_title: null })).toBeUndefined();
+    expect(keptTourOrigin({ ...row, source_tour_name: null })).toBeUndefined();
+    expect(keptTourItem({ ...row, source_trip_title: null, source_tour_name: null }).source).toBeNull();
+    const snapshot = keptTourSnapshot(keptTourCopySource(row, true), {
+      collectionId: 9,
+      userId: 1,
+      name: 'Kept',
+      tripTitle: null,
+    });
+    expect(snapshot).toMatchObject({ source_trip_title: null, source_tour_name: null });
   });
 
   it('LIB3-HLP-006: a point that is no control point refuses the whole snapshot', () => {

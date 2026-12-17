@@ -61,6 +61,7 @@ describe('collection tour contracts (LIB-03)', () => {
     });
     expect(answer.tours[1]?.distance).toBeNull();
     expect(answer.tours[1]?.saved_by).toBeNull();
+    expect(collectionTourListResponseSchema.parse({ tours: [{ ...item, source: null }] }).tours[0]?.source).toBeNull();
     expect(collectionTourListResponseSchema.safeParse({ tours: [{ ...item, source: undefined }] }).success).toBe(false);
     expect(collectionTourListResponseSchema.safeParse({ tours: [{ ...item, origin: 'komoot' }] }).success).toBe(false);
   });

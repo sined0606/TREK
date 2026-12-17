@@ -18,8 +18,8 @@ import { Migration } from '@mikro-orm/migrations';
  *   first control point, as a copied tour's place gets it (`copyStart`).
  *
  * The facet keeps the type, every measure and setting, the control points
- * and where it came from. A saved place that names a kept tour
- * (`place_activity_links.collection_tour_id`) names it by the new key.
+ * and, when it came from a trip, which one. A saved place that names a kept
+ * tour (`place_activity_links.collection_tour_id`) names it by the new key.
  *
  * The mapping runs through two columns this migration adds and drops again:
  * `collection_places.kept_tour_id` names the tour a new place was made for,
@@ -114,8 +114,8 @@ export class Migration20200101046690_a_kept_tour_is_a_place_of_its_list extends 
           origin_file_name TEXT,
           track_started_at DATETIME,
           track_ended_at DATETIME,
-          source_trip_title TEXT NOT NULL,
-          source_tour_name TEXT NOT NULL,
+          source_trip_title TEXT,
+          source_tour_name TEXT,
           ski_options TEXT
         )`,
         `INSERT INTO collection_tours_new (${FACET_COLUMNS})
@@ -161,6 +161,8 @@ export class Migration20200101046690_a_kept_tour_is_a_place_of_its_list extends 
         'alter table "collection_tours" drop column "website"',
         'alter table "collection_tours" drop column "route_geometry"',
         'alter table "collection_tours" drop column "created_at"',
+        'alter table "collection_tours" alter column "source_trip_title" drop not null',
+        'alter table "collection_tours" alter column "source_tour_name" drop not null',
         'alter table "collection_tours" add constraint "collection_tours_pkey" primary key ("collection_place_id")',
         'alter table "collection_tours" add constraint "collection_tours_collection_place_id_foreign" foreign key ("collection_place_id") references "collection_places" ("id") on update cascade on delete cascade',
         'create index "idx_place_activity_links_collection_tour_id" on "place_activity_links" ("collection_tour_id")',

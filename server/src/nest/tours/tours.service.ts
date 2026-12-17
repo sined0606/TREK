@@ -523,13 +523,13 @@ export class ToursService {
    * settings, the points `read` hands over (none when they were left out) and
    * no days. `read` runs inside the write, so a kept tour removed meanwhile
    * leaves nothing behind. The new tour names the trip and tour the kept one
-   * was saved from.
+   * was saved from, when it was saved from one.
    */
   async createFromKeptTour(
     tripId: string,
     read: () => Promise<TourCopySource>,
     name: string,
-    takenOverFrom: TakenOverFrom,
+    takenOverFrom: TakenOverFrom | undefined,
     socketId?: string,
   ): Promise<TourCreateResponse> {
     const tid = toRowId(tripId);
@@ -549,7 +549,7 @@ export class ToursService {
     tripId: number,
     source: TourCopySource,
     name: string,
-    takenOverFrom: TakenOverFrom,
+    takenOverFrom: TakenOverFrom | undefined,
   ): Promise<number> {
     return await this.insertCopy(source, { tid: tripId, name }, { derivedFrom: null, sameTrip: false, takenOverFrom });
   }

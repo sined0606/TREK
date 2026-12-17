@@ -16,6 +16,7 @@ import { DomainError } from '../../../src/nest/common/domain-error';
 import { PermissionsService } from '../../../src/nest/permissions/permissions.service';
 import { CollectionToursService } from '../../../src/nest/tours/collection-tours.service';
 import { ToursModule } from '../../../src/nest/tours/tours.module';
+import { ToursService } from '../../../src/nest/tours/tours.service';
 import { createSnapshotTestDb } from '../../helpers/db-mock';
 import { addCollectionMember, makeCollection } from '../../helpers/factories/collections';
 import { makePlace } from '../../helpers/factories/places';
@@ -295,6 +296,26 @@ describe('CollectionToursService', () => {
     // The kept tour and the tour it was saved from are as they were.
     expect((await service.list(f.owner.id, f.list.id)).tours).toHaveLength(1);
     expect(await countRows(orm, TourWaypoints, { place: f.ridge.id })).toBe(4);
+  });
+
+  it('LIB3-SVC-006B: a kept tour that came from no trip hands no origin to the new tour', async () => {
+    const f = await fixture();
+    const kept = await keep(f);
+    await updateRows(
+      orm,
+      CollectionTours,
+      { collectionPlace: kept.id },
+      { source_trip_title: null, source_tour_name: null },
+    );
+    const spy = vi.spyOn(t.get(ToursService), 'createFromKeptTour');
+    const result = await service.takeOver(String(f.next.id), f.owner.id, {
+      collection_id: f.list.id,
+      collection_tour_id: kept.id,
+      include_waypoints: true,
+    });
+    expect(spy.mock.calls[0]?.[3]).toBeUndefined();
+    expect(result.tour.name).toBe('Ridge');
+    expect((await service.list(f.owner.id, f.list.id)).tours[0]?.source).toBeNull();
   });
 
   it('LIB3-SVC-007: without its points the new tour keeps the kept line as it is and has no points at all', async () => {

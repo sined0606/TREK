@@ -38,8 +38,8 @@ export class CollectionTours {
   origin_file_name?: string | null;
   track_started_at?: string | null;
   track_ended_at?: string | null;
-  source_trip_title!: string;
-  source_tour_name!: string;
+  source_trip_title?: string | null;
+  source_tour_name?: string | null;
   ski_options?: string | null;
   tourTypeRef!: Ref<TourTypes>;
   place_activity_links_collection = new Collection<PlaceActivityLinks>(this);
@@ -79,8 +79,8 @@ export const CollectionToursSchema = defineEntity({
     origin_file_name: p.text().nullable(),
     track_started_at: p.type(DbTimestampType).nullable(),
     track_ended_at: p.type(DbTimestampType).nullable(),
-    source_trip_title: p.text(),
-    source_tour_name: p.text(),
+    source_trip_title: p.text().nullable(),
+    source_tour_name: p.text().nullable(),
     ski_options: p.text().nullable(),
     tourTypeRef: () => p.manyToOne(TourTypes).ref().joinColumn('tour_type').hidden().index('idx_collection_tours_tour_type'),
     place_activity_links_collection: () => p.oneToMany(PlaceActivityLinks).mappedBy('collectionTour').hidden(),

@@ -273,10 +273,13 @@ export function KeptTourPreview({
         emptyText={t('tours.collection.noLine')}
       />
       <RailFacts
-        facts={tourPreviewFacts(tour, tour.waypoint_count, unit, t, {
-          label: t('tours.collection.savedFrom'),
-          value: tour.source.tripTitle,
-        })}
+        facts={tourPreviewFacts(
+          tour,
+          tour.waypoint_count,
+          unit,
+          t,
+          tour.source ? { label: t('tours.collection.savedFrom'), value: tour.source.tripTitle } : null
+        )}
       />
       {detail && detail.points.length > 0 && <KeptPointsStrip points={detail.points} dimmed={dimmed} />}
     </div>

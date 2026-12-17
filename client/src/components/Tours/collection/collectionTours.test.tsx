@@ -13,6 +13,7 @@ import { useCollectionTourStore } from '../../../store/collectionTourStore';
 import { useSaveToCollectionStore } from '../../../store/saveToCollectionStore';
 import { CollectionTourTakeOverDialog, KeptPointsStrip } from './CollectionTourTakeOverDialog';
 import { KeptTourCard, KeptTourSubline } from './KeptTourParts';
+import { sourceText } from './keptTourText';
 import { SaveTourToCollectionDialog } from './SaveTourToCollectionDialog';
 import { TourSaveToCollectionBarButton, TourSaveToCollectionButton } from './TourSaveToCollectionButton';
 import TourSaveToCollectionHost from './TourSaveToCollectionHost';
@@ -354,6 +355,14 @@ describe('CollectionTourTakeOverDialog', () => {
     expect(screen.getByText('Open trip')).toBeInTheDocument();
   });
 
+  it('FE-COLLECTION-TOURS-016: a kept tour from no trip shows no saved-from fact', async () => {
+    render(<Harness tour={kept({ source: null })} />);
+    fireEvent.click(screen.getByText('open'));
+    const preview = screen.getByTestId('kept-tour-preview');
+    expect(await within(preview).findByTestId('kept-map')).toBeInTheDocument();
+    expect(preview).not.toHaveTextContent('Alps');
+  });
+
   it('FE-COLLECTION-TOURS-011: numbers the waypoints as the map does, a shaping point a dot, and dims them when left out', () => {
     const { rerender } = render(<KeptPointsStrip points={DETAIL.points} dimmed={false} />);
     const strip = screen.getByTestId('kept-points');
@@ -386,6 +395,16 @@ describe('CollectionTourTakeOverDialog', () => {
     expect(lineOnly.parentElement?.tagName).toBe('SPAN');
     expect(screen.getByTestId('kept-tour-points-with')).toHaveAttribute('aria-checked', 'true');
     expect(screen.getByTestId('kept-tour-points-with').parentElement?.tagName).not.toBe('SPAN');
+  });
+});
+
+describe('sourceText', () => {
+  const t = (key: string, params?: Record<string, unknown>) => `${key}:${Object.values(params ?? {}).join('/')}`;
+
+  it('FE-COLLECTION-TOURS-017: names the source and who kept it, either one alone, or nothing', () => {
+    expect(sourceText(kept(), t)).toBe('tours.collection.source:Ridge/Alps. tours.collection.keptBy:mia');
+    expect(sourceText(kept({ source: null }), t)).toBe('tours.collection.keptBy:mia');
+    expect(sourceText(kept({ source: null, saved_by: null }), t)).toBe('');
   });
 });
 

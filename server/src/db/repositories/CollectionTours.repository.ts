@@ -52,8 +52,9 @@ export interface CollectionTourRow {
   origin_file_name: string | null;
   track_started_at: string | null;
   track_ended_at: string | null;
-  source_trip_title: string;
-  source_tour_name: string;
+  /** The trip and tour it was saved from, as they were called then; null for one that came from no trip. */
+  source_trip_title: string | null;
+  source_tour_name: string | null;
   created_at: string;
 }
 

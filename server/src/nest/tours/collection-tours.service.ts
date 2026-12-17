@@ -14,6 +14,7 @@ import {
   keptTourItem,
   keptTourLine,
   keptTourMapLines,
+  keptTourOrigin,
   keptTourPoints,
   keptTourSnapshot,
 } from './collection-tours.helpers';
@@ -155,7 +156,7 @@ export class CollectionToursService implements KeptTourCopyPort {
       async () =>
         keptTourCopySource(await this.found(body.collection_id, body.collection_tour_id), body.include_waypoints),
       body.name ?? chosen.name,
-      { tripTitle: chosen.source_trip_title, tourName: chosen.source_tour_name },
+      keptTourOrigin(chosen),
       socketId,
     );
   }
@@ -176,10 +177,7 @@ export class CollectionToursService implements KeptTourCopyPort {
     const kept = await this.found(collectionId, collectionPlaceId);
     // A savepoint inside the copy's transaction, so the place and its tour are one write either way.
     return await this.uow.transactional(() =>
-      this.tours.insertFromKeptTour(tripId, keptTourCopySource(kept, true), name, {
-        tripTitle: kept.source_trip_title,
-        tourName: kept.source_tour_name,
-      }),
+      this.tours.insertFromKeptTour(tripId, keptTourCopySource(kept, true), name, keptTourOrigin(kept)),
     );
   }
 

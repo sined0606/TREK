@@ -1,7 +1,7 @@
 import { COLLECTION_TOUR_WAYPOINTS } from '../../db/json-columns';
 import type { CollectionTourInsert, CollectionTourRow } from '../../db/repositories/CollectionTours.repository';
 import { encodeJson } from '../../utils/json-column';
-import { copiedColumns, copyStart, type TourCopySource } from './tour-copy.helpers';
+import { copiedColumns, copyStart, type TakenOverFrom, type TourCopySource } from './tour-copy.helpers';
 import { parseRouteGeometry, thinnedLine } from './tours.helpers';
 import {
   COLLECTION_TOUR_MAP_POINTS,
@@ -22,6 +22,15 @@ import {
 function keptStageCount(row: Pick<CollectionTourRow, 'waypoints'>): number | null {
   const ends = row.waypoints.filter((point) => point.stage_end === true).length;
   return ends > 0 ? ends + 1 : null;
+}
+
+/** The trip and tour a kept tour was saved from, as they were called then; undefined for one that came from no trip. */
+export function keptTourOrigin(
+  row: Pick<CollectionTourRow, 'source_trip_title' | 'source_tour_name'>,
+): TakenOverFrom | undefined {
+  return row.source_trip_title !== null && row.source_tour_name !== null
+    ? { tripTitle: row.source_trip_title, tourName: row.source_tour_name }
+    : undefined;
 }
 
 /**
@@ -54,7 +63,7 @@ export function keptTourItem(row: CollectionTourRow): CollectionTourItem {
     has_line: row.route_geometry !== null,
     waypoint_count: row.waypoints.length,
     ...walkStationFacts(row.tour_type, row.waypoints),
-    source: { tripTitle: row.source_trip_title, tourName: row.source_tour_name },
+    source: keptTourOrigin(row) ?? null,
     saved_by: row.saved_by_name,
     saved_at: row.created_at,
   };
@@ -98,11 +107,12 @@ export function keptTourPoints(row: Pick<CollectionTourRow, 'waypoints'>): Colle
  * tour's place does. A point standing for a place of the trip
  * stands for nothing outside it, so that link stays behind. The points are
  * checked against their column's shape as they are encoded; a point that
- * does not fit refuses the whole snapshot before anything is written.
+ * does not fit refuses the whole snapshot before anything is written. A tour
+ * kept from no trip names none.
  */
 export function keptTourSnapshot(
   source: TourCopySource,
-  keep: { collectionId: number; userId: number; name: string; tripTitle: string },
+  keep: { collectionId: number; userId: number; name: string; tripTitle: string | null },
 ): CollectionTourInsert {
   const { facet } = source;
   const start = copyStart(source);
@@ -122,7 +132,7 @@ export function keptTourSnapshot(
     ...copiedColumns(facet),
     origin_file_name: facet.origin_file_name,
     source_trip_title: keep.tripTitle,
-    source_tour_name: source.name,
+    source_tour_name: keep.tripTitle === null ? null : source.name,
   };
 }
 
