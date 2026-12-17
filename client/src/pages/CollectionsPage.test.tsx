@@ -1,6 +1,6 @@
 // Regression coverage for issue #1485 — the "Add place" button vanished once a
 // collection held its first mappable place on a wide/desktop layout. The button
-// now lives inside the filter row (delegated via `canAddPlace`) for a populated
+// now lives inside the filter row (delegated via `addEntries`) for a populated
 // list, and as an empty-state CTA when the list has no places yet. These tests
 // render the page against a mocked useCollections hook (per the Page pattern) and
 // assert the Add affordance stays reachable — and that there is exactly one of it.
@@ -20,9 +20,9 @@ vi.mock('../components/Collections/CollectionList', () => ({ default: () => <div
 // The filter row hosts the Add button for a populated list; mirror that contract
 // so the page-level "reachable + exactly one" assertion still holds end to end.
 vi.mock('../components/Collections/CollectionFilterBar', () => ({
-  default: (props: { canAddPlace?: boolean; onAddPlace?: () => void }) =>
-    props.canAddPlace
-      ? <button type="button" onClick={props.onAddPlace}>collections.addPlace</button>
+  default: (props: { addEntries?: { run: () => void }[] }) =>
+    props.addEntries?.length
+      ? <button type="button" onClick={props.addEntries[0].run}>collections.addPlace</button>
       : <div />,
 }))
 const mapPanelProps = vi.hoisted(() => ({ current: null as null | { onSelect: (id: number) => void; onDeselect: () => void } }))

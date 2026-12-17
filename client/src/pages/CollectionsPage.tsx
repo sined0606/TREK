@@ -20,6 +20,8 @@ import PlacesLibraryView from '../components/Collections/PlacesLibraryView'
 import LabelManager from '../components/Collections/LabelManager'
 import BulkAssignLabelModal from '../components/Collections/BulkAssignLabelModal'
 import { CollectionTourTakeOverDialog } from '../components/Tours/collection/CollectionTourTakeOverDialog'
+import { CollectionActionMenu } from '../components/Collections/CollectionActionMenu'
+import { collectionMenus } from './collections/collectionMenus'
 import { useCollections } from './collections/useCollections'
 import EmptyState from '../components/shared/EmptyState'
 import '../styles/dashboard.css'
@@ -83,7 +85,8 @@ function CollectionsPageDesktop(): React.ReactElement {
   const desktopSplit = c.isWide && c.hasMappable
   const mapShown = c.hasMappable && (c.view === 'map' || c.isWide)
   const mapOverlay = c.isWide && mapShown // the map carries the toggle + search
-  const canAddPlace = typeof c.activeId === 'number' && c.canEdit // a real list you can edit
+  const menus = collectionMenus(c, t) // empty unless this is a real list you can edit
+  const canAddPlace = menus.add.length > 0
 
   const listEl = (
     <CollectionList
@@ -140,16 +143,14 @@ function CollectionsPageDesktop(): React.ReactElement {
       onCategoryFilter={c.setCategoryFilter}
       onRatingFilter={c.setRatingFilter}
       onSortMode={c.setSortMode}
-      canAddPlace={canAddPlace}
-      onAddPlace={() => c.setShowAddPlace(true)}
+      addEntries={menus.add}
       showLabels={isRealList && !mapShown}
       labelOptions={c.labelOptions}
       labelFilter={c.labelFilter}
       onLabelFilter={c.setLabelFilter}
       canManageLabels={canManageLabels}
       onManageLabels={() => c.setShowLabelManager(true)}
-      canImport={canAddPlace}
-      onImport={() => c.setShowImport(true)}
+      importEntries={menus.import}
       showSelect={showSelect}
       selectMode={c.selectMode}
       onToggleSelect={() => c.setSelectMode(!c.selectMode)}
@@ -174,14 +175,10 @@ function CollectionsPageDesktop(): React.ReactElement {
         <EmptyState scene="collections" title={t('collections.empty.title')} className={canAddPlace ? 'pb-4' : undefined} />
         {canAddPlace && (
           <div className="flex flex-wrap items-center justify-center gap-2">
-            <button type="button" onClick={() => c.setShowAddPlace(true)} className="col-cta">
-              <Plus size={16} /> {t('collections.addPlace')}
-            </button>
+            <CollectionActionMenu variant="cta" entries={menus.add} label={t('common.add')} icon={<Plus size={16} />} />
             {/* An empty list is exactly where a trip import saves the most typing,
                 so it gets the same billing as adding one place by hand. */}
-            <button type="button" onClick={() => c.setShowImport(true)} className="col-cta col-cta-ghost">
-              <DownloadCloud size={16} /> {t('collections.importFromTrip')}
-            </button>
+            <CollectionActionMenu variant="cta-ghost" entries={menus.import} label={t('common.import')} icon={<DownloadCloud size={16} />} />
           </div>
         )}
       </div>

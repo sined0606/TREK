@@ -1,4 +1,4 @@
-// FE-COMP-COLFILTERBAR-001 to FE-COMP-COLFILTERBAR-008
+// FE-COMP-COLFILTERBAR-001 to FE-COMP-COLFILTERBAR-011
 import React from 'react';
 import { render, screen, within } from '../../../tests/helpers/render';
 import userEvent from '@testing-library/user-event';
@@ -33,16 +33,14 @@ function makeProps(overrides: Partial<HarnessProps> = {}): HarnessProps {
     onCategoryFilter: vi.fn(),
     onRatingFilter: vi.fn(),
     onSortMode: vi.fn(),
-    canAddPlace: false,
-    onAddPlace: vi.fn(),
+    addEntries: [],
     showLabels: false,
     labelOptions: [],
     labelFilter: [],
     onLabelFilter: vi.fn(),
     canManageLabels: false,
     onManageLabels: vi.fn(),
-    canImport: false,
-    onImport: vi.fn(),
+    importEntries: [],
     showSelect: true,
     selectMode: false,
     onToggleSelect: vi.fn(),
@@ -144,5 +142,24 @@ describe('CollectionFilterBar', () => {
     expect(selectBtn).toHaveClass('on');
     expect(selectBtn).not.toHaveClass('open');
     expect(selectBtn).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('FE-COMP-COLFILTERBAR-010: a single add entry is the "+" button, a second one makes it a menu', async () => {
+    const user = userEvent.setup();
+    const run = vi.fn();
+    const entry = { key: 'place', icon: null, label: 'Add a place', run };
+    const { rerender } = render(<Harness {...makeProps({ addEntries: [entry] })} />);
+    await user.click(screen.getByRole('button', { name: 'Add a place' }));
+    expect(run).toHaveBeenCalledTimes(1);
+
+    rerender(<Harness {...makeProps({ addEntries: [entry, { ...entry, key: 'tour', label: 'Plan new tour' }] })} />);
+    const plus = screen.getByRole('button', { name: 'Add' });
+    expect(plus).toHaveAttribute('aria-haspopup', 'true');
+  });
+
+  it('FE-COMP-COLFILTERBAR-011: no entries draw neither the add nor the import button', () => {
+    render(<Harness {...makeProps()} />);
+    expect(screen.queryByRole('button', { name: 'Add' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Import' })).not.toBeInTheDocument();
   });
 });

@@ -48,10 +48,10 @@ vi.mock('../components/Collections/CollectionList', () => ({
 }))
 
 vi.mock('../components/Collections/CollectionFilterBar', () => ({
-  default: (p: { canAddPlace?: boolean; onAddPlace: () => void; showLabels: boolean; canManageLabels: boolean; onManageLabels: () => void; showSelect: boolean; onToggleSelect: () => void }) => (
+  default: (p: { addEntries: { run: () => void }[]; showLabels: boolean; canManageLabels: boolean; onManageLabels: () => void; showSelect: boolean; onToggleSelect: () => void }) => (
     <div data-testid="filterbar">
       <span data-testid="filter-flags">{`${p.showLabels}|${p.canManageLabels}|${p.showSelect}`}</span>
-      {p.canAddPlace && <button type="button" onClick={p.onAddPlace}>filter-add</button>}
+      {p.addEntries.length > 0 && <button type="button" onClick={p.addEntries[0].run}>filter-add</button>}
       <button type="button" onClick={p.onManageLabels}>filter-labels</button>
       <button type="button" onClick={p.onToggleSelect}>filter-select</button>
     </div>

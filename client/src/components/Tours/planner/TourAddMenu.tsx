@@ -1,10 +1,8 @@
 import type { TourListItem } from '@trek/shared';
 import { FileDown, Footprints, Library, Loader2, PenLine, Plus } from 'lucide-react';
-import type { ReactNode } from 'react';
 import { useTranslation } from '../../../i18n';
-import { PopoverItem } from '../../Packing/PackingPopover';
 import { BarButton } from '../../Planner/planParts';
-import { PopoverListPanel } from '../../shared/dialogParts';
+import { EntryMenuPanel, type MenuEntry } from '../../shared/EntryMenu';
 import { usePopoverList } from '../../shared/usePopoverList';
 import { TourLibraryDialog } from '../library/TourLibraryDialog';
 import { useTourLibrary } from '../library/useTourLibrary';
@@ -12,13 +10,6 @@ import type { TourGpxImport } from '../useTourGpxImport';
 import { WalkImportDialog } from '../walk/WalkImportDialog';
 import { useWalkImport } from '../walk/useWalkImport';
 import type { TourPlannerController } from './useTourPlanner';
-
-interface AddEntry {
-  key: string;
-  icon: ReactNode;
-  label: string;
-  run: () => void;
-}
 
 /**
  * LIB-02: the tours rail's one way to add a tour, as a menu: plan a new one
@@ -47,7 +38,7 @@ export function TourAddMenu({
 }) {
   const { t } = useTranslation();
   const list = usePopoverList(0, { estimatedHeight: 176 });
-  const { open, toggle, close, triggerRef } = list;
+  const { open, toggle, triggerRef } = list;
   const library = useTourLibrary({
     tripId: Number(planner.tripId),
     onTakenOver: async (tour) => {
@@ -58,7 +49,7 @@ export function TourAddMenu({
   const walkImport = useWalkImport({ planner });
   const importing = gpxImport?.importing ?? false;
 
-  const entries: AddEntry[] = [];
+  const entries: MenuEntry[] = [];
   if (planner.mode.type !== 'neutral') {
     entries.push({
       key: 'new',
@@ -90,12 +81,6 @@ export function TourAddMenu({
     });
   }
 
-  // Run inside the click that picked it: the file picker opens only from a user's own tap.
-  const pick = (entry: AddEntry) => {
-    close();
-    entry.run();
-  };
-
   return (
     <>
       <BarButton
@@ -115,11 +100,7 @@ export function TourAddMenu({
           <Plus size={16} strokeWidth={2} />
         )}
       </BarButton>
-      <PopoverListPanel list={list} label={t('tours.planner.addTour')} className="min-w-[240px]">
-        {entries.map((entry) => (
-          <PopoverItem key={entry.key} icon={entry.icon} label={entry.label} onClick={() => pick(entry)} />
-        ))}
-      </PopoverListPanel>
+      <EntryMenuPanel list={list} label={t('tours.planner.addTour')} entries={entries} className="min-w-[240px]" />
       <WalkImportDialog walkImport={walkImport} hasUnsavedChanges={planner.hasUnsavedChanges} />
       {onTakenOver && <TourLibraryDialog library={library} />}
     </>

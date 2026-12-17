@@ -3,7 +3,9 @@ import { Layers, Tag, CheckSquare, Star, Plus, ArrowDownUp, DownloadCloud } from
 import type { StatusFilter, CollectionSortMode } from '../../store/collectionStore'
 import type { TranslationFn } from '../../types'
 import { getCategoryIcon } from '../shared/categoryIcons'
+import type { MenuEntry } from '../shared/EntryMenu'
 import { Tooltip } from '../shared/Tooltip'
+import { CollectionActionMenu } from './CollectionActionMenu'
 import { STATUS_META, STATUS_ORDER } from '../../pages/collections/collectionsModel'
 import type { CategoryOption, LabelOption } from '../../pages/collections/collectionsModel'
 import CollectionLabelFilter from './CollectionLabelFilter'
@@ -20,9 +22,8 @@ interface CollectionFilterBarProps {
   onCategoryFilter: (f: number | 'all') => void
   onRatingFilter: (f: number | 'all') => void
   onSortMode: (m: CollectionSortMode) => void
-  // Add a place to the current list — leads the row when the list is editable.
-  canAddPlace: boolean
-  onAddPlace: () => void
+  // What can be added to the current list — leads the row when the list is editable.
+  addEntries: MenuEntry[]
   // Per-collection labels (hidden on the "All saved" union).
   showLabels: boolean
   labelOptions: LabelOption[]
@@ -33,10 +34,9 @@ interface CollectionFilterBarProps {
   showSelect: boolean
   selectMode: boolean
   onToggleSelect: () => void
-  /** Bulk import from a trip — only on a real list, never the "All saved" union,
-   *  which has no single destination to import into. */
-  canImport: boolean
-  onImport: () => void
+  /** What can be imported into the current list — only on a real list, never the
+   *  "All saved" union, which has no single destination to import into. */
+  importEntries: MenuEntry[]
   t: TranslationFn
 }
 
@@ -48,9 +48,9 @@ interface CollectionFilterBarProps {
 export default function CollectionFilterBar({
   statusFilter, counts, categoryFilter, categoryOptions, ratingFilter, sortMode,
   onStatusFilter, onCategoryFilter, onRatingFilter, onSortMode,
-  canAddPlace, onAddPlace,
+  addEntries,
   showLabels, labelOptions, labelFilter, onLabelFilter, canManageLabels, onManageLabels,
-  showSelect, selectMode, onToggleSelect, canImport, onImport, t,
+  showSelect, selectMode, onToggleSelect, importEntries, t,
 }: CollectionFilterBarProps): React.ReactElement {
   const statusOpts: Opt[] = [
     { key: 'all', label: t('common.all'), count: counts.all },
@@ -87,13 +87,7 @@ export default function CollectionFilterBar({
 
   return (
     <div className="col-filterbar">
-      {canAddPlace && (
-        <Tooltip label={t('collections.addPlace')}>
-          <button type="button" onClick={onAddPlace} className="col-filter-btn col-filter-add" aria-label={t('collections.addPlace')}>
-            <Plus size={15} />
-          </button>
-        </Tooltip>
-      )}
+      <CollectionActionMenu variant="add" entries={addEntries} label={t('common.add')} icon={<Plus size={15} />} />
       <FilterDropdown current={statusFilter} options={statusOpts} onSelect={k => onStatusFilter(k as StatusFilter)} lead={<Layers size={13} />} />
       {categoryOptions.length > 0 && (
         <FilterDropdown current={categoryFilter} options={catOpts} onSelect={k => onCategoryFilter(k as number | 'all')} lead={<Tag size={13} />} />
@@ -113,18 +107,7 @@ export default function CollectionFilterBar({
           </button>
         </Tooltip>
       )}
-      {canImport && (
-        <Tooltip label={t('collections.importFromTrip')}>
-          <button
-            type="button"
-            onClick={onImport}
-            className="col-filter-btn col-filter-icon"
-            aria-label={t('collections.importFromTrip')}
-          >
-            <DownloadCloud size={15} />
-          </button>
-        </Tooltip>
-      )}
+      <CollectionActionMenu variant="icon" entries={importEntries} label={t('common.import')} icon={<DownloadCloud size={15} />} />
       {showLabels && (labelOptions.length > 0 || canManageLabels) && (
         <CollectionLabelFilter
           labelOptions={labelOptions}
