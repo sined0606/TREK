@@ -96,6 +96,8 @@ interface CollectionPlaceDetailProps {
   /** The kept tour the place is (#2937), with the way into a trip; a plain place has none. */
   keptTour?: CollectionTourItem | null;
   onTakeOverTour?: (tour: CollectionTourItem) => void;
+  /** Opens the kept tour in the list's tour editor; left out where it cannot be changed. */
+  onEditTour?: (tour: CollectionTourItem) => void;
   t: TranslationFn;
 }
 
@@ -446,6 +448,7 @@ export default function CollectionPlaceDetail({
   onPlaceChanged,
   keptTour,
   onTakeOverTour,
+  onEditTour,
   t,
 }: CollectionPlaceDetailProps): React.ReactElement {
   const labelId = useId();
@@ -547,7 +550,9 @@ export default function CollectionPlaceDetail({
         overview={
           entry && (
             <>
-              {keptTour && onTakeOverTour && <KeptTourCard tour={keptTour} onTake={onTakeOverTour} />}
+              {keptTour && onTakeOverTour && (
+                <KeptTourCard tour={keptTour} onTake={onTakeOverTour} onEdit={onEditTour} />
+              )}
               <PlaceTagsCard tags={tags} t={t} />
               <PlaceOrigins
                 entry={entry}

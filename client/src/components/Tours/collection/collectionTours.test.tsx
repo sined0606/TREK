@@ -446,5 +446,17 @@ describe('KeptTourParts', () => {
     expect(collectionToursRepo.detail).toHaveBeenCalledWith(3, 4, expect.any(AbortSignal));
     fireEvent.click(within(card).getByText('Add to a trip'));
     expect(onTake).toHaveBeenCalledWith(expect.objectContaining({ id: 4 }));
+    expect(within(card).queryByText('Edit tour')).toBeNull();
+  });
+
+  it('FE-COLLECTION-TOURS-014: the place view offers Edit tour when given the way in, for a tour of two points or more', async () => {
+    const onEdit = vi.fn();
+    const { rerender } = render(<KeptTourCard tour={kept()} onTake={vi.fn()} onEdit={onEdit} />);
+    const card = screen.getByTestId('kept-tour-card');
+    await within(card).findByTestId('kept-map');
+    fireEvent.click(within(card).getByText('Edit tour'));
+    expect(onEdit).toHaveBeenCalledWith(expect.objectContaining({ id: 4 }));
+    rerender(<KeptTourCard tour={kept({ waypoint_count: 1 })} onTake={vi.fn()} onEdit={onEdit} />);
+    expect(within(screen.getByTestId('kept-tour-card')).queryByText('Edit tour')).toBeNull();
   });
 });

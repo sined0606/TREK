@@ -1,5 +1,5 @@
 import type { CollectionTourItem } from '@trek/shared';
-import { CopyPlus, Gauge, Moon, Mountain, Waypoints } from 'lucide-react';
+import { CopyPlus, Gauge, Moon, Mountain, PenLine, Waypoints } from 'lucide-react';
 import { createElement } from 'react';
 import { useTranslation } from '../../../i18n';
 import { useSettingsStore } from '../../../store/settingsStore';
@@ -100,9 +100,12 @@ export function KeptTourSubline({ tour, className }: { tour: CollectionTourItem;
 export function KeptTourCard({
   tour,
   onTake,
+  onEdit,
 }: {
   tour: CollectionTourItem;
   onTake: (tour: CollectionTourItem) => void;
+  /** Opens the tour in the planner; only the desktop passes it, and only for a list the user may change. */
+  onEdit?: (tour: CollectionTourItem) => void;
 }) {
   const { t } = useTranslation();
   const detail = useKeptTourDetail(tour, 0);
@@ -117,6 +120,16 @@ export function KeptTourCard({
         <CopyPlus size={14} strokeWidth={2} />
         {t('tours.collection.add')}
       </button>
+      {onEdit && tour.waypoint_count >= 2 && (
+        <button
+          type="button"
+          onClick={() => onEdit(tour)}
+          className="inline-flex items-center justify-center gap-2 rounded-lg border border-edge bg-surface-card px-3 py-2 text-control font-semibold text-content hover:bg-surface-hover"
+        >
+          <PenLine size={14} strokeWidth={2} />
+          {t('tours.planner.editTitle')}
+        </button>
+      )}
     </section>
   );
 }

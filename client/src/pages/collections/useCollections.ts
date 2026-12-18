@@ -19,7 +19,7 @@ import { useCollectionStore, ALL_SAVED } from '../../store/collectionStore'
 import { copiesOf, distinctPlaces } from '../../store/collectionUnion'
 import type { ActiveCollectionId } from '../../store/collectionStore'
 import { categoriesApi } from '../../api/client'
-import type { Collection, CollectionStatus, CollectionFile } from '@trek/shared'
+import type { Collection, CollectionStatus, CollectionFile, CollectionTourItem } from '@trek/shared'
 import type { Category, Place } from '../../types'
 import { filterPlaces, sortPlaces, tourListIds, statusCounts, distinctStatusCounts, mappablePlaces, presentCategories, presentLabels } from './collectionsModel'
 import type { CollectionLabelUpdateRequest } from '@trek/shared'
@@ -645,6 +645,9 @@ export function useCollections({ placeLinkState }: { placeLinkState?: unknown } 
     onPlaceChanged: handlePlaceChanged,
     keptTour: tourMap.keptTourOf(selectedPlaceId),
     onTakeOverTour: tourMap.takeOver.show,
+    onEditTour: canEdit && toursOn
+      ? (tour: CollectionTourItem) => void navigate(collectionTourEditorPath(tour.collection_id, tour.id))
+      : undefined,
   }
 
   // What the places about to be copied carry, so the picker can offer to take it along.
