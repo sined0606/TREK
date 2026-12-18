@@ -17,10 +17,12 @@ import {
   keptTourMapLines,
   keptTourOrigin,
   keptTourPoints,
+  keptTourRouteWrite,
   keptTourSnapshot,
   plannedTourSnapshot,
 } from './collection-tours.helpers';
 import { copyStart } from './tour-copy.helpers';
+import { advanceTourRevision } from './tour-revision';
 import { ToursService } from './tours.service';
 import { InjectRepository } from '@mikro-orm/nestjs';
 import { Injectable } from '@nestjs/common';
@@ -34,6 +36,7 @@ import type {
   CollectionTourTakeOverRequest,
   CollectionTourTarget,
   TourCreateResponse,
+  TourDetailResponse,
 } from '@trek/shared';
 
 /** Who asks, as the permission check reads them. */
@@ -48,8 +51,9 @@ const tourNotFound = () => new DomainError(404, 'Tour not found', { code: 'tour_
  * LIB-03: whole tours kept in a collection and taken into a trip again. A
  * kept tour is an independent snapshot made through the tours' one copy
  * model; nothing keeps it in step with the tour it came from or with a tour
- * later made from it. Who may see, keep and remove one follows the
- * collection's own roles; who may take one into a trip follows that trip's
+ * later made from it. It can be edited in its list, and an edit stays there:
+ * nothing of it reaches the tour it came from or a tour made from it. Who may
+ * see, keep, edit and remove one follows the collection's own roles; who may take one into a trip follows that trip's
  * `place_edit`, which the caller's guard checks. Both addons have to be on.
  */
 @Injectable()
@@ -141,6 +145,38 @@ export class CollectionToursService implements KeptTourCopyPort {
     );
     await this.collections.notifyCollectionUsers(collectionId, socketId);
     return keptTourAsDetail(await this.found(collectionId, id));
+  }
+
+  /** A kept tour as the planner reads a saved tour, for anyone who can see the list. */
+  async planDetail(userId: number, collectionId: number, tourId: number): Promise<TourDetailResponse> {
+    return keptTourAsDetail(await this.readable(userId, collectionId, tourId));
+  }
+
+  /**
+   * Saves a kept tour edited in the planner, in its list only: whoever may add
+   * a place to the list may edit one. The payload is checked as a trip tour
+   * write is; inside one write the tour must still be in that list, its
+   * revision is raised first (an edit naming a revision the tour has moved
+   * past is refused with the trip tour's 409, P2C-03; one naming none writes
+   * as a trip tour's does), then its place and facet are rewritten.
+   */
+  async updatePlanned(
+    userId: number,
+    collectionId: number,
+    tourId: number,
+    body: CollectionTourPlanRequest,
+    socketId?: string,
+  ): Promise<TourDetailResponse> {
+    await this.assertCollectionsOn();
+    await this.collections.assertCanEdit(userId, collectionId);
+    const write = keptTourRouteWrite(await this.tours.routeWrite(body));
+    await this.uow.transactional(async () => {
+      if (!(await this.kept.findInCollection(collectionId, tourId))) throw tourNotFound();
+      await advanceTourRevision(this.kept, tourId, body.expected_revision);
+      if (!(await this.kept.updateRouteInCollection(collectionId, tourId, write))) throw tourNotFound();
+    });
+    await this.collections.notifyCollectionUsers(collectionId, socketId);
+    return keptTourAsDetail(await this.found(collectionId, tourId));
   }
 
   /** Removes a kept tour from its collection; like a saved place, only its owner or an admin of it may. */

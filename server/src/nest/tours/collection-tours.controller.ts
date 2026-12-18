@@ -11,7 +11,7 @@ import { toRowId } from '../common/row-id';
 import { RequirePermission, TripAccessGuard } from '../permissions/trip-access.guard';
 import { CollectionToursService } from './collection-tours.service';
 import { CollectionTourPlanDto, CollectionTourSaveDto, CollectionTourTakeOverDto } from './dto/collection-tours.dto';
-import { Body, Controller, Delete, Get, Headers, Param, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Headers, Param, Post, Put, UseGuards } from '@nestjs/common';
 import {
   collectionTourDetailResponseSchema,
   collectionTourListResponseSchema,
@@ -19,6 +19,7 @@ import {
   collectionTourSaveResponseSchema,
   successResponseSchema,
   tourCreateResponseSchema,
+  tourDetailResponseSchema,
 } from '@trek/shared';
 
 /** A route id as a row id; a malformed one is a missing row, never a 500. */
@@ -84,6 +85,40 @@ export class CollectionToursController {
     @Param('tourId') tourId: string,
   ) {
     return await this.kept.detail(user, rowId(collectionId, 'Collection not found'), rowId(tourId, 'Tour not found'));
+  }
+
+  /** A kept tour as the planner reads a saved tour, with its revision, for opening it in the planner. */
+  @Get(':tourId/plan')
+  @ResponseContract(tourDetailResponseSchema)
+  async planDetail(
+    @CurrentUser() user: User,
+    @Param('collectionId') collectionId: string,
+    @Param('tourId') tourId: string,
+  ) {
+    return await this.kept.planDetail(
+      user.id,
+      rowId(collectionId, 'Collection not found'),
+      rowId(tourId, 'Tour not found'),
+    );
+  }
+
+  /** A kept tour saved again from the planner, in its list only; a stale expected_revision is the trip tour's 409. */
+  @Put(':tourId')
+  @ResponseContract(tourDetailResponseSchema)
+  async updatePlanned(
+    @CurrentUser() user: User,
+    @Param('collectionId') collectionId: string,
+    @Param('tourId') tourId: string,
+    @Body() body: CollectionTourPlanDto,
+    @Headers('x-socket-id') socketId?: string,
+  ) {
+    return await this.kept.updatePlanned(
+      user.id,
+      rowId(collectionId, 'Collection not found'),
+      rowId(tourId, 'Tour not found'),
+      body,
+      socketId,
+    );
   }
 
   @Delete(':tourId')

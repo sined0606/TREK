@@ -1,9 +1,12 @@
 import { decodeJson } from '../../utils/json-column';
+import { currentTimestampKysely } from '../dialect/kysely-functions';
 import type { CollectionTours } from '../entities/CollectionTours.entity';
 import { COLLECTION_TOUR_WAYPOINTS } from '../json-columns';
 import type { DB } from '../kysely/db';
 import type { TourWaypointRow } from './TourWaypoints.repository';
+import type { TourUpdate } from './Tours.repository';
 import { TrekRepository } from './_shared/trek-repository';
+import { tourPlaceTextPatch, type TourPlaceWrite } from './tour-place-write';
 import { wrapOptionalLongitude } from '@trek/shared';
 
 /**
@@ -55,20 +58,38 @@ export interface CollectionTourRow {
   /** The trip and tour it was saved from, as they were called then; null for one that came from no trip. */
   source_trip_title: string | null;
   source_tour_name: string | null;
+  /** P2C-03: the kept tour's technical revision, raised by every edit in its list; every kept tour starts at 1. */
+  revision: number;
   created_at: string;
 }
 
 /**
- * What saving a tour into a collection writes: the whole snapshot, written
- * once and never changed, its points already encoded for their column
- * (`COLLECTION_TOUR_WAYPOINTS`) by the service that built them, and where its
- * place stands: the tour's start, or nowhere when it has none.
+ * What saving a tour into a collection writes: the whole snapshot, its points
+ * already encoded for their column (`COLLECTION_TOUR_WAYPOINTS`) by the
+ * service that built them, and where its place stands: the tour's start, or
+ * nowhere when it has none. It starts at the column's first revision.
  */
-export type CollectionTourInsert = Omit<CollectionTourRow, 'id' | 'saved_by_name' | 'created_at' | 'waypoints'> & {
+export type CollectionTourInsert = Omit<
+  CollectionTourRow,
+  'id' | 'saved_by_name' | 'created_at' | 'waypoints' | 'revision'
+> & {
   waypoints: string;
   lat: number | null;
   lng: number | null;
 };
+
+/**
+ * What an edit of a kept tour in its list writes: onto its place the name,
+ * start and line, and the description and website only when given; onto its
+ * facet the route fields a trip tour's route write sets (one left undefined
+ * keeps its column) and its points encoded for their column. What the planner
+ * does not set (the difficulty, the trail and its marks, where it came from,
+ * the recorded times) stays as it was.
+ */
+export interface KeptTourRouteWrite {
+  place: TourPlaceWrite;
+  facet: TourUpdate & { waypoints: string };
+}
 
 /** The columns of a kept tour that are its place's. */
 type KeptTourPlaceColumns =
@@ -89,8 +110,9 @@ type CollectionToursKyselyDB = Pick<DB, 'collection_tours' | 'collection_places'
  * `collection_tours` (LIB-03): whole tours kept in a collection, apart from
  * any trip. Each is the tour facet of a place of its list
  * (`collection_place_id`, as `tours.place_id` is a trip place's), written
- * whole when a tour is saved and only ever read afterwards; it goes with its
- * place, and the place with its collection.
+ * whole when a tour is saved or planned there and rewritten only by an edit
+ * in its list, which counts its revisions as a trip's tour does; it goes with
+ * its place, and the place with its collection.
  */
 export class CollectionToursRepository extends TrekRepository<CollectionTours> {
   private db() {
@@ -172,6 +194,70 @@ export class CollectionToursRepository extends TrekRepository<CollectionTours> {
       .values({ ...facet, collection_place_id: inserted.id })
       .execute();
     return inserted.id;
+  }
+
+  /**
+   * CT6: writes a kept tour's edited route onto its place and its facet, run
+   * inside the caller's unit of work so both rows are one write. Only a tour
+   * of that collection is written; false when none matched.
+   */
+  async updateRouteInCollection(collection_id: number, id: number, write: KeptTourRouteWrite): Promise<boolean> {
+    const { place, facet } = write;
+    const placed = await this.db()
+      .updateTable('collection_places')
+      .set({
+        name: place.name,
+        lat: place.lat,
+        lng: wrapOptionalLongitude(place.lng),
+        route_geometry: place.route_geometry,
+        ...tourPlaceTextPatch(place),
+        updated_at: currentTimestampKysely(this.getEntityManager().getPlatform()),
+      })
+      .where('collection_id', '=', collection_id)
+      .where('id', '=', id)
+      .where((eb) =>
+        eb.exists(
+          eb
+            .selectFrom('collection_tours')
+            .select('collection_place_id')
+            .whereRef('collection_place_id', '=', 'collection_places.id'),
+        ),
+      )
+      .executeTakeFirst();
+    if (Number(placed.numUpdatedRows) === 0) return false;
+    // Kysely leaves out a value that is undefined, so such a route field keeps its column.
+    const faceted = await this.db()
+      .updateTable('collection_tours')
+      .set(facet)
+      .where('collection_place_id', '=', id)
+      .executeTakeFirst();
+    return Number(faceted.numUpdatedRows) > 0;
+  }
+
+  /**
+   * P2C-03: raises the kept tour's revision by one and answers the new one.
+   * Given the revision an edit was based on, only that revision is raised, so
+   * an edit of a tour that moved on meanwhile changes nothing and answers
+   * null. Runs inside the edit's transaction, as the first change it makes.
+   */
+  async advanceRevision(collection_place_id: number, expected?: number | null): Promise<number | null> {
+    let query = this.db()
+      .updateTable('collection_tours')
+      .set((eb) => ({ revision: eb('revision', '+', 1) }))
+      .where('collection_place_id', '=', collection_place_id);
+    if (expected != null) query = query.where('revision', '=', expected);
+    const row = await query.returning('revision').executeTakeFirst();
+    return row?.revision ?? null;
+  }
+
+  /** The kept tour's current revision, `undefined` when the place is no kept tour. */
+  async revisionOf(collection_place_id: number): Promise<number | undefined> {
+    const row = await this.db()
+      .selectFrom('collection_tours')
+      .select('revision')
+      .where('collection_place_id', '=', collection_place_id)
+      .executeTakeFirst();
+    return row?.revision;
   }
 
   /** CT4: removes a kept tour from its collection with the place it is; false when it was not there. */

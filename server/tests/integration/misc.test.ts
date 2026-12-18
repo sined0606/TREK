@@ -1,6 +1,6 @@
 /**
  * Miscellaneous integration tests.
- * Covers MISC-001, 002, 004, 007, 008, 009 to 016.
+ * Covers MISC-001, 002, 004, 007, 008, 009 to 017.
  */
 import { buildApp } from '../../src/bootstrap';
 import { authCookie } from '../helpers/auth';
@@ -225,5 +225,20 @@ describe('Request body ceiling', () => {
       .set('Content-Type', 'application/json')
       .send({ name: 'x'.repeat(200 * 1024) });
     expect(saved.status).toBe(413);
+  });
+
+  // The edit of a tour kept in a list sends the planner's same payload as its create.
+  it('MISC-017: the edit of a tour kept in a list over 100kb reaches the router, past the tour ceiling it is 413', async () => {
+    const edited = await request(app)
+      .put('/api/addons/collections/3/tours/9')
+      .set('Content-Type', 'application/json')
+      .send({ name: 'x'.repeat(300 * 1024) });
+    expect(edited.status).not.toBe(413);
+
+    const huge = await request(app)
+      .put('/api/addons/collections/3/tours/9')
+      .set('Content-Type', 'application/json')
+      .send({ name: 'x'.repeat(TOUR_WRITE_MAX_BYTES + 1) });
+    expect(huge.status).toBe(413);
   });
 });

@@ -5,6 +5,7 @@
  */
 import type { CollectionTourRow } from '../../../src/db/repositories/CollectionTours.repository';
 import {
+  encodeKeptTourPoints,
   keptTourAsDetail,
   keptTourCopySource,
   keptTourItem,
@@ -12,6 +13,7 @@ import {
   keptTourMapLines,
   keptTourOrigin,
   keptTourPoints,
+  keptTourRouteWrite,
   keptTourSnapshot,
   plannedTourSnapshot,
 } from '../../../src/nest/tours/collection-tours.helpers';
@@ -66,6 +68,7 @@ const row: CollectionTourRow = {
   track_ended_at: null,
   source_trip_title: 'Alps',
   source_tour_name: 'Ridge',
+  revision: 3,
   created_at: '2026-10-20 10:00:00',
 };
 
@@ -311,7 +314,7 @@ describe('collection tour helpers (LIB-03)', () => {
     expect(points[1]?.name).toBe('Saddle');
   });
 
-  it('LIB3-HLP-010: a kept tour reads as the planner reads a saved tour, never planned or recorded, at revision 1', () => {
+  it('LIB3-HLP-010: a kept tour reads as the planner reads a saved tour, never planned or recorded, at its revision', () => {
     const detail = keptTourAsDetail(row);
     expect(detail.waypoints).toBe(row.waypoints);
     expect(detail.tour).toMatchObject({
@@ -329,7 +332,7 @@ describe('collection tour helpers (LIB-03)', () => {
       has_recorded_track: false,
       has_waypoints: true,
       route_pending: false,
-      revision: 1,
+      revision: 3,
       stage_count: null,
     });
     // A walk kept with its stations only waits for its way to be planned; one without points has nothing to plan.
@@ -347,5 +350,75 @@ describe('collection tour helpers (LIB-03)', () => {
       ],
     });
     expect(hutToHut.tour.stage_count).toBe(3);
+  });
+  it('LIB3-HLP-011: kept points are encoded with their keys and without a link to a place of a trip, checked as encoded', () => {
+    const encoded = encodeKeptTourPoints([
+      { lat: 47, lng: 11, role: 'start', sequence: 0, key: 'start-key', linked_place_id: 12 },
+      { lat: 47.02, lng: 11.02, role: 'end', sequence: 1, key: 'end-key', name: 'Hut' },
+    ]);
+    expect(JSON.parse(encoded)).toEqual([
+      { lat: 47, lng: 11, role: 'start', sequence: 0, key: 'start-key', linked_place_id: null },
+      { lat: 47.02, lng: 11.02, role: 'end', sequence: 1, key: 'end-key', name: 'Hut', linked_place_id: null },
+    ]);
+    expect(() => encodeKeptTourPoints([{ lat: 147, lng: 11, role: 'start', sequence: 0 }])).toThrow();
+  });
+
+  it("LIB3-HLP-012: an edit in a list writes a route write as a trip tour's: the place, the route fields, keyed points", () => {
+    const write = plannedWrite({
+      name: 'Edited ridge',
+      route_geometry: [
+        [46.99, 10.99, 590],
+        [47.01, 11.01, 700],
+        [47.02, 11.02, 650],
+      ],
+      waypoints: [
+        { lat: 47, lng: 11, role: 'start', sequence: 0, key: 'kept-key' },
+        { lat: 47.02, lng: 11.02, role: 'end', sequence: 1 },
+      ],
+      max_hiking_difficulty: 4,
+    });
+    const { place, facet } = keptTourRouteWrite(write);
+    expect(place).toEqual({
+      name: 'Edited ridge',
+      lat: 46.99,
+      lng: 10.99,
+      route_geometry: JSON.stringify(write.input.route_geometry),
+      description: undefined,
+      website: undefined,
+    });
+    expect(facet).toMatchObject({ ...write.fields, max_hiking_difficulty: 4 });
+    // What the planner does not set is not part of the write, so it stays as it is.
+    for (const kept of [
+      'difficulty',
+      'wanderer_ref',
+      'track_marks',
+      'origin',
+      'origin_file_name',
+      'source_trip_title',
+    ]) {
+      expect(facet).not.toHaveProperty(kept);
+    }
+    const points = JSON.parse(facet.waypoints) as Array<{ key?: string; linked_place_id?: null }>;
+    expect(points[0]?.key).toBe('kept-key');
+    expect(typeof points[1]?.key).toBe('string');
+    expect(points.map((point) => point.linked_place_id)).toEqual([null, null]);
+
+    const described = keptTourRouteWrite(
+      plannedWrite({
+        name: 'Described',
+        route_geometry: [
+          [47, 11, 600],
+          [47.01, 11.01, 700],
+          [47.02, 11.02, 650],
+        ],
+        waypoints: [
+          { lat: 47, lng: 11, role: 'start', sequence: 0 },
+          { lat: 47.02, lng: 11.02, role: 'end', sequence: 1 },
+        ],
+        description: null,
+        website: 'https://example.test/ridge',
+      }),
+    );
+    expect(described.place).toMatchObject({ description: null, website: 'https://example.test/ridge' });
   });
 });

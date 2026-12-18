@@ -1,4 +1,4 @@
-import { Collection, EntityRepositoryType, PrimaryKeyProp, type Ref, defineEntity, p } from '@mikro-orm/core';
+import { Collection, EntityRepositoryType, type Opt, PrimaryKeyProp, type Ref, defineEntity, p } from '@mikro-orm/core';
 import { CollectionToursRepository } from '../repositories/CollectionTours.repository';
 import { DbTimestampType } from '../types';
 import { CollectionPlaces } from './CollectionPlaces.entity';
@@ -41,6 +41,7 @@ export class CollectionTours {
   source_trip_title?: string | null;
   source_tour_name?: string | null;
   ski_options?: string | null;
+  revision: number & Opt = 1;
   tourTypeRef!: Ref<TourTypes>;
   place_activity_links_collection = new Collection<PlaceActivityLinks>(this);
 }
@@ -48,6 +49,9 @@ export class CollectionTours {
 export const CollectionToursSchema = defineEntity({
   class: CollectionTours,
   repository: () => CollectionToursRepository,
+  checks: [
+    { name: 'collection_tours_revision_check', expression: 'revision >= 1' },
+  ],
   properties: {
     collectionPlace: () => p.oneToOne(CollectionPlaces).primary().ref().deleteRule('cascade').nullable().hidden(),
     collection_place_id: p.integer().nullable().persist(false),
@@ -82,6 +86,7 @@ export const CollectionToursSchema = defineEntity({
     source_trip_title: p.text().nullable(),
     source_tour_name: p.text().nullable(),
     ski_options: p.text().nullable(),
+    revision: p.integer().default(1),
     tourTypeRef: () => p.manyToOne(TourTypes).ref().joinColumn('tour_type').hidden().index('idx_collection_tours_tour_type'),
     place_activity_links_collection: () => p.oneToMany(PlaceActivityLinks).mappedBy('collectionTour').hidden(),
   },

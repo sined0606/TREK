@@ -1,5 +1,10 @@
 import { COLLECTION_TOUR_WAYPOINTS } from '../../db/json-columns';
-import type { CollectionTourInsert, CollectionTourRow } from '../../db/repositories/CollectionTours.repository';
+import type {
+  CollectionTourInsert,
+  CollectionTourRow,
+  KeptTourRouteWrite,
+} from '../../db/repositories/CollectionTours.repository';
+import type { TourWaypointRow } from '../../db/repositories/TourWaypoints.repository';
 import type { TourListRow } from '../../db/repositories/Tours.repository';
 import { encodeJson } from '../../utils/json-column';
 import { copiedColumns, copyStart, type TakenOverFrom, type TourCopySource } from './tour-copy.helpers';
@@ -130,14 +135,47 @@ export function keptTourSnapshot(
     description: source.description,
     website: source.website,
     route_geometry: source.route_geometry,
-    waypoints: encodeJson(
-      COLLECTION_TOUR_WAYPOINTS,
-      source.waypoints.map((point) => ({ ...point, linked_place_id: null })),
-    ),
+    waypoints: encodeKeptTourPoints(source.waypoints),
     ...copiedColumns(facet),
     origin_file_name: facet.origin_file_name,
     source_trip_title: keep.tripTitle,
     source_tour_name: keep.tripTitle === null ? null : source.name,
+  };
+}
+
+/**
+ * A kept tour's control points encoded for their column, each keeping the key
+ * it has. A point standing for a place of a trip stands for nothing in a
+ * list, so that link stays behind. The points are checked against the
+ * column's shape as they are encoded; one that does not fit refuses the whole
+ * write before anything is written.
+ */
+export function encodeKeptTourPoints(points: readonly TourWaypointRow[]): string {
+  return encodeJson(
+    COLLECTION_TOUR_WAYPOINTS,
+    points.map((point) => ({ ...point, linked_place_id: null })),
+  );
+}
+
+/**
+ * A checked route write as an edit of a kept tour writes it, as a trip tour's
+ * route write is written: its place takes the name, the start and the line,
+ * and the description and website only when they were sent; its facet takes
+ * the route fields and the points, each with its key. The columns the planner
+ * does not set (the difficulty, the trail and its marks, where it came from,
+ * the recorded times) are not part of it, so they stay as they are.
+ */
+export function keptTourRouteWrite({ input, start, fields }: TourRouteWrite): KeptTourRouteWrite {
+  return {
+    place: {
+      name: input.name,
+      lat: start[0],
+      lng: start[1],
+      route_geometry: input.route_geometry ? JSON.stringify(input.route_geometry) : null,
+      description: input.description,
+      website: input.website,
+    },
+    facet: { ...fields, waypoints: encodeKeptTourPoints(keyedWaypoints(input.waypoints)) },
   };
 }
 
@@ -182,8 +220,8 @@ export function plannedTourSnapshot(
 /**
  * A kept tour as the planner reads a saved tour of a trip: the list item a
  * trip's tour has, read off the kept row (its place's id, on no day, never
- * recorded, at the first revision every tour starts at, since a kept tour
- * keeps no revision of its own), and its points as kept.
+ * recorded, at the revision its edits in the list raised it to), and its
+ * points as kept.
  */
 export function keptTourAsDetail(row: CollectionTourRow): TourCreateResponse {
   const listed: TourListRow = {
@@ -197,7 +235,7 @@ export function keptTourAsDetail(row: CollectionTourRow): TourCreateResponse {
     planned: 0,
     has_waypoints: row.waypoints.length > 0 ? 1 : 0,
     route_missing: row.route_geometry === null ? 1 : 0,
-    revision: 1,
+    revision: row.revision,
     stage_ends: row.waypoints.filter((point) => point.stage_end === true).length,
   };
   return { tour: tourItemOf(listed, row.waypoints), waypoints: row.waypoints };

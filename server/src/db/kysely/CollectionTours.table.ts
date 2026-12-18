@@ -35,4 +35,5 @@ export interface CollectionToursTable {
   source_trip_title: InsertOptional<string | null>;
   source_tour_name: InsertOptional<string | null>;
   ski_options: InsertOptional<string | null>;
+  revision: InsertOptional<number>;
 }

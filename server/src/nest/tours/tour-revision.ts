@@ -4,6 +4,13 @@ import { NotFoundException } from '@nestjs/common';
 import { TOUR_REVISION_CONFLICT } from '@trek/shared';
 
 /**
+ * What the revision contract asks of a repository: raise a tour's revision by
+ * one (only the expected one when given) and answer the new one or null, and
+ * read the current one, undefined when there is no such tour.
+ */
+export type TourRevisions = Pick<ToursRepository, 'advanceRevision' | 'revisionOf'>;
+
+/**
  * P2C-03: the one revision contract of a saved tour. Every write that changes
  * a tour (its route and controls, the plan laid onto a recorded track, going
  * back to that track) raises the revision inside its own transaction through
@@ -11,16 +18,17 @@ import { TOUR_REVISION_CONFLICT } from '@trek/shared';
  * was based on is refused with a 409 while the tour has moved on, so a stale
  * draft never overwrites a newer tour unseen; a write naming none writes as
  * before. A copy starts at 1, and the version of an imported source is its
- * provenance, never this.
+ * provenance, never this. A tour kept in a list counts its revisions the same
+ * way when it is edited there, so its repository answers the same two calls.
  */
 export async function advanceTourRevision(
-  toursRepo: ToursRepository,
+  revisions: TourRevisions,
   placeId: number,
   expected?: number | null,
 ): Promise<number> {
-  const next = await toursRepo.advanceRevision(placeId, expected);
+  const next = await revisions.advanceRevision(placeId, expected);
   if (next !== null) return next;
-  const current = await toursRepo.revisionOf(placeId);
+  const current = await revisions.revisionOf(placeId);
   if (current === undefined) throw new NotFoundException('Tour not found');
   throw tourRevisionConflict(current);
 }

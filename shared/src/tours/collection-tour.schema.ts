@@ -17,8 +17,9 @@ import { z } from 'zod';
  * makes an independent snapshot of a saved tour: its line, type, measures,
  * settings and control points as they are at that moment, and the trip and
  * tour it was saved from as they were called then. Taking it into a trip makes
- * a new tour of its own there. Nothing keeps the tour it came from, the
- * snapshot and a tour made from it in step with one another.
+ * a new tour of its own there. A kept tour can be edited in its list, and the
+ * edit stays there: nothing keeps the tour it came from, the snapshot and a
+ * tour made from it in step with one another.
  */
 
 /** The most points a preview's line carries, thinned evenly along it. */
@@ -35,14 +36,15 @@ export const collectionTourSaveRequestSchema = z
 export type CollectionTourSaveRequest = z.infer<typeof collectionTourSaveRequestSchema>;
 
 /**
- * A tour planned in a collection itself: the planner's payload as a trip's
- * tour create takes it, checked like a trip tour write and kept as a snapshot
+ * A tour planned in a collection itself, or a kept tour edited there: the
+ * planner's payload as a trip's tour create takes it, checked like a trip tour write and kept as a snapshot
  * like a tour saved from a trip, with no trip to come from. Only
  * derived_from_place_id is left out, since it names an import of a trip and a
  * list has none; a ski tour keeps its route build and planned legs, as a tour
  * kept from a trip does. Like the trip's schema it drops a key it does not
- * know, so a payload that still names an import is not refused for it, and a
- * create ignores expected_revision.
+ * know, so a payload that still names an import is not refused for it.
+ * expected_revision is what an edit names: the kept tour's revision it was
+ * based on, refused while the tour has moved on (P2C-03). A create ignores it.
  */
 export const collectionTourPlanRequestSchema = tourCreateFieldsSchema
   .omit({ derived_from_place_id: true })

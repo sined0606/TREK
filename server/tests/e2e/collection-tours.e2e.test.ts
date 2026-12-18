@@ -454,6 +454,200 @@ describe('Collection tours e2e (real guards + temp SQLite)', () => {
     expect(realtime.broadcastToUserMock).not.toHaveBeenCalled();
   });
 
+  /** A kept tour's edit from the planner, from the socket named when there is one. */
+  const edit = async (tourId: number, body: Record<string, unknown>, userId = OWNER, socketId?: string) =>
+    request(server)
+      .put(`/api/addons/collections/${collectionId}/tours/${tourId}`)
+      .set({ ...as(userId), ...(socketId ? { 'X-Socket-Id': socketId } : {}) })
+      .send(body);
+
+  /** A kept tour as the planner opens it. */
+  const planOf = async (tourId: number, userId = OWNER, list = collectionId) =>
+    request(server).get(`/api/addons/collections/${list}/tours/${tourId}/plan`).set(as(userId));
+
+  const LOOP = [
+    [47.1, 11.1, 800],
+    [47.11, 11.11, 900],
+    [47.12, 11.12, 850],
+  ];
+
+  /** The planner's payload for an edit over a new line, the first point keeping the key it had. */
+  const editedBody = (firstKey: string | undefined, overrides: Record<string, unknown> = {}) =>
+    tourBody({
+      name: 'Ridge loop',
+      description: 'Over both saddles',
+      route_geometry: LOOP,
+      max_hiking_difficulty: 5,
+      waypoints: [
+        { lat: 47.1, lng: 11.1, role: 'start', sequence: 0, key: firstKey },
+        { lat: 47.11, lng: 11.11, role: 'via', sequence: 1, name: 'Col' },
+        { lat: 47.115, lng: 11.115, role: 'via', sequence: 2 },
+        { lat: 47.12, lng: 11.12, role: 'end', sequence: 3 },
+      ],
+      ...overrides,
+    });
+
+  it('opens a kept tour in the planner for a member who may only read, and 404 for an unknown tour or a hidden list', async () => {
+    const id = (await plan()).body.tour.place_id as number;
+    const opened = await planOf(id, MEMBER);
+    expect(opened.status).toBe(200);
+    expect(opened.body.tour).toMatchObject({
+      place_id: id,
+      name: 'Ridge walk',
+      tour_type: 'hike',
+      max_hiking_difficulty: 3,
+      planned: false,
+      revision: 1,
+    });
+    const points = opened.body.waypoints as Array<{ role: string; key?: string }>;
+    expect(points.map((point) => point.role)).toEqual(['start', 'via', 'end']);
+    expect(points.every((point) => typeof point.key === 'string' && point.key.length > 0)).toBe(true);
+
+    const unknown = await planOf(id + 1000);
+    expect(unknown.status).toBe(404);
+    expect(unknown.body).toMatchObject({ error: 'Tour not found' });
+    const hidden = await planOf(id, OUTSIDER);
+    expect(hidden.status).toBe(404);
+    expect(hidden.body).toEqual({ error: 'Collection not found' });
+    expect((await planOf(id, OWNER, id + 1000)).status).toBe(404);
+  });
+
+  it('saves a kept tour edited in the planner: its place, facet and points, at the next revision, told to every member', async () => {
+    const planned = await plan();
+    const id = planned.body.tour.place_id as number;
+    const firstKey = (planned.body.waypoints as Array<{ key?: string }>)[0]?.key;
+    realtime.broadcastToUserMock.mockClear();
+
+    const saved = await edit(id, editedBody(firstKey, { expected_revision: 1 }), OWNER, 'sock-editor');
+    expect(saved.status).toBe(200);
+    expect(saved.body.tour).toMatchObject({
+      place_id: id,
+      name: 'Ridge loop',
+      description: 'Over both saddles',
+      tour_type: 'hike',
+      max_hiking_difficulty: 5,
+      origin: 'trek',
+      revision: 2,
+    });
+    const points = saved.body.waypoints as Array<{ role: string; name?: string | null; key?: string }>;
+    expect(points.map((point) => [point.role, point.name ?? null])).toEqual([
+      ['start', null],
+      ['via', 'Col'],
+      ['via', null],
+      ['end', null],
+    ]);
+    expect(points[0]?.key).toBe(firstKey);
+    expect(points.every((point) => typeof point.key === 'string' && point.key.length > 0)).toBe(true);
+    const told = { type: 'collections:updated', collectionId };
+    expect(realtime.broadcastToUserMock).toHaveBeenCalledWith(OWNER, told, 'sock-editor');
+    expect(realtime.broadcastToUserMock).toHaveBeenCalledWith(MEMBER, told, 'sock-editor');
+    expect(realtime.broadcastMock).not.toHaveBeenCalled();
+    expect(await countRows(orm, Places)).toBe(0);
+
+    expect(await findRow(orm, CollectionPlaces, { id })).toMatchObject({
+      name: 'Ridge loop',
+      description: 'Over both saddles',
+      route_geometry: JSON.stringify(LOOP),
+      lat: 47.1,
+      lng: 11.1,
+    });
+    expect(await findRow(orm, CollectionTours, { collectionPlace: id })).toMatchObject({
+      max_hiking_difficulty: 5,
+      origin: 'trek',
+      revision: 2,
+    });
+
+    const reopened = await planOf(id, MEMBER);
+    expect(reopened.body.tour).toMatchObject({ name: 'Ridge loop', max_hiking_difficulty: 5, revision: 2 });
+    expect(reopened.body.waypoints).toHaveLength(4);
+    const listed = await request(server).get(`/api/addons/collections/${collectionId}/tours`).set(as(MEMBER));
+    expect(listed.body.tours).toEqual([
+      expect.objectContaining({ id, name: 'Ridge loop', max_hiking_difficulty: 5, waypoint_count: 4, source: null }),
+    ]);
+  });
+
+  it('keeps where a tour saved from a trip came from after an edit, and leaves that trip tour as it was', async () => {
+    const source = await createTour();
+    const kept = (await keep(source)).body.tour as { id: number };
+    const run = editedBody(undefined, {
+      tour_type: 'run',
+      max_hiking_difficulty: null,
+      run_profile: 'trail',
+    });
+    const saved = await edit(kept.id, run);
+    expect(saved.status).toBe(200);
+    expect(saved.body.tour).toMatchObject({ tour_type: 'run', run_profile: 'trail', revision: 2 });
+
+    const listed = await request(server).get(`/api/addons/collections/${collectionId}/tours`).set(as(OWNER));
+    expect(listed.body.tours).toEqual([
+      expect.objectContaining({
+        id: kept.id,
+        name: 'Ridge loop',
+        tour_type: 'run',
+        source: { tripTitle: 'Alps', tourName: 'Ridge walk' },
+      }),
+    ]);
+    const trip = await request(server).get(`/api/trips/5/tours/${source}`).set(as(OWNER));
+    expect(trip.body.tour).toMatchObject({ name: 'Ridge walk', tour_type: 'hike', revision: 1 });
+  });
+
+  it("refuses an edit based on a revision the kept tour has moved past with the trip tour's 409, writing nothing", async () => {
+    const id = (await plan()).body.tour.place_id as number;
+    expect((await edit(id, editedBody(undefined, { name: 'First edit', expected_revision: 1 }))).status).toBe(200);
+    realtime.broadcastToUserMock.mockClear();
+
+    const stale = await edit(id, editedBody(undefined, { name: 'Stale edit', expected_revision: 1 }));
+    expect(stale.status).toBe(409);
+    expect(stale.body).toEqual({
+      error: 'This tour was changed in the meantime',
+      code: 'tour_revision_conflict',
+      revision: 2,
+    });
+    expect((await planOf(id)).body.tour).toMatchObject({ name: 'First edit', revision: 2 });
+    expect(await findRow(orm, CollectionPlaces, { id })).toMatchObject({ name: 'First edit' });
+    expect(realtime.broadcastToUserMock).not.toHaveBeenCalled();
+
+    // Naming no revision writes as a trip tour's save does.
+    const unchecked = await edit(id, editedBody(undefined, { name: 'Unchecked edit' }));
+    expect(unchecked.status).toBe(200);
+    expect(unchecked.body.tour).toMatchObject({ name: 'Unchecked edit', revision: 3 });
+  });
+
+  it('refuses an edit to a viewer, for a tour of another list, with one point and with either addon off', async () => {
+    const id = (await plan()).body.tour.place_id as number;
+    const viewer = await edit(id, editedBody(undefined), MEMBER);
+    expect(viewer.status).toBe(403);
+    expect(viewer.body).toEqual({ error: 'You have read-only access to this list' });
+
+    const other = await makeCollection(orm, OWNER, { name: 'Elsewhere' });
+    const elsewhere = await request(server)
+      .post(`/api/addons/collections/${other.id}/tours/planned`)
+      .set(as(OWNER))
+      .send(tourBody({ name: 'Elsewhere walk' }));
+    expect(elsewhere.status).toBe(201);
+    const otherId = elsewhere.body.tour.place_id as number;
+    const crossed = await edit(otherId, editedBody(undefined));
+    expect(crossed.status).toBe(404);
+    expect(crossed.body).toMatchObject({ error: 'Tour not found' });
+    expect((await planOf(otherId, OWNER, other.id)).body.tour).toMatchObject({ name: 'Elsewhere walk', revision: 1 });
+
+    const onePoint = await edit(id, tourBody({ waypoints: [{ lat: 47, lng: 11, role: 'start', sequence: 0 }] }));
+    expect(onePoint.status).toBe(400);
+    realtime.broadcastToUserMock.mockClear();
+
+    await setAddonEnabled(orm, 'collections', false);
+    const noCollections = await edit(id, editedBody(undefined));
+    expect(noCollections.status).toBe(404);
+    expect(noCollections.body).toEqual({ error: 'Collections addon is not enabled' });
+    await setAddonEnabled(orm, 'tours', false);
+    const noTours = await edit(id, editedBody(undefined));
+    expect(noTours.status).toBe(404);
+    expect(noTours.body).toEqual({ error: 'Tours addon is not enabled' });
+    expect(await findRow(orm, CollectionTours, { collectionPlace: id })).toMatchObject({ revision: 1 });
+    expect(await findRow(orm, CollectionPlaces, { id })).toMatchObject({ name: 'Ridge walk' });
+    expect(realtime.broadcastToUserMock).not.toHaveBeenCalled();
+  });
+
   it('removes a kept tour for the owner only, and answers malformed ids, sessions and addons as the guards do', async () => {
     const source = await createTour();
     const kept = (await keep(source)).body.tour as { id: number };

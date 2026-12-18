@@ -3,6 +3,7 @@
  * inside its transaction. The SQL is covered by Tours.repository.test.ts and
  * the routes by tours-planned.e2e.test.ts; this pins the three answers.
  */
+import type { CollectionToursRepository } from '../../../src/db/repositories/CollectionTours.repository';
 import type { ToursRepository } from '../../../src/db/repositories/Tours.repository';
 import { DomainError } from '../../../src/nest/common/domain-error';
 import { advanceTourRevision } from '../../../src/nest/tours/tour-revision';
@@ -41,5 +42,29 @@ describe('advanceTourRevision', () => {
 
   it('is a 404 when the tour went away meanwhile', async () => {
     await expect(advanceTourRevision(repo(null, undefined), 7)).rejects.toBeInstanceOf(NotFoundException);
+  });
+
+  it('holds a tour kept in a list to the same contract, through the kept tours repository', async () => {
+    const asked: Array<[number, number | null | undefined]> = [];
+    const kept: Pick<CollectionToursRepository, 'advanceRevision' | 'revisionOf'> = {
+      advanceRevision: async (id, expected) => {
+        asked.push([id, expected]);
+        return expected === 2 ? 3 : null;
+      },
+      revisionOf: async () => 2,
+    };
+    expect(await advanceTourRevision(kept, 4, 2)).toBe(3);
+    const refusal = await advanceTourRevision(kept, 4, 1).catch((err: unknown) => err);
+    if (!(refusal instanceof DomainError)) throw new Error('expected the 409');
+    expect(refusal.getStatus()).toBe(409);
+    expect(refusal.toBody()).toEqual({
+      error: 'This tour was changed in the meantime',
+      code: 'tour_revision_conflict',
+      revision: 2,
+    });
+    expect(asked).toEqual([
+      [4, 2],
+      [4, 1],
+    ]);
   });
 });
