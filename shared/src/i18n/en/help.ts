@@ -637,7 +637,7 @@ const help: TranslationStrings = {
   'help.ctx.collections.bullet.2':
     'The header of the open list shows its colour, cover, description and links, the members, and Edit (owner only), Export and Share on the right. On a list shared with you, the Share button shows Shared.',
   'help.ctx.collections.bullet.3':
-    'Filter row above the places: the + to add a place, the Status, Category, Rating and Sort dropdowns, the checkbox icon for Select and the cloud icon for Import from a trip. The label filter appears in this row only when no map is shown.',
+    'Filter row above the places: the + to add a place (with Tours on, a menu that also offers Plan new tour), the Status, Category, Rating and Sort dropdowns, the checkbox icon for Select and the cloud icon for Import, a menu with Import from a trip and Import a list from a file. The label filter appears in this row only when no map is shown.',
   'help.ctx.collections.bullet.4':
     'Place rows: photo, name and address, labels and category, and the status pill on the right. One click on the pill changes it to the next status.',
   'help.ctx.collections.bullet.5':
@@ -645,7 +645,7 @@ const help: TranslationStrings = {
   'help.ctx.collections.bullet.6':
     'Click a row and the place opens with its cover, status, rating and labels and the tabs Overview, Notes, Bookings, Files and Changes. Overview names its trips and lists and your visits. At the bottom are Edit, navigation, Copy to trip and Remove from list.',
   'help.ctx.collections.bullet.7':
-    'Kept tours: a tour you keep from a trip becomes a place of the list, at its start. Its row shows the tour type, grade and measures where a place has its address; hover the type to see the trip it came from. Open it to see the tour on a small map and Add to a trip, which makes a new tour from it. Copy to trip takes it along as a tour, and Remove from list removes it like any place.',
+    'Kept tours: a tour you keep from a trip or plan in the list becomes a place of the list, at its start. Its row shows the tour type, grade and measures where a place has its address; hover the type to see the trip it came from. Open it to see the tour on a small map and Add to a trip, which makes a new tour from it. On a computer, in a list you may change, Edit tour opens it in the planner; if someone saved it in the meantime, you can keep yours as a new tour. Copy to trip takes it along as a tour, and Remove from list removes it like any place.',
   'help.guide.create-list.title': 'Create a list',
   'help.guide.create-list.goal': 'Create a new named list, with a colour and a cover, ready for places.',
   'help.guide.create-list.step.1': 'Click New list at the top of the lists sidebar.',
@@ -655,12 +655,12 @@ const help: TranslationStrings = {
   'help.guide.create-list.tip.1':
     'The cover can be an upload of your own or a picture found through the Unsplash search in the same dialog.',
   'help.guide.create-list.result':
-    'The list opens empty, with Add a place and Import from a trip as the two ways to fill it.',
+    'The list opens empty, with a button to add and an Import menu (from a trip or from a file) as the ways to fill it.',
   'help.guide.add-place.title': 'Add a place',
   'help.guide.add-place.goal':
     'Find a place and save it to the open list with name, category, status and notes in one step.',
   'help.guide.add-place.step.1':
-    'Click the + at the start of the filter row above the places. On a list that is still empty, click Add a place in the middle of the page.',
+    'Click the + at the start of the filter row above the places; with Tours on it opens a menu, where you pick Add a place. On a list that is still empty, use the same button in the middle of the page.',
   'help.guide.add-place.step.2':
     'Type the place into the search field and pick a result. Name, address and coordinates are filled in from the result.',
   'help.guide.add-place.step.3':
@@ -674,7 +674,7 @@ const help: TranslationStrings = {
   'help.guide.import-from-trip.goal':
     "Bring a whole trip's places onto a list at once instead of saving them one by one.",
   'help.guide.import-from-trip.step.1':
-    'Click the import button with the cloud arrow in the filter row. On an empty list, the same button is next to Add a place.',
+    'Click the import button with the cloud arrow in the filter row and pick Import from a trip. On an empty list, the same menu is the Import button in the middle of the page.',
   'help.guide.import-from-trip.step.2': 'Pick one of your trips.',
   'help.guide.import-from-trip.step.3':
     'Tick the places you want. Places already on the list are greyed out. Places that are not on any day of the trip are selected at the start. If every place is already on a day, all new places are selected. Only new hides the places the list already has.',
@@ -856,7 +856,7 @@ const help: TranslationStrings = {
   'help.guide.tour-collection-add-to-trip.tip.2':
     'If a tour was kept without a line, its waypoints must be added with it. The dialog tells you this and selects that option for you.',
   'help.guide.tour-collection-add-to-trip.tip.3':
-    'To keep a tour in a list, open a saved tour in the trip and click Collection in its footer.',
+    'To keep a tour in a list, open a saved tour in the trip and click Collection in its footer. On a computer you can also plan one in the list itself: click the +, then Plan new tour.',
   'help.guide.tour-collection-add-to-trip.result':
     'The dialog confirms that the tour now belongs to that trip. Open trip takes you there. Close leaves you in Collections.',
   'help.guide.tour-collection-manage.title': 'Find and remove kept tours',

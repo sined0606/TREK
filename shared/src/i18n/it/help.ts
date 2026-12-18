@@ -543,7 +543,7 @@ const help: TranslationStrings = {
   'help.ctx.collections.bullet.2':
     "L'intestazione della lista aperta mostra colore, copertina, descrizione e link, i membri e, a destra, «Modifica» (solo per il proprietario), «Esporta» e «Condividi». Su una lista condivisa con te, il pulsante «Condividi» mostra «Condivisa».",
   'help.ctx.collections.bullet.3':
-    "La riga dei filtri sopra i luoghi: il + per aggiungere un luogo, i menu a tendina «Stato», «Categoria», «Valutazione» e «Ordina», l'icona della casella di spunta per «Scegli» e l'icona della nuvola per «Importa da un viaggio». Il filtro per etichette compare in questa riga solo quando la mappa non è visibile.",
+    "La riga dei filtri sopra i luoghi: il + per aggiungere un luogo (con Escursioni attive, un menu che offre anche «Pianifica nuova escursione»), i menu a tendina «Stato», «Categoria», «Valutazione» e «Ordina», l'icona della casella di spunta per «Scegli» e l'icona della nuvola per «Importa», un menu con «Importa da un viaggio» e «Importa un elenco da un file». Il filtro per etichette compare in questa riga solo quando la mappa non è visibile.",
   'help.ctx.collections.bullet.4':
     'Le righe dei luoghi: foto, nome e indirizzo, etichette e categoria, e la pillola dello stato a destra. Un clic sulla pillola passa allo stato successivo.',
   'help.ctx.collections.bullet.5':
@@ -558,7 +558,7 @@ const help: TranslationStrings = {
     'Dai un nome alla lista e scegli un colore. Immagine di copertina, descrizione e link sono facoltativi: puoi aggiungerli in seguito con «Modifica».',
   'help.guide.create-list.step.3': 'Clicca su «Crea».',
   'help.guide.create-list.result':
-    'La lista si apre vuota, con «Aggiungi un luogo» e «Importa da un viaggio» come i due modi per riempirla.',
+    'La lista si apre vuota, con un pulsante per aggiungere e un menu «Importa» (da un viaggio o da un file) come modi per riempirla.',
   'help.guide.create-list.tip.1':
     "Come copertina puoi caricare un'immagine tua o sceglierne una con la ricerca Unsplash nella stessa finestra.",
   // add-place
@@ -566,7 +566,7 @@ const help: TranslationStrings = {
   'help.guide.add-place.goal':
     'Trova un luogo e salvalo nella lista aperta con nome, categoria, stato e note in un solo passaggio.',
   'help.guide.add-place.step.1':
-    "Clicca sul + all'inizio della riga dei filtri sopra i luoghi. In una lista ancora vuota, clicca su «Aggiungi un luogo» al centro della pagina.",
+    "Clicca sul + all'inizio della riga dei filtri sopra i luoghi; con Escursioni attive si apre un menu, in cui scegli «Aggiungi un luogo». In una lista ancora vuota, usa lo stesso pulsante al centro della pagina.",
   'help.guide.add-place.step.2':
     'Scrivi il luogo nel campo di ricerca e scegli un risultato. Nome, indirizzo e coordinate vengono compilati in base al risultato.',
   'help.guide.add-place.step.3':
@@ -581,7 +581,7 @@ const help: TranslationStrings = {
   'help.guide.import-from-trip.goal':
     'Aggiungi a una lista tutti i luoghi di un viaggio in una volta, invece di salvarli uno per uno.',
   'help.guide.import-from-trip.step.1':
-    'Clicca il pulsante di importazione con la freccia e la nuvola nella riga dei filtri. In una lista vuota, lo stesso pulsante si trova accanto ad «Aggiungi un luogo».',
+    'Clicca il pulsante di importazione con la freccia e la nuvola nella riga dei filtri e scegli «Importa da un viaggio». In una lista vuota, lo stesso menu è il pulsante «Importa» al centro della pagina.',
   'help.guide.import-from-trip.step.2': 'Scegli uno dei tuoi viaggi.',
   'help.guide.import-from-trip.step.3':
     "Spunta i luoghi che vuoi. Quelli già presenti nella lista sono in grigio. All'inizio sono selezionati i luoghi che non sono in nessun giorno del viaggio; se ogni luogo è già assegnato a un giorno, sono selezionati tutti i luoghi nuovi. «Solo nuovi» nasconde i luoghi già presenti nella lista.",
@@ -6077,7 +6077,7 @@ const help: TranslationStrings = {
     'Cosa puoi fare nella lista dipende dal ruolo che ti ha assegnato il proprietario: «Visualizzatore», «Editore» o Admin.',
   'help.guide.tour-collection-add-to-trip.title': "Aggiungere a un viaggio un'escursione di una lista",
   'help.guide.tour-collection-add-to-trip.tip.3':
-    "Per salvare un'escursione in una lista, apri un'escursione salvata nel viaggio e clicca su «Raccolta» in fondo alla scheda.",
+    "Per salvare un'escursione in una lista, apri un'escursione salvata nel viaggio e clicca su «Raccolta» in fondo alla scheda. Su computer puoi anche pianificarne una nella lista stessa: clicca sul + e poi su «Pianifica nuova escursione».",
   'help.guide.tour-collection-manage.tip.2':
     'Il cestino è visibile solo al proprietario e agli amministratori della lista.',
   'help.guide.entry-draft.result':
@@ -6458,7 +6458,7 @@ const help: TranslationStrings = {
   'help.guide.tour-activity-stats.tip.2':
     "Collega la traccia che hai percorso davvero con «Aggiungi traccia effettiva» nei dettagli dell'escursione: qui i valori registrati sostituiranno quelli pianificati. Un'escursione pianificata su più giorni viene contata una volta sola.",
   'help.ctx.collections.bullet.7':
-    "Escursioni salvate: un'escursione che salvi da un viaggio diventa un luogo della lista, nel suo punto di partenza. La sua riga mostra tipo, grado e misure là dove un luogo ha l'indirizzo; passa il mouse sul tipo per vedere da quale viaggio proviene. Aprila per vedere l'escursione su una piccola mappa e «Aggiungi a un viaggio», che ne crea una nuova. «Copia nel viaggio» la porta con sé come escursione, e «Rimuovi dalla lista» la rimuove come qualsiasi luogo.",
+    "Escursioni salvate: un'escursione che salvi da un viaggio o pianifichi nella lista diventa un luogo della lista, nel suo punto di partenza. La sua riga mostra tipo, grado e misure là dove un luogo ha l'indirizzo; passa il mouse sul tipo per vedere da quale viaggio proviene. Aprila per vedere l'escursione su una piccola mappa e «Aggiungi a un viaggio», che ne crea una nuova. Su computer, in una lista che puoi modificare, «Modifica escursione» la apre nel pianificatore; se nel frattempo qualcuno l'ha salvata, puoi tenere la tua come nuova escursione. «Copia nel viaggio» la porta con sé come escursione, e «Rimuovi dalla lista» la rimuove come qualsiasi luogo.",
   'help.guide.move-to-list.title': "Spostare o duplicare luoghi in un'altra lista",
   'help.guide.copy-to-trip.tip.2': 'I luoghi già presenti nel viaggio vengono saltati, e TREK indica quanti.',
   'help.guide.accept-list-invite.tip.2':

@@ -540,7 +540,7 @@ const help: TranslationStrings = {
   'help.ctx.collections.bullet.2':
     'De kop van de geopende lijst toont de kleur, omslagfoto, beschrijving en links, de leden, en rechts ‘Bewerken’ (alleen voor de eigenaar), ‘Exporteren’ en ‘Delen’. Bij een lijst die met jou is gedeeld, staat op de knop Delen ‘Gedeeld’.',
   'help.ctx.collections.bullet.3':
-    "Filterrij boven de plaatsen: de + om een plaats toe te voegen, de keuzemenu's Status, Categorie, Beoordeling en Sorteren, het vinkjespictogram voor ‘Kiezen’ en het wolkje voor ‘Importeren uit een reis’. Het labelfilter verschijnt alleen in deze rij als er geen kaart wordt getoond.",
+    "Filterrij boven de plaatsen: de + om een plaats toe te voegen (met Tochten aan een menu dat ook ‘Nieuwe tocht plannen’ biedt), de keuzemenu's Status, Categorie, Beoordeling en Sorteren, het vinkjespictogram voor ‘Kiezen’ en het wolkje voor ‘Importeren’, een menu met ‘Importeren uit een reis’ en ‘Een lijst uit een bestand importeren’. Het labelfilter verschijnt alleen in deze rij als er geen kaart wordt getoond.",
   'help.ctx.collections.bullet.4':
     'Plaatsrijen: foto, naam en adres, labels en categorie, en rechts de statuspil. Eén klik op de pil zet de status op de volgende stap.',
   'help.ctx.collections.bullet.5':
@@ -556,7 +556,7 @@ const help: TranslationStrings = {
     'Geef de lijst een naam en kies een kleur. Omslagafbeelding, beschrijving en links zijn optioneel; die kun je later toevoegen met Bewerken.',
   'help.guide.create-list.step.3': 'Klik op Aanmaken.',
   'help.guide.create-list.result':
-    'De lijst opent leeg. Je kunt hem op twee manieren vullen: met ‘Plaats toevoegen’ en met ‘Importeren uit een reis’.',
+    'De lijst opent leeg, met een knop om toe te voegen en een menu ‘Importeren’ (uit een reis of uit een bestand) om hem te vullen.',
   'help.guide.create-list.tip.1':
     'Als omslag kun je een eigen foto uploaden of in hetzelfde venster een foto zoeken via Unsplash.',
   // add-place
@@ -564,7 +564,7 @@ const help: TranslationStrings = {
   'help.guide.add-place.goal':
     'Zoek een plek en sla hem in één keer op in de geopende lijst, met naam, categorie, status en notities.',
   'help.guide.add-place.step.1':
-    'Klik op de + aan het begin van de filterrij boven de plaatsen. Is de lijst nog leeg, klik dan midden op de pagina op ‘Plaats toevoegen’.',
+    'Klik op de + aan het begin van de filterrij boven de plaatsen; met Tochten aan opent die een menu waarin je ‘Plaats toevoegen’ kiest. Is de lijst nog leeg, gebruik dan dezelfde knop midden op de pagina.',
   'help.guide.add-place.step.2':
     'Typ de plaats in het zoekveld en kies een resultaat. Naam, adres en coördinaten worden dan automatisch ingevuld.',
   'help.guide.add-place.step.3':
@@ -579,7 +579,7 @@ const help: TranslationStrings = {
   'help.guide.import-from-trip.goal':
     'Zet alle plekken van een reis in één keer op een lijst, in plaats van ze een voor een op te slaan.',
   'help.guide.import-from-trip.step.1':
-    "Klik in de filterrij op de importknop met de wolk en de pijl. Is de lijst nog leeg, dan staat dezelfde knop naast 'Plaats toevoegen'.",
+    'Klik in de filterrij op de importknop met de wolk en de pijl en kies ‘Importeren uit een reis’. Is de lijst nog leeg, dan is hetzelfde menu de knop ‘Importeren’ midden op de pagina.',
   'help.guide.import-from-trip.step.2': 'Kies een van je reizen.',
   'help.guide.import-from-trip.step.3':
     'Vink de plaatsen aan die je wilt. Plaatsen die al op de lijst staan, zijn grijs. Plaatsen die op geen enkele dag van de reis staan, zijn vooraf geselecteerd. Staat elke plaats al op een dag, dan zijn alle nieuwe plaatsen geselecteerd. ‘Alleen nieuwe’ verbergt de plaatsen die al op de lijst staan.',
@@ -6063,7 +6063,7 @@ const help: TranslationStrings = {
     'Wat je op de lijst kunt doen, hangt af van de rol die de eigenaar je heeft gegeven: Kijker, Bewerker of Beheerder.',
   'help.guide.tour-collection-add-to-trip.title': 'Een tocht uit een lijst aan een reis toevoegen',
   'help.guide.tour-collection-add-to-trip.tip.3':
-    'Wil je een tocht in een lijst bewaren? Open een opgeslagen tocht in de reis en klik onderaan op ‘Collectie’.',
+    'Wil je een tocht in een lijst bewaren? Open een opgeslagen tocht in de reis en klik onderaan op ‘Collectie’. Op een computer kun je er ook een in de lijst zelf plannen: klik op de + en dan op ‘Nieuwe tocht plannen’.',
   'help.guide.tour-collection-manage.tip.2': 'Alleen de eigenaar en de beheerders van de lijst zien de prullenbak.',
   'help.guide.entry-draft.result':
     'De vermelding blijft in je tijdlijn staan met het label ‘Concept’ en is niet te zien via de gedeelde link.',
@@ -6443,7 +6443,7 @@ const help: TranslationStrings = {
   'help.guide.tour-activity-stats.tip.2':
     'Koppel de route die je echt hebt afgelegd via ‘Werkelijke track toevoegen’ in de details van de tocht. De opgenomen waarden vervangen hier dan de geplande. Een tocht die over meerdere dagen is gepland, telt één keer mee.',
   'help.ctx.collections.bullet.7':
-    'Bewaarde tochten: een tocht die je uit een reis bewaart, wordt een plaats van de lijst, op zijn beginpunt. Zijn rij toont het type, de moeilijkheidsgraad en de gegevens op de plek waar een plaats haar adres heeft; ga met de muis over het type om te zien uit welke reis hij komt. Open hem om de tocht op een kleine kaart te zien en ‘Aan een reis toevoegen’, waarmee je er een nieuwe tocht van maakt. ‘Naar reis kopiëren’ neemt hem mee als tocht, en ‘Uit lijst verwijderen’ verwijdert hem zoals elke plaats.',
+    'Bewaarde tochten: een tocht die je uit een reis bewaart of in de lijst plant, wordt een plaats van de lijst, op zijn beginpunt. Zijn rij toont het type, de moeilijkheidsgraad en de gegevens op de plek waar een plaats haar adres heeft; ga met de muis over het type om te zien uit welke reis hij komt. Open hem om de tocht op een kleine kaart te zien en ‘Aan een reis toevoegen’, waarmee je er een nieuwe tocht van maakt. Op een computer opent ‘Tocht bewerken’ hem in een lijst die je mag wijzigen in de planner; als iemand hem tussentijds heeft opgeslagen, kun je de jouwe als nieuwe tocht bewaren. ‘Naar reis kopiëren’ neemt hem mee als tocht, en ‘Uit lijst verwijderen’ verwijdert hem zoals elke plaats.',
   'help.guide.move-to-list.title': 'Plaatsen naar een andere lijst verplaatsen of dupliceren',
   'help.guide.copy-to-trip.tip.2':
     'Plaatsen die al in de reis staan, worden overgeslagen. TREK laat zien hoeveel dat er waren.',

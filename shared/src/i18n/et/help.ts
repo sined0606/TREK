@@ -533,7 +533,7 @@ const help: TranslationStrings = {
   'help.ctx.collections.bullet.2':
     'Avatud nimekirja päises on selle värv, kaanepilt, kirjeldus ja lingid, liikmed ning paremal „Muuda“ (ainult omanikule), „Ekspordi“ ja „Jaga“. Sinuga jagatud nimekirjas on nupul „Jaga“ kirjas „Jagatud“.',
   'help.ctx.collections.bullet.3':
-    'Filtririda kohtade kohal: + koha lisamiseks, rippmenüüd „Olek“, „Kategooria“, „Hinnang“ ja „Sordi“, märkeruudu ikoon valiku „Vali“ jaoks ja pilveikoon valiku „Impordi reisist“ jaoks. Siltide filter on selles reas ainult siis, kui kaarti pole näha.',
+    'Filtririda kohtade kohal: + koha lisamiseks (kui Retked on sisse lülitatud, menüü, mis pakub ka „Planeeri uus retk“), rippmenüüd „Olek“, „Kategooria“, „Hinnang“ ja „Sordi“, märkeruudu ikoon valiku „Vali“ jaoks ja pilveikoon valiku „Impordi“ jaoks, menüü valikutega „Impordi reisist“ ja „Impordi nimekiri failist“. Siltide filter on selles reas ainult siis, kui kaarti pole näha.',
   'help.ctx.collections.bullet.4':
     'Kohtade read: foto, nimi ja aadress, sildid ja kategooria ning paremal olekusilt. Üks klõps sildil muudab oleku järgmiseks.',
   'help.ctx.collections.bullet.5':
@@ -548,7 +548,7 @@ const help: TranslationStrings = {
     'Anna nimekirjale nimi ja vali värv. Kaanepilt, kirjeldus ja lingid on valikulised, need saad hiljem lisada nupuga „Muuda“.',
   'help.guide.create-list.step.3': 'Klõpsa „Loo“.',
   'help.guide.create-list.result':
-    'Nimekiri avaneb tühjana ja selle täitmiseks on kaks võimalust: „Lisa koht“ ja „Impordi reisist“.',
+    'Nimekiri avaneb tühjana; selle täitmiseks on lisamisnupp ja menüü „Impordi“ (reisist või failist).',
   'help.guide.create-list.tip.1':
     'Kaanepildiks sobib sinu enda üles laaditud pilt või pilt, mille leiad samas aknas Unsplashi otsinguga.',
   // add-place
@@ -556,7 +556,7 @@ const help: TranslationStrings = {
   'help.guide.add-place.goal':
     'Leia koht ja salvesta see ühe sammuga avatud nimekirja koos nime, kategooria, oleku ja märkmetega.',
   'help.guide.add-place.step.1':
-    'Klõpsa kohtade kohal oleva filtrirea alguses +-il. Tühjas nimekirjas klõpsa lehe keskel „Lisa koht“.',
+    'Klõpsa kohtade kohal oleva filtrirea alguses +-il; kui Retked on sisse lülitatud, avaneb menüü, kust valid „Lisa koht“. Tühjas nimekirjas kasuta sama nuppu lehe keskel.',
   'help.guide.add-place.step.2':
     'Kirjuta koht otsinguväljale ja vali tulemus. Nimi, aadress ja koordinaadid täidetakse tulemuse põhjal.',
   'help.guide.add-place.step.3':
@@ -571,7 +571,7 @@ const help: TranslationStrings = {
   'help.guide.import-from-trip.goal':
     'Too kogu reisi kohad korraga nimekirja, selle asemel et neid ükshaaval salvestada.',
   'help.guide.import-from-trip.step.1':
-    'Klõpsa filtrireas pilvenoolega impordinuppu. Tühjas nimekirjas on sama nupp „Lisa koht“ kõrval.',
+    'Klõpsa filtrireas pilvenoolega impordinuppu ja vali „Impordi reisist“. Tühjas nimekirjas on sama menüü lehe keskel olev nupp „Impordi“.',
   'help.guide.import-from-trip.step.2': 'Vali üks oma reisidest.',
   'help.guide.import-from-trip.step.3':
     'Märgi soovitud kohad. Nimekirjas juba olevad kohad on hallid. Alguses on valitud kohad, mis pole reisi ühelgi päeval. Kui kõik kohad on juba mõnel päeval, on valitud kõik uued kohad. „Ainult uued“ peidab kohad, mis nimekirjas juba on.',
@@ -5886,7 +5886,7 @@ const help: TranslationStrings = {
     'See, mida nimekirjas teha saad, sõltub omaniku antud rollist: „Vaataja“, „Muutja“ või „Administraator“.',
   'help.guide.tour-collection-add-to-trip.title': 'Nimekirjast retke lisamine reisile',
   'help.guide.tour-collection-add-to-trip.tip.3':
-    'Retke salvestamiseks nimekirja ava reisis salvestatud retk ja klõpsa selle allosas „Kogumik“.',
+    'Retke salvestamiseks nimekirja ava reisis salvestatud retk ja klõpsa selle allosas „Kogumik“. Arvutis saad retke planeerida ka otse nimekirjas: klõpsa +-il ja siis „Planeeri uus retk“.',
   'help.guide.tour-collection-manage.tip.2': 'Prügikasti näevad ainult nimekirja omanik ja administraatorid.',
   'help.guide.entry-draft.result':
     'Sissekanne jääb sinu ajajoonele märgisega „Mustand“ ja seda ei näidata jagatud lingis.',
@@ -6257,7 +6257,7 @@ const help: TranslationStrings = {
   'help.guide.tour-activity-stats.tip.2':
     'Seo tegelikult läbitud rada retke üksikasjades nupuga „Lisa tegelik rada“ ja selle salvestatud väärtused asendavad siin planeeritud väärtused. Mitmele päevale planeeritud retk läheb arvesse üks kord.',
   'help.ctx.collections.bullet.7':
-    'Salvestatud retked: reisist salvestatud retk muutub nimekirja kohaks, selle alguspunktis. Selle real on koha aadressi asemel retke tüüp, raskusaste ja mõõtmed; vii kursor tüübile, et näha reisi, kust see pärineb. Ava see, et näha retke väikesel kaardil ja nuppu „Lisa reisile“, mis loob sellest uue retke. „Kopeeri reisile“ viib selle kaasa retkena ja „Eemalda nimekirjast“ eemaldab selle nagu iga koha.',
+    'Salvestatud retked: reisist salvestatud või nimekirjas planeeritud retk muutub nimekirja kohaks, selle alguspunktis. Selle real on koha aadressi asemel retke tüüp, raskusaste ja mõõtmed; vii kursor tüübile, et näha reisi, kust see pärineb. Ava see, et näha retke väikesel kaardil ja nuppu „Lisa reisile“, mis loob sellest uue retke. Arvutis avab muudetavas nimekirjas „Muuda retke“ selle planeerijas; kui keegi on selle vahepeal salvestanud, saad oma versiooni uue retkena alles hoida. „Kopeeri reisile“ viib selle kaasa retkena ja „Eemalda nimekirjast“ eemaldab selle nagu iga koha.',
   'help.guide.move-to-list.title': 'Kohtade teisaldamine või kopeerimine teise nimekirja',
   'help.guide.copy-to-trip.tip.2': 'Koht, mis reisil juba on, jäetakse vahele ja TREK näitab, mitu kohta vahele jäeti.',
   'help.guide.accept-list-invite.tip.2':

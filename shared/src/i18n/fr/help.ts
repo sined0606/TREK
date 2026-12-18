@@ -547,7 +547,7 @@ const help: TranslationStrings = {
   'help.ctx.collections.bullet.2':
     'L’en-tête de la liste ouverte affiche sa couleur, sa couverture, sa description et ses liens, les membres et, à droite, « Modifier » (propriétaire uniquement), « Exporter » et « Partager ». Sur une liste partagée avec vous, le bouton « Partager » affiche « Partagée ».',
   'help.ctx.collections.bullet.3':
-    'La rangée de filtres au-dessus des lieux : le + pour ajouter un lieu, les listes déroulantes « Statut », « Catégorie », « Note » et « Trier », l’icône de case à cocher pour « Choisir » et l’icône de nuage pour « Importer depuis un voyage ». Le filtre par libellé n’apparaît dans cette rangée que si aucune carte n’est affichée.',
+    'La rangée de filtres au-dessus des lieux : le + pour ajouter un lieu (avec Sorties activées, un menu qui propose aussi « Planifier une nouvelle sortie »), les listes déroulantes « Statut », « Catégorie », « Note » et « Trier », l’icône de case à cocher pour « Choisir » et l’icône de nuage pour « Importer », un menu avec « Importer depuis un voyage » et « Importer une liste depuis un fichier ». Le filtre par libellé n’apparaît dans cette rangée que si aucune carte n’est affichée.',
   'help.ctx.collections.bullet.4':
     'Les lignes de lieux : photo, nom et adresse, libellés et catégorie, et la pastille de statut à droite. Un clic sur la pastille la fait passer au statut suivant.',
   'help.ctx.collections.bullet.5':
@@ -563,7 +563,7 @@ const help: TranslationStrings = {
     "Donnez un nom à la liste et choisissez une couleur. L'image de couverture, la description et les liens sont facultatifs : vous pourrez les ajouter plus tard avec « Modifier ».",
   'help.guide.create-list.step.3': 'Cliquez sur « Créer ».',
   'help.guide.create-list.result':
-    'La liste s’ouvre vide, avec deux moyens de la remplir : « Ajouter un lieu » et « Importer depuis un voyage ».',
+    'La liste s’ouvre vide, avec un bouton d’ajout et un menu « Importer » (depuis un voyage ou depuis un fichier) pour la remplir.',
   'help.guide.create-list.tip.1':
     'La couverture peut être une image que vous importez ou une photo trouvée via la recherche Unsplash, dans la même boîte de dialogue.',
   // add-place
@@ -571,7 +571,7 @@ const help: TranslationStrings = {
   'help.guide.add-place.goal':
     "Trouver un lieu et l'enregistrer dans la liste ouverte, avec nom, catégorie, statut et notes, en une seule étape.",
   'help.guide.add-place.step.1':
-    'Cliquez sur le + au début de la rangée de filtres au-dessus des lieux. Sur une liste encore vide, cliquez sur « Ajouter un lieu » au centre de la page.',
+    'Cliquez sur le + au début de la rangée de filtres au-dessus des lieux ; avec Sorties activées, il ouvre un menu où vous choisissez « Ajouter un lieu ». Sur une liste encore vide, utilisez le même bouton au centre de la page.',
   'help.guide.add-place.step.2':
     "Saisissez le lieu dans le champ de recherche et choisissez un résultat. Le nom, l'adresse et les coordonnées sont remplis à partir du résultat.",
   'help.guide.add-place.step.3':
@@ -587,7 +587,7 @@ const help: TranslationStrings = {
   'help.guide.import-from-trip.goal':
     "Ajouter d'un coup tous les lieux d'un voyage à une liste, sans les enregistrer un par un.",
   'help.guide.import-from-trip.step.1':
-    "Cliquez sur le bouton d'import, avec le nuage et la flèche, dans la ligne des filtres. Sur une liste vide, ce bouton se trouve à côté de « Ajouter un lieu ».",
+    'Cliquez sur le bouton d’import, avec le nuage et la flèche, dans la ligne des filtres et choisissez « Importer depuis un voyage ». Sur une liste vide, le même menu est le bouton « Importer » au centre de la page.',
   'help.guide.import-from-trip.step.2': "Choisissez l'un de vos voyages.",
   'help.guide.import-from-trip.step.3':
     'Cochez les lieux voulus. Ceux qui figurent déjà dans la liste sont grisés. Au départ, les lieux qui ne sont sur aucun jour du voyage sont sélectionnés ; si tous les lieux sont déjà sur un jour, tous les nouveaux lieux sont sélectionnés. « Nouveaux seulement » masque les lieux que la liste contient déjà.',
@@ -6157,7 +6157,7 @@ const help: TranslationStrings = {
     'Ce que vous pouvez faire dans la liste dépend du rôle que le propriétaire vous a attribué : « Lecteur », « Éditeur » ou Admin.',
   'help.guide.tour-collection-add-to-trip.title': 'Ajouter à un voyage une sortie d’une liste',
   'help.guide.tour-collection-add-to-trip.tip.3':
-    'Pour conserver une sortie dans une liste, ouvrez une sortie enregistrée dans le voyage et cliquez sur « Collection » en bas de sa fiche.',
+    'Pour conserver une sortie dans une liste, ouvrez une sortie enregistrée dans le voyage et cliquez sur « Collection » en bas de sa fiche. Sur ordinateur, vous pouvez aussi en planifier une dans la liste elle-même : cliquez sur le +, puis sur « Planifier une nouvelle sortie ».',
   'help.guide.tour-collection-manage.tip.2':
     'Seuls le propriétaire et les administrateurs de la liste voient la corbeille.',
   'help.guide.entry-draft.result':
@@ -6539,7 +6539,7 @@ const help: TranslationStrings = {
   'help.guide.tour-activity-stats.tip.2':
     'Liez la trace réellement parcourue avec « Ajouter la trace réelle » dans le détail de la sortie : ses valeurs enregistrées remplacent ici les valeurs prévues. Une sortie planifiée sur plusieurs jours n’est comptée qu’une fois.',
   'help.ctx.collections.bullet.7':
-    'Sorties enregistrées : une sortie conservée depuis un voyage devient un lieu de la liste, à son départ. Sa ligne affiche le type de sortie, la difficulté et les mesures là où un lieu a son adresse ; survolez le type pour voir le voyage dont elle provient. Ouvrez-la pour voir la sortie sur une petite carte et « Ajouter à un voyage », qui en crée une nouvelle sortie. « Copier vers un voyage » l’emporte comme sortie, et « Retirer de la liste » la retire comme n’importe quel lieu.',
+    'Sorties enregistrées : une sortie conservée depuis un voyage ou planifiée dans la liste devient un lieu de la liste, à son départ. Sa ligne affiche le type de sortie, la difficulté et les mesures là où un lieu a son adresse ; survolez le type pour voir le voyage dont elle provient. Ouvrez-la pour voir la sortie sur une petite carte et « Ajouter à un voyage », qui en crée une nouvelle sortie. Sur ordinateur, dans une liste que vous pouvez modifier, « Modifier la sortie » l’ouvre dans le planificateur ; si quelqu’un l’a enregistrée entre-temps, vous pouvez garder la vôtre comme nouvelle sortie. « Copier vers un voyage » l’emporte comme sortie, et « Retirer de la liste » la retire comme n’importe quel lieu.',
   'help.guide.move-to-list.title': 'Déplacer ou dupliquer des lieux vers une autre liste',
   'help.guide.copy-to-trip.tip.2': 'Un lieu déjà présent dans le voyage est ignoré, et TREK indique combien l’ont été.',
   'help.guide.accept-list-invite.tip.2':

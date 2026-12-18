@@ -551,7 +551,7 @@ const help: TranslationStrings = {
   'help.ctx.collections.bullet.2':
     'Açıq siyahının başlığında onun rəngi, üz şəkli, təsviri və linkləri, üzvləri, sağda isə «Redaktə et» (yalnız sahib üçün), «İxrac et» və «Paylaş» düymələri var. Sizinlə paylaşılan siyahıda «Paylaş» düyməsində «Paylaşılan» yazılır.',
   'help.ctx.collections.bullet.3':
-    'Məkanların üstündəki filtr sətri: məkan əlavə etmək üçün +, «Vəziyyət», «Kateqoriya», «Reytinq» və «Sırala» siyahıları, «Seç» üçün işarə qutusu və «Səyahətdən idxal et» üçün bulud işarəsi. Etiket filtri bu sətirdə yalnız xəritə göstərilmədikdə görünür.',
+    'Məkanların üstündəki filtr sətri: məkan əlavə etmək üçün + (Turlar açıq olduqda «Yeni tur planlaşdır» da təklif edən menyu), «Vəziyyət», «Kateqoriya», «Reytinq» və «Sırala» siyahıları, «Seç» üçün işarə qutusu və «İdxal et» üçün bulud işarəsi, yəni «Səyahətdən idxal et» və «Fayldan siyahı idxal et» olan menyu. Etiket filtri bu sətirdə yalnız xəritə göstərilmədikdə görünür.',
   'help.ctx.collections.bullet.4':
     'Məkan sətirləri: foto, ad və ünvan, etiketlər və kateqoriya, sağda isə vəziyyət düyməsi. Düyməyə bir klik vəziyyəti növbətiyə keçirir.',
   'help.ctx.collections.bullet.5':
@@ -566,7 +566,7 @@ const help: TranslationStrings = {
     'Siyahıya ad verin və rəng seçin. Üzlük şəkli, təsvir və linklər məcburi deyil, onları sonra «Redaktə et» ilə əlavə edə bilərsiniz.',
   'help.guide.create-list.step.3': '«Yarat» düyməsinə klikləyin.',
   'help.guide.create-list.result':
-    'Siyahı boş açılır və onu iki yolla doldura bilərsiniz: «Məkan əlavə et» və «Səyahətdən idxal et».',
+    'Siyahı boş açılır; onu doldurmaq üçün əlavə etmə düyməsi və «İdxal et» menyusu (səyahətdən və ya fayldan) var.',
   'help.guide.create-list.tip.1':
     'Üz qabığı üçün öz şəklinizi yükləyə və ya həmin pəncərədəki Unsplash axtarışı ilə şəkil tapa bilərsiniz.',
   // add-place
@@ -574,7 +574,7 @@ const help: TranslationStrings = {
   'help.guide.add-place.goal':
     'Məkanı tapın və adı, kateqoriyası, statusu və qeydləri ilə birlikdə bir addımda açıq siyahıya əlavə edin.',
   'help.guide.add-place.step.1':
-    'Məkanların üstündəki filtr sətrinin əvvəlindəki + düyməsinə klikləyin. Hələ boş olan siyahıda səhifənin ortasındakı «Məkan əlavə et» düyməsinə klikləyin.',
+    'Məkanların üstündəki filtr sətrinin əvvəlindəki + düyməsinə klikləyin; Turlar açıq olduqda menyu açılır və orada «Məkan əlavə et» seçin. Hələ boş olan siyahıda səhifənin ortasındakı eyni düymədən istifadə edin.',
   'help.guide.add-place.step.2':
     'Məkanın adını axtarış xanasına yazın və nəticələrdən birini seçin. Ad, ünvan və koordinatlar nəticədən avtomatik doldurulur.',
   'help.guide.add-place.step.3':
@@ -589,7 +589,7 @@ const help: TranslationStrings = {
   'help.guide.import-from-trip.goal':
     'Məkanları bir-bir saxlamaq əvəzinə bütöv səyahətin məkanlarını bir dəfəyə siyahıya köçürün.',
   'help.guide.import-from-trip.step.1':
-    'Filtr sırasındakı buludlu ox işarəli idxal düyməsinə klikləyin. Siyahı boşdursa, həmin düymə «Məkan əlavə et» düyməsinin yanındadır.',
+    'Filtr sırasındakı buludlu ox işarəli idxal düyməsinə klikləyin və «Səyahətdən idxal et» seçin. Siyahı boşdursa, eyni menyu səhifənin ortasındakı «İdxal et» düyməsidir.',
   'help.guide.import-from-trip.step.2': 'Səyahətlərinizdən birini seçin.',
   'help.guide.import-from-trip.step.3':
     'İstədiyiniz məkanları işarələyin. Siyahıda artıq olan məkanlar boz görünür. Səyahətin heç bir gününə əlavə olunmamış məkanlar əvvəlcədən seçilir. Bütün məkanlar artıq günlərə əlavə olunubsa, bütün yeni məkanlar seçilir. «Yalnız yenilər» siyahıda artıq olan məkanları gizlədir.',
@@ -6016,7 +6016,7 @@ const help: TranslationStrings = {
     'Siyahıda nə edə biləcəyiniz sahibin sizə verdiyi roldan asılıdır: «İzləyici», «Redaktor» və ya «Administrator».',
   'help.guide.tour-collection-add-to-trip.title': 'Siyahıdan səyahətə tur əlavə etmək',
   'help.guide.tour-collection-add-to-trip.tip.3':
-    'Turu siyahıda saxlamaq üçün səyahətdə saxlanmış turu açın və onun aşağısındakı «Kolleksiya» düyməsinə klikləyin.',
+    'Turu siyahıda saxlamaq üçün səyahətdə saxlanmış turu açın və onun aşağısındakı «Kolleksiya» düyməsinə klikləyin. Kompüterdə turu birbaşa siyahıda da planlaya bilərsiniz: + düyməsinə, sonra «Yeni tur planlaşdır» seçiminə klikləyin.',
   'help.guide.tour-collection-manage.tip.2': 'Zibil qutusunu yalnız siyahının sahibi və adminləri görür.',
   'help.guide.entry-draft.result':
     'Qeyd zaman xəttinizdə «Qaralama» işarəsi ilə qalır və paylaşılmış linkdə göstərilmir.',
@@ -6387,7 +6387,7 @@ const help: TranslationStrings = {
   'help.guide.tour-activity-stats.tip.2':
     'Turun təfərrüatlarında «Faktiki iz əlavə et» ilə əslində keçdiyiniz izi bağlayın, burada planlaşdırılmış dəyərləri onun qeydə alınmış dəyərləri əvəz edir. Bir neçə günə planlaşdırılmış tur bir dəfə sayılır.',
   'help.ctx.collections.bullet.7':
-    'Saxlanmış turlar: səyahətdən saxladığınız tur siyahının məkanına çevrilir və başlanğıc nöqtəsində yerləşir. Sətrində məkanın ünvanının yerində turun növü, dərəcəsi və ölçüləri göstərilir; gəldiyi səyahəti görmək üçün kursoru növün üzərinə gətirin. Turu kiçik xəritədə görmək üçün onu açın, orada yeni tur yaradan «Səfərə əlavə et» də var. «Səyahətə kopyala» onu tur kimi özünüzlə aparır, «Siyahıdan sil» isə onu hər hansı məkan kimi silir.',
+    'Saxlanmış turlar: səyahətdən saxladığınız və ya siyahıda planlaşdırdığınız tur siyahının məkanına çevrilir və başlanğıc nöqtəsində yerləşir. Sətrində məkanın ünvanının yerində turun növü, dərəcəsi və ölçüləri göstərilir; gəldiyi səyahəti görmək üçün kursoru növün üzərinə gətirin. Turu kiçik xəritədə görmək üçün onu açın, orada yeni tur yaradan «Səfərə əlavə et» də var. Kompüterdə, dəyişə bildiyiniz siyahıda «Turu redaktə et» onu planlayıcıda açır; bu arada kimsə saxlayıbsa, öz variantınızı yeni tur kimi saxlaya bilərsiniz. «Səyahətə kopyala» onu tur kimi özünüzlə aparır, «Siyahıdan sil» isə onu hər hansı məkan kimi silir.',
   'help.guide.move-to-list.title': 'Məkanları başqa siyahıya köçürmək və ya kopyalamaq',
   'help.guide.copy-to-trip.tip.2': 'Səyahətdə artıq olan məkan buraxılır və TREK neçəsinin buraxıldığını göstərir.',
   'help.guide.accept-list-invite.tip.2':

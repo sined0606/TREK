@@ -535,7 +535,7 @@ const help: TranslationStrings = {
   'help.ctx.collections.bullet.2':
     'Bagian atas daftar yang terbuka menampilkan warna, sampul, deskripsi, dan tautannya, para anggota, serta “Edit” (khusus pemilik), “Ekspor”, dan “Bagikan” di sebelah kanan. Pada daftar yang dibagikan kepadamu, tombol “Bagikan” bertuliskan “Dibagikan”.',
   'help.ctx.collections.bullet.3':
-    'Baris filter di atas daftar tempat: tanda + untuk menambah tempat, dropdown Status, “Kategori”, “Peringkat”, dan “Urutkan”, ikon kotak centang untuk “Pilih”, serta ikon awan untuk “Impor dari perjalanan”. Filter label hanya muncul di baris ini jika peta tidak ditampilkan.',
+    'Baris filter di atas daftar tempat: tanda + untuk menambah tempat (jika Tur aktif, berupa menu yang juga menawarkan “Rencanakan tur baru”), dropdown Status, “Kategori”, “Peringkat”, dan “Urutkan”, ikon kotak centang untuk “Pilih”, serta ikon awan untuk “Impor”, menu berisi “Impor dari perjalanan” dan “Impor daftar dari berkas”. Filter label hanya muncul di baris ini jika peta tidak ditampilkan.',
   'help.ctx.collections.bullet.4':
     'Baris tempat: foto, nama dan alamat, label dan kategori, serta pil status di kanan. Sekali klik pada pil mengubahnya ke status berikutnya.',
   'help.ctx.collections.bullet.5':
@@ -550,7 +550,7 @@ const help: TranslationStrings = {
     'Beri nama daftar dan pilih warna. Gambar sampul, deskripsi, dan tautan boleh dikosongkan, dan bisa ditambahkan nanti lewat “Edit”.',
   'help.guide.create-list.step.3': 'Klik “Buat”.',
   'help.guide.create-list.result':
-    'Daftar terbuka dalam keadaan kosong, dengan “Tambah tempat” dan “Impor dari perjalanan” sebagai dua cara untuk mengisinya.',
+    'Daftar terbuka dalam keadaan kosong, dengan tombol tambah dan menu “Impor” (dari perjalanan atau dari berkas) sebagai cara untuk mengisinya.',
   'help.guide.create-list.tip.1':
     'Sampulnya bisa berupa foto unggahanmu sendiri atau gambar hasil pencarian Unsplash di dialog yang sama.',
   // add-place
@@ -558,7 +558,7 @@ const help: TranslationStrings = {
   'help.guide.add-place.goal':
     'Cari tempat dan simpan ke daftar yang sedang terbuka, lengkap dengan nama, kategori, status, dan catatan dalam satu langkah.',
   'help.guide.add-place.step.1':
-    'Klik tanda + di awal baris filter di atas daftar tempat. Pada daftar yang masih kosong, klik “Tambah tempat” di tengah halaman.',
+    'Klik tanda + di awal baris filter di atas daftar tempat; jika Tur aktif, tombol ini membuka menu, tempat kamu memilih “Tambah tempat”. Pada daftar yang masih kosong, gunakan tombol yang sama di tengah halaman.',
   'help.guide.add-place.step.2':
     'Ketik nama tempat di kolom pencarian lalu pilih salah satu hasil. Nama, alamat, dan koordinat terisi otomatis dari hasil itu.',
   'help.guide.add-place.step.3':
@@ -573,7 +573,7 @@ const help: TranslationStrings = {
   'help.guide.import-from-trip.goal':
     'Masukkan semua tempat dari satu perjalanan ke daftar sekaligus, tanpa perlu menyimpannya satu per satu.',
   'help.guide.import-from-trip.step.1':
-    'Klik tombol impor berikon panah awan di baris filter. Di daftar yang masih kosong, tombol yang sama ada di samping “Tambah tempat”.',
+    'Klik tombol impor berikon panah awan di baris filter dan pilih “Impor dari perjalanan”. Di daftar yang masih kosong, menu yang sama adalah tombol “Impor” di tengah halaman.',
   'help.guide.import-from-trip.step.2': 'Pilih salah satu perjalananmu.',
   'help.guide.import-from-trip.step.3':
     'Centang tempat yang kamu mau. Tempat yang sudah ada di daftar tampil redup. Tempat yang belum ada di hari mana pun dalam perjalanan langsung terpilih sejak awal. Jika semua tempat sudah ada di suatu hari, semua tempat baru yang terpilih. “Hanya yang baru” menyembunyikan tempat yang sudah ada di daftar.',
@@ -6031,7 +6031,7 @@ const help: TranslationStrings = {
     'Apa yang bisa kamu lakukan di daftar itu tergantung peran yang diberikan pemilik: “Peninjau”, Editor, atau Admin.',
   'help.guide.tour-collection-add-to-trip.title': 'Menambahkan tur dari daftar ke perjalanan',
   'help.guide.tour-collection-add-to-trip.tip.3':
-    'Untuk menyimpan tur ke daftar, buka tur yang tersimpan di perjalanan dan klik “Koleksi” di bagian bawahnya.',
+    'Untuk menyimpan tur ke daftar, buka tur yang tersimpan di perjalanan dan klik “Koleksi” di bagian bawahnya. Di komputer, kamu juga bisa merencanakannya langsung di daftar: klik +, lalu “Rencanakan tur baru”.',
   'help.guide.tour-collection-manage.tip.2': 'Hanya pemilik dan admin daftar yang melihat ikon tempat sampah.',
   'help.guide.entry-draft.result':
     'Entri tetap ada di linimasamu dengan tanda “Draf”, dan tidak tampil di tautan yang dibagikan.',
@@ -6407,7 +6407,7 @@ const help: TranslationStrings = {
   'help.guide.tour-activity-stats.tip.2':
     'Tautkan jejak yang benar-benar kamu tempuh lewat “Tambah jejak aktual” di detail tur, dan nilai rekamannya akan menggantikan nilai rencana di sini. Tur yang direncanakan di beberapa hari dihitung sekali.',
   'help.ctx.collections.bullet.7':
-    'Tur yang disimpan: tur yang kamu simpan dari perjalanan menjadi tempat dalam daftar, di titik awalnya. Barisnya menampilkan jenis tur, tingkat kesulitan, dan ukurannya di tempat yang pada sebuah tempat berisi alamatnya; arahkan kursor ke jenisnya untuk melihat perjalanan asalnya. Buka untuk melihat tur di peta kecil dan “Tambahkan ke perjalanan”, yang membuat tur baru darinya. “Salin ke perjalanan” membawanya sebagai tur, dan “Hapus dari daftar” menghapusnya seperti tempat lain.',
+    'Tur yang disimpan: tur yang kamu simpan dari perjalanan atau rencanakan di daftar menjadi tempat dalam daftar, di titik awalnya. Barisnya menampilkan jenis tur, tingkat kesulitan, dan ukurannya di tempat yang pada sebuah tempat berisi alamatnya; arahkan kursor ke jenisnya untuk melihat perjalanan asalnya. Buka untuk melihat tur di peta kecil dan “Tambahkan ke perjalanan”, yang membuat tur baru darinya. Di komputer, pada daftar yang boleh kamu ubah, “Edit tur” membukanya di perencana; jika seseorang menyimpannya sementara itu, kamu bisa mempertahankan versimu sebagai tur baru. “Salin ke perjalanan” membawanya sebagai tur, dan “Hapus dari daftar” menghapusnya seperti tempat lain.',
   'help.guide.move-to-list.title': 'Memindahkan atau menduplikat tempat ke daftar lain',
   'help.guide.copy-to-trip.tip.2':
     'Tempat yang sudah ada di perjalanan dilewati, dan TREK menunjukkan berapa yang dilewati.',

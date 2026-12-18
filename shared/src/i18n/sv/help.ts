@@ -527,7 +527,7 @@ const help: TranslationStrings = {
   'help.ctx.collections.bullet.2':
     'Huvudet på den öppna listan visar färg, omslag, beskrivning och länkar, medlemmarna samt Redigera (bara för ägaren), Exportera och Dela till höger. På en lista som har delats med dig står det Delad på knappen Dela.',
   'help.ctx.collections.bullet.3':
-    'Filterraden ovanför platserna: + för att lägga till en plats, rullgardinerna Status, Kategori, Betyg och Sortera, kryssrutsikonen för Välj och molnikonen för Importera från en resa. Etikettfiltret visas i den här raden bara när ingen karta syns.',
+    'Filterraden ovanför platserna: + för att lägga till en plats (med Turer på en meny som även erbjuder Planera ny tur), rullgardinerna Status, Kategori, Betyg och Sortera, kryssrutsikonen för Välj och molnikonen för Importera, en meny med Importera från en resa och Importera en lista från en fil. Etikettfiltret visas i den här raden bara när ingen karta syns.',
   'help.ctx.collections.bullet.4':
     'Platsrader: foto, namn och adress, etiketter och kategori, och statuspillret till höger. Ett klick på pillret byter till nästa status.',
   'help.ctx.collections.bullet.5':
@@ -542,7 +542,7 @@ const help: TranslationStrings = {
     'Ge listan ett namn och välj en färg. Omslagsbild, beskrivning och länkar är valfria. Du kan lägga till dem senare med ”Redigera”.',
   'help.guide.create-list.step.3': 'Klicka på Skapa.',
   'help.guide.create-list.result':
-    'Listan öppnas tom, med Lägg till en plats och Importera från en resa som de två sätten att fylla den.',
+    'Listan öppnas tom, med en knapp för att lägga till och en Importera-meny (från en resa eller från en fil) som sätten att fylla den.',
   'help.guide.create-list.tip.1':
     'Omslaget kan vara en egen uppladdad bild eller en bild du hittar med Unsplash-sökningen i samma dialogruta.',
   // add-place
@@ -550,7 +550,7 @@ const help: TranslationStrings = {
   'help.guide.add-place.goal':
     'Hitta en plats och spara den i den öppna listan med namn, kategori, status och anteckningar i ett enda steg.',
   'help.guide.add-place.step.1':
-    'Klicka på + i början av filterraden ovanför platserna. På en lista som fortfarande är tom klickar du på Lägg till en plats mitt på sidan.',
+    'Klicka på + i början av filterraden ovanför platserna; med Turer på öppnas en meny där du väljer Lägg till en plats. På en lista som fortfarande är tom använder du samma knapp mitt på sidan.',
   'help.guide.add-place.step.2':
     'Skriv platsen i sökfältet och välj ett resultat. Namn, adress och koordinater fylls i från resultatet.',
   'help.guide.add-place.step.3':
@@ -565,7 +565,7 @@ const help: TranslationStrings = {
   'help.guide.import-from-trip.goal':
     'Hämta alla platser från en resa till en lista på en gång i stället för att spara dem en och en.',
   'help.guide.import-from-trip.step.1':
-    'Klicka på importknappen med molnpilen i filterraden. På en tom lista finns samma knapp bredvid Lägg till en plats.',
+    'Klicka på importknappen med molnpilen i filterraden och välj Importera från en resa. På en tom lista är samma meny knappen Importera mitt på sidan.',
   'help.guide.import-from-trip.step.2': 'Välj en av dina resor.',
   'help.guide.import-from-trip.step.3':
     'Markera de platser du vill ha. Platser som redan finns i listan är gråade. Platser som inte ligger på någon dag i resan är förvalda från början. Om alla platser redan ligger på en dag är alla nya platser förvalda. ”Bara nya” döljer platserna som listan redan har.',
@@ -5942,7 +5942,7 @@ const help: TranslationStrings = {
     'Vad du kan göra i listan beror på vilken roll ägaren gav dig: Läsare, Redigerare eller Admin.',
   'help.guide.tour-collection-add-to-trip.title': 'Lägg till en tur från en lista i en resa',
   'help.guide.tour-collection-add-to-trip.tip.3':
-    'Om du vill spara en tur i en lista öppnar du en sparad tur i resan och klickar på Samling längst ned i turens kort.',
+    'Om du vill spara en tur i en lista öppnar du en sparad tur i resan och klickar på Samling längst ned i turens kort. På en dator kan du också planera en i själva listan: klicka på + och sedan på Planera ny tur.',
   'help.guide.tour-collection-manage.tip.2': 'Bara listans ägare och admins ser papperskorgen.',
   'help.guide.entry-draft.result':
     'Inlägget finns kvar i din tidslinje, märkt Utkast, och visas inte på den delade länken.',
@@ -6314,7 +6314,7 @@ const help: TranslationStrings = {
   'help.guide.tour-activity-stats.tip.2':
     'Länka spåret du faktiskt tog med Lägg till faktiskt spår i turens detaljer, så ersätter spårets inspelade värden de planerade här. En tur som är planerad på flera dagar räknas en gång.',
   'help.ctx.collections.bullet.7':
-    'Sparade turer: en tur som du sparar från en resa blir en plats i listan, vid sin start. Dess rad visar turtyp, svårighetsgrad och mått där en plats har sin adress; håll pekaren över typen för att se resan den kom från. Öppna den för att se turen på en liten karta och Lägg till i en resa, som skapar en ny tur av den. Kopiera till resa tar med den som en tur, och Ta bort från lista tar bort den som vilken plats som helst.',
+    'Sparade turer: en tur som du sparar från en resa eller planerar i listan blir en plats i listan, vid sin start. Dess rad visar turtyp, svårighetsgrad och mått där en plats har sin adress; håll pekaren över typen för att se resan den kom från. Öppna den för att se turen på en liten karta och Lägg till i en resa, som skapar en ny tur av den. På en dator, i en lista du får ändra, öppnar Redigera tur den i planeraren; om någon har sparat den under tiden kan du behålla din som en ny tur. Kopiera till resa tar med den som en tur, och Ta bort från lista tar bort den som vilken plats som helst.',
   'help.guide.move-to-list.title': 'Flytta eller duplicera platser till en annan lista',
   'help.guide.copy-to-trip.tip.2':
     'En plats som resan redan har hoppas över, och TREK visar hur många som hoppades över.',

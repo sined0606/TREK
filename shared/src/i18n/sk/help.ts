@@ -537,7 +537,7 @@ const help: TranslationStrings = {
   'help.ctx.collections.bullet.2':
     'Hlavička otvoreného zoznamu ukazuje jeho farbu, titulný obrázok, popis a odkazy, členov a vpravo „Upraviť“ (iba vlastník), „Exportovať“ a „Zdieľať“. Pri zozname, ktorý s vami niekto zdieľa, je na tlačidle „Zdieľať“ nápis „Zdieľané“.',
   'help.ctx.collections.bullet.3':
-    'Riadok filtrov nad miestami: + na pridanie miesta, rozbaľovacie zoznamy Stav, Kategória, Hodnotenie a Zoradiť, ikona začiarkavacieho políčka pre Vybrať a ikona oblaku pre Importovať z cesty. Filter štítkov sa v tomto riadku zobrazí, iba keď nie je zobrazená mapa.',
+    'Riadok filtrov nad miestami: + na pridanie miesta (pri zapnutých Túrach ponuka, ktorá ponúka aj Naplánovať novú túru), rozbaľovacie zoznamy Stav, Kategória, Hodnotenie a Zoradiť, ikona začiarkavacieho políčka pre Vybrať a ikona oblaku pre Importovať, ponuka s Importovať z cesty a Importovať zoznam zo súboru. Filter štítkov sa v tomto riadku zobrazí, iba keď nie je zobrazená mapa.',
   'help.ctx.collections.bullet.4':
     'Riadky miest: fotka, názov a adresa, štítky a kategória a vpravo štítok stavu. Jedno kliknutie naň ho zmení na ďalší stav.',
   'help.ctx.collections.bullet.5':
@@ -552,7 +552,7 @@ const help: TranslationStrings = {
     'Zoznam pomenujte a vyberte farbu. Obrázok na obálku, popis a odkazy sú voliteľné, môžete ich pridať neskôr cez Upraviť.',
   'help.guide.create-list.step.3': 'Kliknite na „Vytvoriť“.',
   'help.guide.create-list.result':
-    'Zoznam sa otvorí prázdny a môžete ho naplniť dvoma spôsobmi: Pridať miesto a Importovať z cesty.',
+    'Zoznam sa otvorí prázdny, s tlačidlom na pridanie a ponukou Importovať (z cesty alebo zo súboru), ktorými ho naplníte.',
   'help.guide.create-list.tip.1':
     'Ako titulný obrázok môžete nahrať vlastný obrázok alebo nájsť obrázok cez vyhľadávanie Unsplash v tom istom dialógu.',
   // add-place
@@ -560,7 +560,7 @@ const help: TranslationStrings = {
   'help.guide.add-place.goal':
     'Nájdite miesto a jedným krokom ho uložte do otvoreného zoznamu aj s názvom, kategóriou, stavom a poznámkami.',
   'help.guide.add-place.step.1':
-    'Kliknite na + na začiatku riadku s filtrami nad miestami. Ak je zoznam ešte prázdny, kliknite na Pridať miesto uprostred stránky.',
+    'Kliknite na + na začiatku riadku s filtrami nad miestami; pri zapnutých Túrach sa otvorí ponuka, v ktorej vyberiete Pridať miesto. Ak je zoznam ešte prázdny, použite rovnaké tlačidlo uprostred stránky.',
   'help.guide.add-place.step.2':
     'Zadajte miesto do vyhľadávacieho poľa a vyberte výsledok. Názov, adresa a súradnice sa vyplnia z výsledku.',
   'help.guide.add-place.step.3':
@@ -574,7 +574,7 @@ const help: TranslationStrings = {
   'help.guide.import-from-trip.title': 'Import miest z cesty',
   'help.guide.import-from-trip.goal': 'Preneste do zoznamu naraz všetky miesta z cesty namiesto ukladania po jednom.',
   'help.guide.import-from-trip.step.1':
-    'V riadku filtrov kliknite na tlačidlo importu so šípkou a oblakom. V prázdnom zozname je to isté tlačidlo vedľa „Pridať miesto“.',
+    'V riadku filtrov kliknite na tlačidlo importu so šípkou a oblakom a vyberte „Importovať z cesty“. V prázdnom zozname je tou istou ponukou tlačidlo „Importovať“ uprostred stránky.',
   'help.guide.import-from-trip.step.2': 'Vyberte jednu zo svojich ciest.',
   'help.guide.import-from-trip.step.3':
     'Zaškrtnite miesta, ktoré chcete. Miesta, ktoré už v zozname sú, sú sivé. Miesta, ktoré nie sú na žiadnom dni cesty, sú na začiatku vybrané. Ak je každé miesto už na nejakom dni, vybrané sú všetky nové miesta. „Len nové“ skryje miesta, ktoré zoznam už obsahuje.',
@@ -5904,7 +5904,7 @@ const help: TranslationStrings = {
     'Čo môžete v zozname robiť, závisí od roly, ktorú vám vlastník pridelil: Divák, Editor alebo Správca.',
   'help.guide.tour-collection-add-to-trip.title': 'Pridanie túry zo zoznamu do cesty',
   'help.guide.tour-collection-add-to-trip.tip.3':
-    'Ak si chcete túru uchovať v zozname, otvorte uloženú túru v ceste a v jej spodnej lište kliknite na „Zbierka“.',
+    'Ak si chcete túru uchovať v zozname, otvorte uloženú túru v ceste a v jej spodnej lište kliknite na „Zbierka“. Na počítači ju môžete naplánovať aj priamo v zozname: kliknite na + a potom na „Naplánovať novú túru“.',
   'help.guide.tour-collection-manage.tip.2': 'Kôš vidí iba vlastník a správcovia zoznamu.',
   'help.guide.entry-draft.result':
     'Záznam zostane na vašej časovej osi s označením „Koncept“ a na zdieľanom odkaze sa nezobrazí.',
@@ -6274,7 +6274,7 @@ const help: TranslationStrings = {
   'help.guide.tour-activity-stats.tip.2':
     'Ak v detaile túry prepojíte trasu, ktorú ste skutočne prešli, cez Pridať skutočnú trasu, jej zaznamenané hodnoty tu nahradia plánované. Túra naplánovaná na viac dní sa počíta raz.',
   'help.ctx.collections.bullet.7':
-    'Uložené túry: túra, ktorú uložíte z cesty, sa stane miestom zoznamu, a to v jej začiatku. Jej riadok ukazuje namiesto adresy, ako ju má miesto, typ túry, náročnosť a miery; keď nabehnete na typ, uvidíte cestu, z ktorej pochádza. Otvorením uvidíte túru na malej mape a Pridať do cesty, ktoré z nej vytvorí novú túru. Kopírovať do cesty ju vezme so sebou ako túru a Odobrať zo zoznamu ju odstráni ako každé iné miesto.',
+    'Uložené túry: túra, ktorú uložíte z cesty alebo naplánujete v zozname, sa stane miestom zoznamu, a to v jej začiatku. Jej riadok ukazuje namiesto adresy, ako ju má miesto, typ túry, náročnosť a miery; keď nabehnete na typ, uvidíte cestu, z ktorej pochádza. Otvorením uvidíte túru na malej mape a Pridať do cesty, ktoré z nej vytvorí novú túru. Na počítači v zozname, ktorý môžete meniť, ju Upraviť túru otvorí v plánovači; ak ju medzitým niekto uložil, môžete si svoju verziu ponechať ako novú túru. Kopírovať do cesty ju vezme so sebou ako túru a Odobrať zo zoznamu ju odstráni ako každé iné miesto.',
   'help.guide.move-to-list.title': 'Presun alebo duplikovanie miest do iného zoznamu',
   'help.guide.copy-to-trip.tip.2':
     'Miesto, ktoré cesta už obsahuje, sa preskočí a TREK ukáže, koľko miest sa preskočilo.',

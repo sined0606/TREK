@@ -543,7 +543,7 @@ const help: TranslationStrings = {
   'help.ctx.collections.bullet.2':
     'A megnyitott lista fejlécében látod a színét, a borítóját, a leírását és a linkjeit, a tagokat, jobbra pedig a „Szerkesztés” (csak a tulajdonosnak), az „Exportálás” és a „Megosztás” gombot. A veled megosztott listán a „Megosztás” gombon „Megosztott” felirat áll.',
   'help.ctx.collections.bullet.3':
-    'A helyek fölötti szűrősor: a + gomb hely hozzáadásához, az „Állapot”, „Kategória”, „Értékelés” és „Rendezés” legördülő menü, a jelölőnégyzet ikon a „Jelölés” módhoz és a felhő ikon az „Importálás egy utazásból” funkcióhoz. A címkeszűrő csak akkor jelenik meg ebben a sorban, ha nem látszik térkép.',
+    'A helyek fölötti szűrősor: a + gomb hely hozzáadásához (bekapcsolt Túrák esetén olyan menü, amely az „Új túra tervezése” lehetőséget is kínálja), az „Állapot”, „Kategória”, „Értékelés” és „Rendezés” legördülő menü, a jelölőnégyzet ikon a „Jelölés” módhoz és a felhő ikon az „Importálás” funkcióhoz, amely menüben az „Importálás egy utazásból” és a „Lista importálása fájlból” található. A címkeszűrő csak akkor jelenik meg ebben a sorban, ha nem látszik térkép.',
   'help.ctx.collections.bullet.4':
     'Helysorok: fotó, név és cím, címkék és kategória, jobb oldalon pedig az állapotjelző gomb. Egy kattintással a következő állapotra vált.',
   'help.ctx.collections.bullet.5':
@@ -559,7 +559,7 @@ const help: TranslationStrings = {
     'Adj nevet a listának, és válassz színt. A borítókép, a leírás és a linkek nem kötelezők, később a „Szerkesztés” gombbal is megadhatod őket.',
   'help.guide.create-list.step.3': 'Kattints a „Létrehozás” gombra.',
   'help.guide.create-list.result':
-    'A lista üresen nyílik meg, és kétféleképpen töltheted fel: „Hely hozzáadása” vagy „Importálás egy utazásból”.',
+    'A lista üresen nyílik meg, kitöltéséhez egy hozzáadás gomb és egy „Importálás” menü (utazásból vagy fájlból) szolgál.',
   'help.guide.create-list.tip.1':
     'Borítónak feltölthetsz saját képet, vagy választhatsz egyet az ugyanebben az ablakban elérhető Unsplash-keresővel.',
   // add-place
@@ -567,7 +567,7 @@ const help: TranslationStrings = {
   'help.guide.add-place.goal':
     'Keress meg egy helyet, és egy lépésben mentsd a megnyitott listába névvel, kategóriával, állapottal és jegyzetekkel.',
   'help.guide.add-place.step.1':
-    'Kattints a helyek fölötti szűrősor elején lévő + gombra. Még üres listán kattints az oldal közepén a „Hely hozzáadása” gombra.',
+    'Kattints a helyek fölötti szűrősor elején lévő + gombra; bekapcsolt Túrák esetén menü nyílik, ahol a „Hely hozzáadása” lehetőséget választod. Még üres listán használd ugyanezt a gombot az oldal közepén.',
   'help.guide.add-place.step.2':
     'Írd be a hely nevét a keresőmezőbe, és válassz egy találatot. A név, a cím és a koordináták a találatból töltődnek ki.',
   'help.guide.add-place.step.3':
@@ -582,7 +582,7 @@ const help: TranslationStrings = {
   'help.guide.import-from-trip.goal':
     'Vidd át egy teljes utazás helyeit egyszerre egy listára, ahelyett hogy egyenként mentenéd őket.',
   'help.guide.import-from-trip.step.1':
-    'Kattints a szűrősorban a felhős nyilas importálás gombra. Üres listán ugyanez a gomb a „Hely hozzáadása” mellett található.',
+    'Kattints a szűrősorban a felhős nyilas importálás gombra, és válaszd az „Importálás egy utazásból” lehetőséget. Üres listán ugyanez a menü az oldal közepén lévő „Importálás” gomb.',
   'help.guide.import-from-trip.step.2': 'Válaszd ki az egyik utazásodat.',
   'help.guide.import-from-trip.step.3':
     'Jelöld be a kívánt helyeket. A listán már szereplő helyek szürkék. Kezdetben azok a helyek vannak kijelölve, amelyek az utazás egyik napján sem szerepelnek. Ha minden hely szerepel már valamelyik napon, az összes új hely ki van jelölve. A „Csak az újak” elrejti azokat a helyeket, amelyek már a listán vannak.',
@@ -6089,7 +6089,7 @@ const help: TranslationStrings = {
     'Hogy mit tehetsz a listán, az a tulajdonostól kapott szerepkörtől függ: „Néző”, „Szerkesztő” vagy „Adminisztrátor”.',
   'help.guide.tour-collection-add-to-trip.title': 'Túra hozzáadása listából egy utazáshoz',
   'help.guide.tour-collection-add-to-trip.tip.3':
-    'Ha egy túrát listába szeretnél menteni, nyisd meg az utazásban a mentett túrát, és kattints az alján a „Gyűjtemény” gombra.',
+    'Ha egy túrát listába szeretnél menteni, nyisd meg az utazásban a mentett túrát, és kattints az alján a „Gyűjtemény” gombra. Számítógépen túrát magában a listában is tervezhetsz: kattints a + gombra, majd az „Új túra tervezése” lehetőségre.',
   'help.guide.tour-collection-manage.tip.2': 'A kukát csak a lista tulajdonosa és adminisztrátorai látják.',
   'help.guide.entry-draft.result':
     'A bejegyzés „Vázlat” jelöléssel az idővonaladon marad, de a megosztott linken nem jelenik meg.',
@@ -6470,7 +6470,7 @@ const help: TranslationStrings = {
   'help.guide.tour-activity-stats.tip.2':
     'Ha a túra részleteinél a „Tényleges nyomvonal hozzáadása” gombbal csatolod a ténylegesen bejárt nyomvonalat, itt a rögzített értékei lépnek a tervezettek helyére. A több napra tervezett túra egyszer számít.',
   'help.ctx.collections.bullet.7':
-    'Mentett túrák: az utazásból elmentett túra a lista egy helyévé válik, a kezdőpontjánál. A sorában a hely címe helyett a túra típusa, nehézségi foka és adatai látszanak; vidd az egeret a típusra, és látod, melyik utazásból származik. Nyisd meg, hogy kis térképen lásd a túrát, és ott a „Hozzáadás egy úthoz”, amely új túrát készít belőle. A „Másolás utazásba” túraként viszi magával, az „Eltávolítás a listából” pedig bármely helyhez hasonlóan eltávolítja.',
+    'Mentett túrák: az utazásból elmentett vagy a listában tervezett túra a lista egy helyévé válik, a kezdőpontjánál. A sorában a hely címe helyett a túra típusa, nehézségi foka és adatai látszanak; vidd az egeret a típusra, és látod, melyik utazásból származik. Nyisd meg, hogy kis térképen lásd a túrát, és ott a „Hozzáadás egy úthoz”, amely új túrát készít belőle. Számítógépen, egy módosítható listában a „Túra szerkesztése” a tervezőben nyitja meg; ha közben valaki elmentette, a sajátodat új túraként megtarthatod. A „Másolás utazásba” túraként viszi magával, az „Eltávolítás a listából” pedig bármely helyhez hasonlóan eltávolítja.',
   'help.guide.move-to-list.title': 'Helyek áthelyezése vagy duplikálása másik listába',
   'help.guide.copy-to-trip.tip.2': 'Az utazásban már szereplő helyeket a TREK kihagyja, és jelzi, hányat hagyott ki.',
   'help.guide.accept-list-invite.tip.2':

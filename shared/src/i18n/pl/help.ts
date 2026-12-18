@@ -535,7 +535,7 @@ const help: TranslationStrings = {
   'help.ctx.collections.bullet.2':
     'W nagłówku otwartej listy widać jej kolor, okładkę, opis i linki, członków, a po prawej „Edytuj” (tylko dla właściciela), „Eksportuj” i „Udostępnij”. Na liście udostępnionej tobie przycisk „Udostępnij” ma napis „Udostępniona”.',
   'help.ctx.collections.bullet.3':
-    'Wiersz filtrów nad miejscami: + do dodawania miejsca, listy rozwijane „Status”, „Kategoria”, „Ocena” i „Sortuj”, ikona pola wyboru dla „Zaznacz” i ikona chmury dla „Importuj z podróży”. Filtr etykiet pojawia się w tym wierszu tylko wtedy, gdy mapa nie jest wyświetlana.',
+    'Wiersz filtrów nad miejscami: + do dodawania miejsca (przy włączonych Wycieczkach menu, które oferuje też „Zaplanuj nową wycieczkę”), listy rozwijane „Status”, „Kategoria”, „Ocena” i „Sortuj”, ikona pola wyboru dla „Zaznacz” i ikona chmury dla „Importuj”, czyli menu z „Importuj z podróży” i „Zaimportuj listę z pliku”. Filtr etykiet pojawia się w tym wierszu tylko wtedy, gdy mapa nie jest wyświetlana.',
   'help.ctx.collections.bullet.4':
     'Wiersze miejsc: zdjęcie, nazwa i adres, etykiety i kategoria, a po prawej pigułka statusu. Jedno kliknięcie w pigułkę zmienia status na następny.',
   'help.ctx.collections.bullet.5':
@@ -550,7 +550,7 @@ const help: TranslationStrings = {
     'Nadaj liście nazwę i wybierz kolor. Okładka, opis i linki są opcjonalne; możesz je dodać później przez „Edytuj”.',
   'help.guide.create-list.step.3': 'Kliknij „Utwórz”.',
   'help.guide.create-list.result':
-    'Lista otwiera się pusta, a wypełnić ją możesz na dwa sposoby: „Dodaj miejsce” lub „Importuj z podróży”.',
+    'Lista otwiera się pusta, a wypełnić ją możesz za pomocą przycisku dodawania i menu „Importuj” (z podróży lub z pliku).',
   'help.guide.create-list.tip.1':
     'Okładką może być Twój własny plik albo zdjęcie znalezione w wyszukiwarce Unsplash w tym samym oknie.',
   // add-place
@@ -558,7 +558,7 @@ const help: TranslationStrings = {
   'help.guide.add-place.goal':
     'Znajdź miejsce i za jednym razem zapisz je na otwartej liście z nazwą, kategorią, statusem i notatkami.',
   'help.guide.add-place.step.1':
-    'Kliknij + na początku rzędu filtrów nad miejscami. Na jeszcze pustej liście kliknij Dodaj miejsce na środku strony.',
+    'Kliknij + na początku rzędu filtrów nad miejscami; przy włączonych Wycieczkach otwiera się menu, w którym wybierasz Dodaj miejsce. Na jeszcze pustej liście użyj tego samego przycisku na środku strony.',
   'help.guide.add-place.step.2':
     'Wpisz nazwę miejsca w pole wyszukiwania i wybierz wynik. Nazwa, adres i współrzędne zostaną uzupełnione na jego podstawie.',
   'help.guide.add-place.step.3':
@@ -573,7 +573,7 @@ const help: TranslationStrings = {
   'help.guide.import-from-trip.goal':
     'Przenieś na listę od razu wszystkie miejsca z podróży, zamiast zapisywać je jedno po drugim.',
   'help.guide.import-from-trip.step.1':
-    'Kliknij przycisk importu ze strzałką i chmurką w wierszu filtrów. Na pustej liście ten sam przycisk znajdziesz obok „Dodaj miejsce”.',
+    'Kliknij przycisk importu ze strzałką i chmurką w wierszu filtrów i wybierz „Importuj z podróży”. Na pustej liście to samo menu jest przyciskiem „Importuj” na środku strony.',
   'help.guide.import-from-trip.step.2': 'Wybierz jedną ze swoich podróży.',
   'help.guide.import-from-trip.step.3':
     'Zaznacz miejsca, które chcesz dodać. Te, które już są na liście, są wyszarzone. Na starcie zaznaczone są miejsca, których nie ma w żadnym dniu podróży. Jeśli wszystkie miejsca są już przypisane do dni, zaznaczone są wszystkie nowe. „Tylko nowe” ukrywa miejsca, które lista już zawiera.',
@@ -5988,7 +5988,7 @@ const help: TranslationStrings = {
     'To, co możesz robić na liście, zależy od roli nadanej przez właściciela: Widz, Edytor lub Administrator.',
   'help.guide.tour-collection-add-to-trip.title': 'Dodawanie wycieczki z listy do podróży',
   'help.guide.tour-collection-add-to-trip.tip.3':
-    'Aby zachować wycieczkę na liście, otwórz zapisaną wycieczkę w podróży i kliknij „Kolekcja” w jej stopce.',
+    'Aby zachować wycieczkę na liście, otwórz zapisaną wycieczkę w podróży i kliknij „Kolekcja” w jej stopce. Na komputerze możesz też zaplanować ją od razu na liście: kliknij + i potem „Zaplanuj nową wycieczkę”.',
   'help.guide.tour-collection-manage.tip.2': 'Ikonę kosza widzą tylko właściciel i administratorzy listy.',
   'help.guide.entry-draft.result':
     'Wpis zostaje na osi czasu z oznaczeniem „Szkic” i nie jest widoczny pod udostępnionym linkiem.',
@@ -6365,7 +6365,7 @@ const help: TranslationStrings = {
   'help.guide.tour-activity-stats.tip.2':
     'Powiąż ślad, którym faktycznie przeszedłeś trasę, za pomocą „Dodaj rzeczywistą trasę” w szczegółach wycieczki, a jego nagrane wartości zastąpią tu planowane. Wycieczka zaplanowana na kilka dni liczy się raz.',
   'help.ctx.collections.bullet.7':
-    'Zachowane wycieczki: wycieczka zachowana z podróży staje się miejscem listy, w swoim punkcie początkowym. Jej wiersz pokazuje typ, poziom trudności i parametry tam, gdzie miejsce ma adres; najedź na typ, żeby zobaczyć, z której podróży pochodzi. Otwórz ją, żeby zobaczyć wycieczkę na małej mapie i „Dodaj do podróży”, co tworzy z niej nową wycieczkę. „Kopiuj do podróży” zabiera ją jako wycieczkę, a „Usuń z listy” usuwa ją jak każde miejsce.',
+    'Zachowane wycieczki: wycieczka zachowana z podróży lub zaplanowana na liście staje się miejscem listy, w swoim punkcie początkowym. Jej wiersz pokazuje typ, poziom trudności i parametry tam, gdzie miejsce ma adres; najedź na typ, żeby zobaczyć, z której podróży pochodzi. Otwórz ją, żeby zobaczyć wycieczkę na małej mapie i „Dodaj do podróży”, co tworzy z niej nową wycieczkę. Na komputerze, na liście, którą możesz zmieniać, „Edytuj wycieczkę” otwiera ją w planerze; jeśli w międzyczasie ktoś ją zapisał, możesz zachować swoją wersję jako nową wycieczkę. „Kopiuj do podróży” zabiera ją jako wycieczkę, a „Usuń z listy” usuwa ją jak każde miejsce.',
   'help.guide.move-to-list.title': 'Przenoszenie lub duplikowanie miejsc na inną listę',
   'help.guide.copy-to-trip.tip.2':
     'Miejsca, które już są w podróży, zostaną pominięte, a TREK pokaże, ile ich pominięto.',

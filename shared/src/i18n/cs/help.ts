@@ -520,7 +520,7 @@ const help: TranslationStrings = {
   'help.ctx.collections.bullet.2':
     'Záhlaví otevřeného seznamu ukazuje jeho barvu, obálku, popis a odkazy, členy a vpravo „Upravit“ (jen pro vlastníka), „Exportovat“ a „Sdílet“. U seznamu, který s vámi někdo sdílí, je na tlačítku „Sdílet“ nápis „Sdílené“.',
   'help.ctx.collections.bullet.3':
-    'Řádek filtrů nad místy: + pro přidání místa, rozbalovací nabídky „Stav“, „Kategorie“, „Hodnocení“ a „Řadit“, ikona zaškrtávacího políčka pro „Vybrat“ a ikona mráčku pro „Importovat z cesty“. Filtr štítků se v tomto řádku zobrazí, jen když není zobrazená mapa.',
+    'Řádek filtrů nad místy: + pro přidání místa (při zapnutých Výletech nabídka, která nabízí i „Naplánovat nový výlet“), rozbalovací nabídky „Stav“, „Kategorie“, „Hodnocení“ a „Řadit“, ikona zaškrtávacího políčka pro „Vybrat“ a ikona mráčku pro „Importovat“, nabídku s „Importovat z cesty“ a „Importovat seznam ze souboru“. Filtr štítků se v tomto řádku zobrazí, jen když není zobrazená mapa.',
   'help.ctx.collections.bullet.4':
     'Řádky míst: fotka, název a adresa, štítky a kategorie a vpravo pilulka stavu. Jedním kliknutím na pilulku přepnete na další stav.',
   'help.ctx.collections.bullet.5':
@@ -535,7 +535,7 @@ const help: TranslationStrings = {
     'Pojmenujte seznam a vyberte barvu. Obrázek na obálku, popis a odkazy jsou volitelné, doplnit je můžete později přes „Upravit“.',
   'help.guide.create-list.step.3': 'Klikněte na „Vytvořit“.',
   'help.guide.create-list.result':
-    'Seznam se otevře prázdný a naplnit ho můžete dvěma způsoby: „Přidat místo“ nebo „Importovat z cesty“.',
+    'Seznam se otevře prázdný, s tlačítkem pro přidání a nabídkou „Importovat“ (z cesty nebo ze souboru) jako způsoby, jak ho naplnit.',
   'help.guide.create-list.tip.1':
     'Obálkou může být vlastní nahraný obrázek nebo obrázek nalezený přes hledání na Unsplash ve stejném dialogu.',
   // add-place
@@ -543,7 +543,7 @@ const help: TranslationStrings = {
   'help.guide.add-place.goal':
     'Najděte místo a uložte ho do otevřeného seznamu i s názvem, kategorií, stavem a poznámkami v jednom kroku.',
   'help.guide.add-place.step.1':
-    'Klikněte na + na začátku řádku filtrů nad místy. U seznamu, který je ještě prázdný, klikněte na „Přidat místo“ uprostřed stránky.',
+    'Klikněte na + na začátku řádku filtrů nad místy; při zapnutých Výletech se otevře nabídka, v níž vyberete „Přidat místo“. U seznamu, který je ještě prázdný, použijte stejné tlačítko uprostřed stránky.',
   'help.guide.add-place.step.2':
     'Napište místo do vyhledávacího pole a vyberte výsledek. Název, adresa a souřadnice se doplní z výsledku.',
   'help.guide.add-place.step.3':
@@ -558,7 +558,7 @@ const help: TranslationStrings = {
   'help.guide.import-from-trip.goal':
     'Přeneste do seznamu všechna místa z cesty najednou, místo abyste je ukládali jedno po druhém.',
   'help.guide.import-from-trip.step.1':
-    'V řádku filtrů klikněte na tlačítko importu se šipkou a obláčkem. U prázdného seznamu najdete stejné tlačítko vedle „Přidat místo“.',
+    'V řádku filtrů klikněte na tlačítko importu se šipkou a obláčkem a vyberte „Importovat z cesty“. U prázdného seznamu je stejná nabídka tlačítkem „Importovat“ uprostřed stránky.',
   'help.guide.import-from-trip.step.2': 'Vyberte jednu ze svých cest.',
   'help.guide.import-from-trip.step.3':
     'Zaškrtněte místa, která chcete. Místa, která už v seznamu jsou, jsou zašedlá. Na začátku jsou vybraná místa, která nejsou v žádném dni cesty. Pokud už je každé místo v některém dni, jsou vybraná všechna nová místa. „Jen nová“ skryje místa, která seznam už obsahuje.',
@@ -5896,7 +5896,7 @@ const help: TranslationStrings = {
     'Co v seznamu můžete dělat, závisí na roli, kterou vám vlastník přidělil: „Divák“, „Editor“ nebo „Správce“.',
   'help.guide.tour-collection-add-to-trip.title': 'Přidání výletu ze seznamu do cesty',
   'help.guide.tour-collection-add-to-trip.tip.3':
-    'Pokud chcete výlet uložit do seznamu, otevřete uložený výlet v cestě a klikněte v jeho patičce na „Sbírka“.',
+    'Pokud chcete výlet uložit do seznamu, otevřete uložený výlet v cestě a klikněte v jeho patičce na „Sbírka“. Na počítači můžete výlet naplánovat i přímo v seznamu: klikněte na + a pak na „Naplánovat nový výlet“.',
   'help.guide.tour-collection-manage.tip.2': 'Koš vidí jen vlastník a správci seznamu.',
   'help.guide.entry-draft.result':
     'Záznam zůstane na vaší časové ose s označením „Koncept“ a ve sdíleném odkazu se nezobrazí.',
@@ -6265,7 +6265,7 @@ const help: TranslationStrings = {
   'help.guide.tour-activity-stats.tip.2':
     'Propojte skutečně absolvovanou stopu přes „Přidat skutečnou trasu“ v podrobnostech výletu a její zaznamenané hodnoty tu nahradí plánované. Výlet naplánovaný na několik dní se počítá jednou.',
   'help.ctx.collections.bullet.7':
-    'Uložené výlety: výlet, který uložíte z cesty, se stane místem seznamu, v místě svého začátku. Jeho řádek ukazuje typ výletu, obtížnost a údaje tam, kde místo má adresu; když najedete myší na typ, uvidíte cestu, ze které pochází. Otevřením uvidíte výlet na malé mapě a „Přidat do cesty“, které z něj vytvoří nový výlet. „Kopírovat do výletu“ ho vezme s sebou jako výlet a „Odebrat ze seznamu“ ho odebere jako každé místo.',
+    'Uložené výlety: výlet, který uložíte z cesty nebo naplánujete v seznamu, se stane místem seznamu, v místě svého začátku. Jeho řádek ukazuje typ výletu, obtížnost a údaje tam, kde místo má adresu; když najedete myší na typ, uvidíte cestu, ze které pochází. Otevřením uvidíte výlet na malé mapě a „Přidat do cesty“, které z něj vytvoří nový výlet. Na počítači v seznamu, který můžete měnit, ho „Upravit výlet“ otevře v plánovači; pokud ho mezitím někdo uložil, můžete si svou verzi ponechat jako nový výlet. „Kopírovat do výletu“ ho vezme s sebou jako výlet a „Odebrat ze seznamu“ ho odebere jako každé místo.',
   'help.guide.move-to-list.title': 'Přesun nebo duplikace míst do jiného seznamu',
   'help.guide.copy-to-trip.tip.2': 'Místo, které už cesta má, se přeskočí a TREK ukáže, kolik jich bylo přeskočeno.',
   'help.guide.accept-list-invite.tip.2':

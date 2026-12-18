@@ -441,7 +441,7 @@ const help: TranslationStrings = {
   'help.ctx.collections.bullet.2':
     '打开的列表顶部显示它的颜色、封面、描述和链接、成员，右侧有“编辑”（仅所有者）、“导出”和“共享”。对于别人与你共享的列表，“共享”按钮会显示为“已共享”。',
   'help.ctx.collections.bullet.3':
-    '地点上方的筛选行：用来添加地点的 +，“状态”“分类”“评分”和“排序”下拉菜单，用于“选择”的复选框图标，以及用于“从行程导入”的云图标。只有在不显示地图时，标签筛选才会出现在这一行。',
+    '地点上方的筛选行：用来添加地点的 +（开启游览路线时是个菜单，也提供“规划新游览路线”），“状态”“分类”“评分”和“排序”下拉菜单，用于“选择”的复选框图标，以及用于“导入”的云图标（菜单里有“从行程导入”和“从文件导入列表”）。只有在不显示地图时，标签筛选才会出现在这一行。',
   'help.ctx.collections.bullet.4':
     '地点行：照片、名称和地址、标签和分类，以及右侧的状态标签。点一下标签，就会切换到下一个状态。',
   'help.ctx.collections.bullet.5':
@@ -454,12 +454,13 @@ const help: TranslationStrings = {
   'help.guide.create-list.step.1': '点击列表侧栏顶部的“新建列表”。',
   'help.guide.create-list.step.2': '给列表起个名字并选择颜色。封面图片、描述和链接是可选的，之后可以通过“编辑”添加。',
   'help.guide.create-list.step.3': '点击“创建”。',
-  'help.guide.create-list.result': '列表会以空白状态打开，可以用“添加地点”和“从行程导入”两种方式填充它。',
+  'help.guide.create-list.result': '列表会以空白状态打开，可以用添加按钮和“导入”菜单（从行程或从文件）来填充它。',
   'help.guide.create-list.tip.1': '封面可以是你自己上传的图片，也可以是在同一个对话框中通过 Unsplash 搜索找到的图片。',
   // add-place
   'help.guide.add-place.title': '添加地点',
   'help.guide.add-place.goal': '找到一个地点，一步就把名称、分类、状态和备注保存到当前打开的列表中。',
-  'help.guide.add-place.step.1': '点击地点上方筛选行开头的 +。如果列表还是空的，点击页面中央的“添加地点”。',
+  'help.guide.add-place.step.1':
+    '点击地点上方筛选行开头的 +；开启游览路线时会弹出菜单，请选择“添加地点”。如果列表还是空的，请使用页面中央的同一个按钮。',
   'help.guide.add-place.step.2': '在搜索框中输入地点，并选择一个结果。名称、地址和坐标会根据所选结果自动填入。',
   'help.guide.add-place.step.3':
     '设置状态，如有需要再加上分类、描述和链接，然后点击“添加”。对话框会保持打开，方便你继续添加下一个地点；点击“取消”则关闭对话框。',
@@ -471,7 +472,8 @@ const help: TranslationStrings = {
   // import-from-trip
   'help.guide.import-from-trip.title': '从行程导入地点',
   'help.guide.import-from-trip.goal': '把整次旅行的地点一次性放进列表，而不用逐个保存。',
-  'help.guide.import-from-trip.step.1': '点击筛选栏里带云朵箭头的导入按钮。列表为空时，这个按钮在“添加地点”旁边。',
+  'help.guide.import-from-trip.step.1':
+    '点击筛选栏里带云朵箭头的导入按钮，并选择“从行程导入”。列表为空时，同一个菜单就是页面中央的“导入”按钮。',
   'help.guide.import-from-trip.step.2': '选择你的一个旅行。',
   'help.guide.import-from-trip.step.3':
     '勾选你想要的地点。列表中已有的地点会置灰。没有安排到旅行任何一天的地点默认选中；如果每个地点都已安排到某天，则默认选中所有新地点。“仅新增”会隐藏列表中已有的地点。',
@@ -5078,7 +5080,7 @@ const help: TranslationStrings = {
   'help.guide.accept-list-invite.tip.1': '你在列表中能做什么，取决于所有者给你的角色：查看者、编辑者或管理员。',
   'help.guide.tour-collection-add-to-trip.title': '把列表中的路线添加到旅行',
   'help.guide.tour-collection-add-to-trip.tip.3':
-    '想把路线保存到列表，请在旅行中打开已保存的路线，点击其底部的“收藏”。',
+    '想把路线保存到列表，请在旅行中打开已保存的路线，点击其底部的“收藏”。在电脑上，你也可以直接在列表中规划路线：点击 +，再点击“规划新游览路线”。',
   'help.guide.tour-collection-manage.tip.2': '只有列表的所有者和管理员能看到垃圾桶。',
   'help.guide.entry-draft.result': '条目仍保留在你的时间线中，标为“草稿”，不会出现在分享链接里。',
   'help.guide.journey-map-layers.title': '选择旅程地图显示的内容',
@@ -5388,7 +5390,7 @@ const help: TranslationStrings = {
   'help.guide.tour-activity-stats.tip.2':
     '在路线详情中用“添加实际轨迹”关联你实际走过的轨迹后，这里会用它的录制数值取代计划值。安排在多天的路线只计一次。',
   'help.ctx.collections.bullet.7':
-    '保存的路线：从旅行中保存的路线会成为列表中的一个地点，位于路线起点。它的行在地点显示地址的位置显示路线类型、难度和各项测量数据；把鼠标移到类型上可看到来源旅行。打开它可在小地图上查看路线，并有“添加到行程”，据此创建一条新路线。“复制到行程”会把它作为路线一并带走，“从列表中移除”则像对待任何地点一样移除它。',
+    '保存的路线：从旅行中保存或在列表中规划的路线会成为列表中的一个地点，位于路线起点。它的行在地点显示地址的位置显示路线类型、难度和各项测量数据；把鼠标移到类型上可看到来源旅行。打开它可在小地图上查看路线，并有“添加到行程”，据此创建一条新路线。在电脑上，于你可以修改的列表中，“编辑游览路线”会在规划器中打开它；若期间有人已保存，你可以把自己的版本保留为新路线。“复制到行程”会把它作为路线一并带走，“从列表中移除”则像对待任何地点一样移除它。',
   'help.guide.move-to-list.title': '把地点移动或复制到另一个列表',
   'help.guide.copy-to-trip.tip.2': '旅行中已有的地点会被跳过，TREK 会告诉你跳过了多少个。',
   'help.guide.accept-list-invite.tip.2': '点击列表顶部的“已共享”可查看成员，在那里点击“退出列表”即可离开该列表。',

@@ -535,7 +535,7 @@ const help: TranslationStrings = {
   'help.ctx.collections.bullet.2':
     'O cabeçalho da lista aberta mostra cor, capa, descrição e links, os membros e, à direita, Editar (só para o proprietário), Exportar e Compartilhar. Em uma lista compartilhada com você, o botão Compartilhar aparece como Compartilhada.',
   'help.ctx.collections.bullet.3':
-    'Fileira de filtros acima dos lugares: o + para adicionar um lugar, os menus Status, Categoria, Avaliação e Ordenar, o ícone de caixa de seleção para Escolher e o ícone de nuvem para “Importar de uma viagem”. O filtro de rótulos só aparece nessa fileira quando não há mapa na tela.',
+    'Fileira de filtros acima dos lugares: o + para adicionar um lugar (com Passeios ativados, um menu que também oferece “Planejar novo passeio”), os menus Status, Categoria, Avaliação e Ordenar, o ícone de caixa de seleção para Escolher e o ícone de nuvem para “Importar”, um menu com “Importar de uma viagem” e “Importar uma lista de um arquivo”. O filtro de rótulos só aparece nessa fileira quando não há mapa na tela.',
   'help.ctx.collections.bullet.4':
     'Linhas de lugares: foto, nome e endereço, rótulos e categoria, e a pílula de status à direita. Um clique na pílula muda para o próximo status.',
   'help.ctx.collections.bullet.5':
@@ -550,7 +550,7 @@ const help: TranslationStrings = {
     'Dê um nome à lista e escolha uma cor. Imagem de capa, descrição e links são opcionais; você pode adicioná-los depois em “Editar”.',
   'help.guide.create-list.step.3': 'Clique em Criar.',
   'help.guide.create-list.result':
-    'A lista abre vazia, com “Adicionar um lugar” e “Importar de uma viagem” como as duas formas de preenchê-la.',
+    'A lista abre vazia, com um botão para adicionar e um menu “Importar” (de uma viagem ou de um arquivo) como formas de preenchê-la.',
   'help.guide.create-list.tip.1':
     'A capa pode ser uma imagem sua ou uma encontrada pela busca do Unsplash, na mesma janela.',
   // add-place
@@ -558,7 +558,7 @@ const help: TranslationStrings = {
   'help.guide.add-place.goal':
     'Encontre um lugar e salve-o na lista aberta com nome, categoria, status e notas de uma só vez.',
   'help.guide.add-place.step.1':
-    'Clique no + no começo da fileira de filtros acima dos lugares. Em uma lista ainda vazia, clique em “Adicionar um lugar”, no meio da página.',
+    'Clique no + no começo da fileira de filtros acima dos lugares; com Passeios ativados, ele abre um menu, onde você escolhe “Adicionar um lugar”. Em uma lista ainda vazia, use o mesmo botão no meio da página.',
   'help.guide.add-place.step.2':
     'Digite o lugar no campo de busca e escolha um resultado. Nome, endereço e coordenadas são preenchidos a partir dele.',
   'help.guide.add-place.step.3':
@@ -573,7 +573,7 @@ const help: TranslationStrings = {
   'help.guide.import-from-trip.goal':
     'Traga todos os lugares de uma viagem para uma lista de uma vez, em vez de salvar um por um.',
   'help.guide.import-from-trip.step.1':
-    'Clique no botão de importar, o da seta na nuvem, na linha de filtros. Numa lista vazia, o mesmo botão fica ao lado de “Adicionar um lugar”.',
+    'Clique no botão de importar, o da seta na nuvem, na linha de filtros e escolha “Importar de uma viagem”. Numa lista vazia, o mesmo menu é o botão “Importar” no meio da página.',
   'help.guide.import-from-trip.step.2': 'Escolha uma das suas viagens.',
   'help.guide.import-from-trip.step.3':
     'Marque os lugares que você quer. Os que já estão na lista aparecem em cinza. Os lugares que não estão em nenhum dia da viagem já vêm selecionados. Se todos os lugares já estiverem em algum dia, todos os novos vêm selecionados. “Apenas novos” oculta os lugares que a lista já tem.',
@@ -6010,7 +6010,7 @@ const help: TranslationStrings = {
     'O que você pode fazer na lista depende da função que o dono lhe deu: Visualizador, Editor ou Administrador.',
   'help.guide.tour-collection-add-to-trip.title': 'Adicionar a uma viagem um passeio de uma lista',
   'help.guide.tour-collection-add-to-trip.tip.3':
-    'Para guardar um passeio em uma lista, abra um passeio salvo na viagem e clique em Coleção, no rodapé.',
+    'Para guardar um passeio em uma lista, abra um passeio salvo na viagem e clique em Coleção, no rodapé. No computador, você também pode planejar um na própria lista: clique no +, depois em “Planejar novo passeio”.',
   'help.guide.tour-collection-manage.tip.2': 'Só o dono e os administradores da lista veem a lixeira.',
   'help.guide.entry-draft.result':
     'A entrada continua na sua linha do tempo, marcada como Rascunho, e não aparece no link compartilhado.',
@@ -6386,7 +6386,7 @@ const help: TranslationStrings = {
   'help.guide.tour-activity-stats.tip.2':
     'Vincule o traçado que você realmente fez com “Adicionar trilha real” nos detalhes do passeio, e os valores gravados substituem os planejados aqui. Um passeio planejado em vários dias conta uma vez só.',
   'help.ctx.collections.bullet.7':
-    'Passeios guardados: um passeio que você guarda de uma viagem vira um lugar da lista, no ponto de partida. A linha mostra o tipo, o grau e as medidas do passeio onde um lugar tem o endereço; passe o mouse sobre o tipo para ver a viagem de origem. Abra-o para ver o passeio em um mapa pequeno e “Adicionar a uma viagem”, que cria um passeio novo a partir dele. “Copiar para viagem” o leva como passeio, e “Remover da lista” o remove como qualquer lugar.',
+    'Passeios guardados: um passeio que você guarda de uma viagem ou planeja na lista vira um lugar da lista, no ponto de partida. A linha mostra o tipo, o grau e as medidas do passeio onde um lugar tem o endereço; passe o mouse sobre o tipo para ver a viagem de origem. Abra-o para ver o passeio em um mapa pequeno e “Adicionar a uma viagem”, que cria um passeio novo a partir dele. No computador, em uma lista que você pode alterar, “Editar passeio” o abre no planejador; se alguém o salvou nesse meio-tempo, você pode manter o seu como um passeio novo. “Copiar para viagem” o leva como passeio, e “Remover da lista” o remove como qualquer lugar.',
   'help.guide.move-to-list.title': 'Mover ou duplicar lugares para outra lista',
   'help.guide.copy-to-trip.tip.2':
     'Lugares que a viagem já tem são ignorados, e o TREK informa quantos foram ignorados.',

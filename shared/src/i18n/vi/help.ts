@@ -516,7 +516,7 @@ const help: TranslationStrings = {
   'help.ctx.collections.bullet.2':
     'Phần đầu của danh sách đang mở hiện màu, ảnh bìa, mô tả và liên kết, các thành viên, cùng “Chỉnh sửa” (chỉ chủ sở hữu), “Xuất” và “Chia sẻ” ở bên phải. Với danh sách được chia sẻ cho bạn, nút “Chia sẻ” hiện là “Được chia sẻ”.',
   'help.ctx.collections.bullet.3':
-    'Hàng bộ lọc phía trên các địa điểm: dấu + để thêm địa điểm, các danh sách thả xuống “Trạng thái”, “Loại”, “Đánh giá” và “Sắp xếp”, biểu tượng ô đánh dấu cho “Chọn” và biểu tượng đám mây cho “Nhập từ một chuyến đi”. Bộ lọc nhãn chỉ hiện trong hàng này khi không có bản đồ.',
+    'Hàng bộ lọc phía trên các địa điểm: dấu + để thêm địa điểm (khi bật Tham quan, là một menu còn có “Lên kế hoạch tham quan mới”), các danh sách thả xuống “Trạng thái”, “Loại”, “Đánh giá” và “Sắp xếp”, biểu tượng ô đánh dấu cho “Chọn” và biểu tượng đám mây cho “Nhập”, một menu gồm “Nhập từ một chuyến đi” và “Nhập danh sách từ tệp”. Bộ lọc nhãn chỉ hiện trong hàng này khi không có bản đồ.',
   'help.ctx.collections.bullet.4':
     'Hàng địa điểm: ảnh, tên và địa chỉ, nhãn và danh mục, cùng nút trạng thái ở bên phải. Một lần nhấp vào nút sẽ đổi sang trạng thái kế tiếp.',
   'help.ctx.collections.bullet.5':
@@ -531,7 +531,7 @@ const help: TranslationStrings = {
     'Đặt tên cho danh sách và chọn một màu. Ảnh bìa, mô tả và liên kết là tùy chọn; bạn có thể thêm sau bằng “Chỉnh sửa”.',
   'help.guide.create-list.step.3': 'Nhấn “Tạo nên”.',
   'help.guide.create-list.result':
-    'Danh sách mở ra trống, với “Thêm địa điểm” và “Nhập từ một chuyến đi” là hai cách để thêm nội dung.',
+    'Danh sách mở ra trống, với một nút thêm và menu “Nhập” (từ một chuyến đi hoặc từ tệp) là các cách để thêm nội dung.',
   'help.guide.create-list.tip.1':
     'Ảnh bìa có thể là ảnh bạn tự tải lên hoặc ảnh tìm qua Unsplash ngay trong hộp thoại này.',
   // add-place
@@ -539,7 +539,7 @@ const help: TranslationStrings = {
   'help.guide.add-place.goal':
     'Tìm một địa điểm và lưu vào danh sách đang mở cùng tên, danh mục, trạng thái và ghi chú chỉ trong một bước.',
   'help.guide.add-place.step.1':
-    'Bấm dấu + ở đầu hàng bộ lọc phía trên các địa điểm. Nếu danh sách còn trống, bấm “Thêm địa điểm” ở giữa trang.',
+    'Bấm dấu + ở đầu hàng bộ lọc phía trên các địa điểm; khi bật Tham quan, nó mở một menu để bạn chọn “Thêm địa điểm”. Nếu danh sách còn trống, dùng cùng nút đó ở giữa trang.',
   'help.guide.add-place.step.2':
     'Gõ địa điểm vào ô tìm kiếm và chọn một kết quả. Tên, địa chỉ và tọa độ được điền sẵn từ kết quả đó.',
   'help.guide.add-place.step.3':
@@ -554,7 +554,7 @@ const help: TranslationStrings = {
   'help.guide.import-from-trip.goal':
     'Đưa toàn bộ địa điểm của một chuyến đi vào danh sách cùng lúc, thay vì lưu từng địa điểm.',
   'help.guide.import-from-trip.step.1':
-    'Bấm nút nhập có mũi tên đám mây ở hàng bộ lọc. Nếu danh sách còn trống, nút này nằm cạnh “Thêm địa điểm”.',
+    'Bấm nút nhập có mũi tên đám mây ở hàng bộ lọc rồi chọn “Nhập từ một chuyến đi”. Nếu danh sách còn trống, cùng menu đó là nút “Nhập” ở giữa trang.',
   'help.guide.import-from-trip.step.2': 'Chọn một trong các chuyến đi của bạn.',
   'help.guide.import-from-trip.step.3':
     'Đánh dấu các địa điểm bạn muốn. Địa điểm đã có trong danh sách sẽ bị làm mờ. Địa điểm chưa nằm trong ngày nào của chuyến đi được chọn sẵn. Nếu tất cả đều đã nằm trong một ngày, mọi địa điểm mới sẽ được chọn. “Chỉ cái mới” ẩn các địa điểm danh sách đã có.',
@@ -5932,7 +5932,7 @@ const help: TranslationStrings = {
     'Những gì bạn làm được trong danh sách phụ thuộc vào vai trò chủ sở hữu giao cho bạn: Người xem, Người sửa hoặc Quản trị.',
   'help.guide.tour-collection-add-to-trip.title': 'Thêm chuyến tham quan từ danh sách vào chuyến đi',
   'help.guide.tour-collection-add-to-trip.tip.3':
-    'Để lưu một chuyến tham quan vào danh sách, hãy mở chuyến tham quan đã lưu trong chuyến đi và bấm “Bộ sưu tập” ở chân thẻ.',
+    'Để lưu một chuyến tham quan vào danh sách, hãy mở chuyến tham quan đã lưu trong chuyến đi và bấm “Bộ sưu tập” ở chân thẻ. Trên máy tính, bạn cũng có thể lên kế hoạch ngay trong danh sách: bấm +, rồi chọn “Lên kế hoạch tham quan mới”.',
   'help.guide.tour-collection-manage.tip.2':
     'Chỉ chủ sở hữu và quản trị viên của danh sách mới thấy biểu tượng thùng rác.',
   'help.guide.entry-draft.result':
@@ -6304,7 +6304,7 @@ const help: TranslationStrings = {
   'help.guide.tour-activity-stats.tip.2':
     'Hãy liên kết lộ trình bạn thực sự đã đi bằng “Thêm lộ trình thực tế” trong phần chi tiết của chuyến tham quan, và các số liệu đã ghi sẽ thay cho số liệu dự kiến ở đây. Chuyến tham quan được lên kế hoạch trên nhiều ngày chỉ được tính một lần.',
   'help.ctx.collections.bullet.7':
-    'Chuyến tham quan đã giữ: chuyến tham quan bạn giữ từ một chuyến đi trở thành một địa điểm của danh sách, tại điểm bắt đầu của nó. Hàng của nó hiện loại chuyến tham quan, cấp độ và các số đo ở chỗ địa điểm hiện địa chỉ; rê chuột vào loại để xem chuyến đi gốc. Mở nó để xem chuyến tham quan trên một bản đồ nhỏ cùng nút “Thêm vào chuyến đi”, nút tạo một chuyến tham quan mới từ nó. “Sao chép vào chuyến đi” mang nó theo dưới dạng chuyến tham quan, còn “Xóa khỏi danh sách” gỡ nó như mọi địa điểm khác.',
+    'Chuyến tham quan đã giữ: chuyến tham quan bạn giữ từ một chuyến đi hoặc lên kế hoạch trong danh sách trở thành một địa điểm của danh sách, tại điểm bắt đầu của nó. Hàng của nó hiện loại chuyến tham quan, cấp độ và các số đo ở chỗ địa điểm hiện địa chỉ; rê chuột vào loại để xem chuyến đi gốc. Mở nó để xem chuyến tham quan trên một bản đồ nhỏ cùng nút “Thêm vào chuyến đi”, nút tạo một chuyến tham quan mới từ nó. Trên máy tính, trong danh sách bạn được phép thay đổi, “Chỉnh sửa chuyến tham quan” mở nó trong trình lập kế hoạch; nếu trong lúc đó có người đã lưu, bạn có thể giữ bản của mình thành một chuyến tham quan mới. “Sao chép vào chuyến đi” mang nó theo dưới dạng chuyến tham quan, còn “Xóa khỏi danh sách” gỡ nó như mọi địa điểm khác.',
   'help.guide.move-to-list.title': 'Chuyển hoặc nhân bản địa điểm sang danh sách khác',
   'help.guide.copy-to-trip.tip.2':
     'Địa điểm nào chuyến đi đã có thì được bỏ qua, và TREK cho biết có bao nhiêu địa điểm bị bỏ qua.',

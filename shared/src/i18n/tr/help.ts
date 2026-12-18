@@ -526,7 +526,7 @@ const help: TranslationStrings = {
   'help.ctx.collections.bullet.2':
     'Açık listenin başlığında listenin rengi, kapağı, açıklaması ve bağlantıları, üyeler, sağda da Düzenle (yalnızca sahibi için), Dışa aktar ve Paylaş görünür. Sizinle paylaşılan bir listede Paylaş düğmesi Paylaşılan yazar.',
   'help.ctx.collections.bullet.3':
-    'Yerlerin üstündeki filtre satırı: yer eklemek için +, Durum, Kategori, Puan ve Sırala açılır listeleri, Seç için onay kutusu simgesi ve Bir geziden içe aktar için bulut simgesi. Etiket filtresi bu satırda yalnızca harita gösterilmiyorsa yer alır.',
+    'Yerlerin üstündeki filtre satırı: yer eklemek için + (Turlar açıkken ayrıca Yeni tur planla seçeneğini sunan bir menü), Durum, Kategori, Puan ve Sırala açılır listeleri, Seç için onay kutusu simgesi ve İçe aktar için bulut simgesi; bu, Bir geziden içe aktar ve Dosyadan liste içe aktar seçeneklerini içeren bir menüdür. Etiket filtresi bu satırda yalnızca harita gösterilmiyorsa yer alır.',
   'help.ctx.collections.bullet.4':
     'Yer satırları: fotoğraf, ad ve adres, etiketler ve kategori, sağda da durum etiketi. Etikete bir kez tıklamak durumu bir sonrakine geçirir.',
   'help.ctx.collections.bullet.5':
@@ -542,7 +542,7 @@ const help: TranslationStrings = {
     'Listeye bir ad verin ve bir renk seçin. Kapak resmi, açıklama ve bağlantılar isteğe bağlıdır, bunları sonra “Düzenle” ile ekleyebilirsiniz.',
   'help.guide.create-list.step.3': '“Oluştur”a tıklayın.',
   'help.guide.create-list.result':
-    'Liste boş açılır; doldurmanın iki yolu olarak “Yer ekle” ve “Bir geziden içe aktar” sunulur.',
+    'Liste boş açılır; doldurmanın yolları bir ekleme düğmesi ile bir “İçe aktar” menüsüdür (bir geziden ya da dosyadan).',
   'help.guide.create-list.tip.1':
     'Kapak, kendi yüklediğiniz bir görsel ya da aynı iletişim kutusundaki Unsplash aramasıyla bulduğunuz bir fotoğraf olabilir.',
   // add-place
@@ -550,7 +550,7 @@ const help: TranslationStrings = {
   'help.guide.add-place.goal':
     'Bir yer bulun ve adı, kategorisi, durumu ve notlarıyla tek adımda açık listeye kaydedin.',
   'help.guide.add-place.step.1':
-    'Yerlerin üstündeki filtre satırının başındaki + işaretine tıkla. Henüz boş olan bir listede sayfanın ortasındaki “Yer ekle”ye tıkla.',
+    'Yerlerin üstündeki filtre satırının başındaki + işaretine tıkla; Turlar açıkken bir menü açılır, oradan “Yer ekle”yi seç. Henüz boş olan bir listede sayfanın ortasındaki aynı düğmeyi kullan.',
   'help.guide.add-place.step.2':
     'Yeri arama alanına yazın ve bir sonuç seçin. Ad, adres ve koordinatlar sonuçtan otomatik doldurulur.',
   'help.guide.add-place.step.3':
@@ -565,7 +565,7 @@ const help: TranslationStrings = {
   'help.guide.import-from-trip.goal':
     'Bir seyahatin tüm yerlerini tek tek kaydetmek yerine hepsini bir kerede listeye aktarın.',
   'help.guide.import-from-trip.step.1':
-    'Filtre satırındaki bulut oklu içe aktarma düğmesine tıklayın. Liste boşsa aynı düğme “Yer ekle” düğmesinin yanındadır.',
+    'Filtre satırındaki bulut oklu içe aktarma düğmesine tıklayın ve “Bir geziden içe aktar”ı seçin. Liste boşsa aynı menü, sayfanın ortasındaki “İçe aktar” düğmesidir.',
   'help.guide.import-from-trip.step.2': 'Seyahatlerinizden birini seçin.',
   'help.guide.import-from-trip.step.3':
     'İstediğiniz yerleri işaretleyin. Listede zaten bulunan yerler soluk görünür. Seyahatin hiçbir gününde olmayan yerler baştan seçilidir. Her yer zaten bir günde yer alıyorsa tüm yeni yerler seçili gelir. Yalnızca yeniler, listede zaten olan yerleri gizler.',
@@ -5962,7 +5962,7 @@ const help: TranslationStrings = {
     'Listede neler yapabileceğin, sahibinin sana verdiği role bağlıdır: Görüntüleyici, Editör ya da Yönetici.',
   'help.guide.tour-collection-add-to-trip.title': 'Listedeki bir turu seyahate ekle',
   'help.guide.tour-collection-add-to-trip.tip.3':
-    'Bir turu listede tutmak için seyahatte kayıtlı bir turu aç ve alt kısmındaki “Koleksiyon”a tıkla.',
+    'Bir turu listede tutmak için seyahatte kayıtlı bir turu aç ve alt kısmındaki “Koleksiyon”a tıkla. Bilgisayarda bir turu doğrudan listede de planlayabilirsin: + işaretine, ardından “Yeni tur planla”ya tıkla.',
   'help.guide.tour-collection-manage.tip.2': 'Çöp kutusunu yalnızca listenin sahibi ve yöneticileri görür.',
   'help.guide.entry-draft.result':
     'Girdi zaman çizelgende “Taslak” olarak işaretli kalır ve paylaşılan bağlantıda gösterilmez.',
@@ -6332,7 +6332,7 @@ const help: TranslationStrings = {
   'help.guide.tour-activity-stats.tip.2':
     'Gerçekte izlediğin izi turun ayrıntısındaki “Gerçek iz ekle” ile bağla; burada planlanan değerlerin yerini kaydedilen değerler alır. Birkaç güne yayılan bir tur bir kez sayılır.',
   'help.ctx.collections.bullet.7':
-    'Saklanan turlar: bir seyahatten sakladığın tur, listenin bir yeri olur ve başlangıcında durur. Satırında bir yerin adres gösterdiği yerde tur türü, zorluk derecesi ve ölçüler görünür; geldiği seyahati görmek için türün üzerine gel. Turu açarsan küçük bir haritada görürsün ve “Bir geziye ekle” ile ondan yeni bir tur oluşturursun. “Geziye kopyala” turu tur olarak yanında götürür, “Listeden kaldır” ise onu her yer gibi kaldırır.',
+    'Saklanan turlar: bir seyahatten sakladığın ya da listede planladığın tur, listenin bir yeri olur ve başlangıcında durur. Satırında bir yerin adres gösterdiği yerde tur türü, zorluk derecesi ve ölçüler görünür; geldiği seyahati görmek için türün üzerine gel. Turu açarsan küçük bir haritada görürsün ve “Bir geziye ekle” ile ondan yeni bir tur oluşturursun. Bilgisayarda, değiştirebildiğin bir listede “Turu düzenle” onu planlayıcıda açar; bu arada biri kaydettiyse kendi sürümünü yeni tur olarak saklayabilirsin. “Geziye kopyala” turu tur olarak yanında götürür, “Listeden kaldır” ise onu her yer gibi kaldırır.',
   'help.guide.move-to-list.title': 'Yerleri başka bir listeye taşı veya çoğalt',
   'help.guide.copy-to-trip.tip.2': 'Seyahatte zaten olan bir yer atlanır ve TREK kaç yerin atlandığını söyler.',
   'help.guide.accept-list-invite.tip.2':

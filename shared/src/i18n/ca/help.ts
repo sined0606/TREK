@@ -540,7 +540,7 @@ const help: TranslationStrings = {
   'help.ctx.collections.bullet.2':
     'La capçalera de la llista oberta mostra el color, la portada, la descripció i els enllaços, els membres i, a la dreta, «Edita» (només per al propietari), «Exporta» i «Compartir». En una llista que han compartit amb tu, el botó «Compartir» diu «Compartit».',
   'help.ctx.collections.bullet.3':
-    "Fila de filtres sobre els llocs: el + per afegir un lloc, els desplegables «Estat», «Categoria», «Valoració» i «Ordena», la icona de la casella per a «Triar» i la icona del núvol per a «Importa des d’un viatge». El filtre d'etiquetes només apareix en aquesta fila quan no es mostra cap mapa.",
+    "Fila de filtres sobre els llocs: el + per afegir un lloc (amb Excursions activades, un menú que també ofereix «Planifica una nova excursió»), els desplegables «Estat», «Categoria», «Valoració» i «Ordena», la icona de la casella per a «Triar» i la icona del núvol per a «Importar», un menú amb «Importa des d’un viatge» i «Importa una llista des d’un fitxer». El filtre d'etiquetes només apareix en aquesta fila quan no es mostra cap mapa.",
   'help.ctx.collections.bullet.4':
     "Files de llocs: foto, nom i adreça, etiquetes i categoria, i la pastilla d'estat a la dreta. Un clic a la pastilla la passa a l'estat següent.",
   'help.ctx.collections.bullet.5':
@@ -555,7 +555,7 @@ const help: TranslationStrings = {
     'Posa un nom a la llista i tria un color. La imatge de portada, la descripció i els enllaços són opcionals; els pots afegir més tard amb «Edita».',
   'help.guide.create-list.step.3': 'Fes clic a «Crea».',
   'help.guide.create-list.result':
-    'La llista s’obre buida i la pots omplir de dues maneres: «Afegir un lloc» i «Importa des d’un viatge».',
+    'La llista s’obre buida, amb un botó per afegir i un menú «Importar» (des d’un viatge o des d’un fitxer) com a maneres d’omplir-la.',
   'help.guide.create-list.tip.1':
     "La portada pot ser una imatge que pugis tu o una de trobada amb la cerca d'Unsplash al mateix diàleg.",
   // add-place
@@ -563,7 +563,7 @@ const help: TranslationStrings = {
   'help.guide.add-place.goal':
     "Troba un lloc i desa'l a la llista oberta amb nom, categoria, estat i notes en un sol pas.",
   'help.guide.add-place.step.1':
-    "Fes clic al + de l'inici de la fila de filtres de sobre els llocs. En una llista encara buida, fes clic a «Afegir un lloc», al mig de la pàgina.",
+    'Fes clic al + de l’inici de la fila de filtres de sobre els llocs; amb Excursions activades s’hi obre un menú, on tries «Afegir un lloc». En una llista encara buida, fes servir el mateix botó al mig de la pàgina.',
   'help.guide.add-place.step.2':
     'Escriu el lloc al camp de cerca i tria un resultat. El nom, l’adreça i les coordenades s’omplen a partir del resultat.',
   'help.guide.add-place.step.3':
@@ -578,7 +578,7 @@ const help: TranslationStrings = {
   'help.guide.import-from-trip.goal':
     "Afegeix d'un cop tots els llocs d'un viatge a una llista en lloc de desar-los un per un.",
   'help.guide.import-from-trip.step.1':
-    "Fes clic al botó d'importar, el del núvol amb la fletxa, a la fila de filtres. En una llista buida, el mateix botó és al costat d'«Afegir un lloc».",
+    'Fes clic al botó d’importar, el del núvol amb la fletxa, a la fila de filtres i tria «Importa des d’un viatge». En una llista buida, el mateix menú és el botó «Importar» al mig de la pàgina.',
   'help.guide.import-from-trip.step.2': 'Tria un dels teus viatges.',
   'help.guide.import-from-trip.step.3':
     "Marca els llocs que vulguis. Els que ja són a la llista apareixen en gris. D'entrada queden seleccionats els llocs que no són a cap dia del viatge. Si tots els llocs ja tenen dia, se seleccionen tots els nous. «Només nous» amaga els llocs que la llista ja té.",
@@ -6066,7 +6066,7 @@ const help: TranslationStrings = {
     "El que pots fer a la llista depèn del rol que t'ha assignat el propietari: «Lector», «Editor» o «Administrador».",
   'help.guide.tour-collection-add-to-trip.title': "Afegir una excursió d'una llista a un viatge",
   'help.guide.tour-collection-add-to-trip.tip.3':
-    'Per desar una excursió en una llista, obre una excursió desada al viatge i fes clic a «Col·lecció», a baix de tot.',
+    'Per desar una excursió en una llista, obre una excursió desada al viatge i fes clic a «Col·lecció», a baix de tot. A l’ordinador també en pots planificar una a la mateixa llista: fes clic al + i després a «Planifica una nova excursió».',
   'help.guide.tour-collection-manage.tip.2': 'Només el propietari i els administradors de la llista veuen la paperera.',
   'help.guide.entry-draft.result':
     "L'entrada es queda a la cronologia, marcada com a «Esborrany», i no apareix a l'enllaç compartit.",
@@ -6444,7 +6444,7 @@ const help: TranslationStrings = {
   'help.guide.tour-activity-stats.tip.2':
     "Vincula la traça que vas fer realment amb «Afegeix el traç real» al detall de l'excursió, i aquí els valors enregistrats substituiran els planificats. Una excursió planificada en diversos dies compta una sola vegada.",
   'help.ctx.collections.bullet.7':
-    "Excursions desades: una excursió que deses d'un viatge esdevé un lloc de la llista, al seu inici. La fila mostra el tipus d'excursió, el grau i les mesures allà on un lloc té l'adreça; passa el ratolí per sobre del tipus per veure el viatge d'on prové. Obre-la per veure l'excursió en un mapa petit i «Afegeix a un viatge», que en crea una excursió nova. «Copiar al viatge» se l'emporta com a excursió, i «Eliminar de la llista» l'elimina com qualsevol lloc.",
+    "Excursions desades: una excursió que deses d'un viatge o planifiques a la llista esdevé un lloc de la llista, al seu inici. La fila mostra el tipus d'excursió, el grau i les mesures allà on un lloc té l'adreça; passa el ratolí per sobre del tipus per veure el viatge d'on prové. Obre-la per veure l'excursió en un mapa petit i «Afegeix a un viatge», que en crea una excursió nova. A l’ordinador, en una llista que pots canviar, «Edita excursió» l’obre al planificador; si algú l’ha desat mentrestant, pots conservar la teva com una excursió nova. «Copiar al viatge» se l'emporta com a excursió, i «Eliminar de la llista» l'elimina com qualsevol lloc.",
   'help.guide.move-to-list.title': 'Moure o duplicar llocs a una altra llista',
   'help.guide.copy-to-trip.tip.2': "Els llocs que el viatge ja té s'ometen, i TREK indica quants se n'han omès.",
   'help.guide.accept-list-invite.tip.2':

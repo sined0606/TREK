@@ -545,7 +545,7 @@ const help: TranslationStrings = {
   'help.ctx.collections.bullet.2':
     'Kopfbereich der geöffneten Liste: Farbe, Cover, Beschreibung und Links, die Mitglieder und rechts „Bearbeiten“ (nur für den Besitzer), „Exportieren“ und „Teilen“. Bei einer Liste, die mit dir geteilt wurde, steht statt „Teilen“ dort „Geteilt“.',
   'help.ctx.collections.bullet.3':
-    'Filterzeile über den Orten: das + zum Hinzufügen eines Ortes, die Dropdowns „Status“, „Kategorie“, „Bewertung“ und „Sortieren“, das Häkchen-Symbol für „Wählen“ und das Wolken-Symbol für „Aus einer Reise übernehmen“. Der Label-Filter kommt nur dazu, wenn gerade keine Karte angezeigt wird.',
+    'Filterzeile über den Orten: das + zum Hinzufügen eines Ortes (bei aktivierten Touren ein Menü, das auch „Neue Tour planen“ anbietet), die Dropdowns „Status“, „Kategorie“, „Bewertung“ und „Sortieren“, das Häkchen-Symbol für „Wählen“ und das Wolken-Symbol für „Importieren“, ein Menü mit „Aus einer Reise übernehmen“ und „Liste aus einer Datei importieren“. Der Label-Filter kommt nur dazu, wenn gerade keine Karte angezeigt wird.',
   'help.ctx.collections.bullet.4':
     'Ortszeilen: Foto, Name und Adresse, Labels und Kategorie, und rechts der Status-Chip, der mit jedem Klick zum nächsten Status springt.',
   'help.ctx.collections.bullet.5':
@@ -560,7 +560,7 @@ const help: TranslationStrings = {
     'Gib der Liste einen Namen und wähle eine Farbe. Titelbild, Beschreibung und Links sind optional und lassen sich später über „Bearbeiten“ ergänzen.',
   'help.guide.create-list.step.3': 'Klick auf „Erstellen“.',
   'help.guide.create-list.result':
-    'Die Liste öffnet sich leer, und du kannst sie auf zwei Wegen füllen: mit „Ort hinzufügen“ oder „Aus einer Reise übernehmen“.',
+    'Die Liste öffnet sich leer, mit einem Button zum Hinzufügen und einem Menü „Importieren“ (aus einer Reise oder aus einer Datei), um sie zu füllen.',
   'help.guide.create-list.tip.1':
     'Als Cover kannst du ein eigenes Bild hochladen oder im selben Dialog eines über die Unsplash-Suche finden.',
   // add-place
@@ -568,7 +568,7 @@ const help: TranslationStrings = {
   'help.guide.add-place.goal':
     'Such einen Ort und speichere ihn in einem Schritt mit Name, Kategorie, Status und Notizen in der geöffneten Liste.',
   'help.guide.add-place.step.1':
-    'Klick auf das + am Anfang der Filterzeile über den Orten. Ist die Liste noch leer, klick in der Mitte der Seite auf „Ort hinzufügen“.',
+    'Klick auf das + am Anfang der Filterzeile über den Orten; bei aktivierten Touren öffnet sich ein Menü, in dem du „Ort hinzufügen“ wählst. Ist die Liste noch leer, nutze denselben Button in der Mitte der Seite.',
   'help.guide.add-place.step.2':
     'Gib den Ort ins Suchfeld ein und wähle einen Treffer. Name, Adresse und Koordinaten werden daraus übernommen.',
   'help.guide.add-place.step.3':
@@ -583,7 +583,7 @@ const help: TranslationStrings = {
   'help.guide.import-from-trip.goal':
     'Alle Orte einer Reise auf einmal in eine Liste übernehmen, statt sie einzeln zu speichern.',
   'help.guide.import-from-trip.step.1':
-    'Klick in der Filterzeile auf den Import-Button mit dem Wolkenpfeil. Bei einer leeren Liste findest du ihn neben „Ort hinzufügen“.',
+    'Klick in der Filterzeile auf den Import-Button mit dem Wolkenpfeil und wähle „Aus einer Reise übernehmen“. Bei einer leeren Liste ist dasselbe Menü der Button „Importieren“ in der Mitte der Seite.',
   'help.guide.import-from-trip.step.2': 'Wähle eine deiner Reisen.',
   'help.guide.import-from-trip.step.3':
     'Hak die Orte an, die du willst. Orte, die schon auf der Liste stehen, sind ausgegraut. Vorausgewählt sind die Orte, die an keinem Tag der Reise eingeplant sind, oder alle neuen Orte, wenn jeder Ort schon einem Tag zugeordnet ist. „Nur neue“ blendet aus, was du schon hast.',
@@ -6113,7 +6113,7 @@ const help: TranslationStrings = {
     'Was du auf der Liste darfst, hängt von der Rolle ab, die dir der Besitzer gegeben hat: Betrachter, Bearbeiter oder Admin.',
   'help.guide.tour-collection-add-to-trip.title': 'Tour aus der Sammlung in eine Reise übernehmen',
   'help.guide.tour-collection-add-to-trip.tip.3':
-    'Um eine Tour in einer Liste aufzuheben, öffne eine gespeicherte Tour in der Reise und klick in ihrer Fußzeile auf „Sammlung“.',
+    'Um eine Tour in einer Liste aufzuheben, öffne eine gespeicherte Tour in der Reise und klick in ihrer Fußzeile auf „Sammlung“. Am Computer kannst du eine Tour auch direkt in der Liste planen: Klick auf das + und dann auf „Neue Tour planen“.',
   'help.guide.tour-collection-manage.tip.2': 'Den Papierkorb sehen nur der Besitzer und die Admins der Liste.',
   'help.guide.entry-draft.result':
     'Der Eintrag bleibt als „Entwurf“ markiert in deinem Zeitstrahl und erscheint nicht unter dem geteilten Link.',
@@ -6494,7 +6494,7 @@ const help: TranslationStrings = {
   'help.guide.tour-activity-stats.tip.2':
     'Verknüpfe in den Details der Tour mit „Ist-Track hinzufügen“ den Track, den du tatsächlich gegangen bist. Dann ersetzen seine aufgezeichneten Werte hier die geplanten. Eine Tour, die auf mehrere Tage verteilt ist, zählt nur einmal.',
   'help.ctx.collections.bullet.7':
-    'Behaltene Touren: Eine Tour, die du aus einer Reise behältst, wird zu einem Ort der Liste, an ihrem Start. Ihre Zeile zeigt Tourtyp, Schwierigkeitsgrad und Kennzahlen dort, wo ein Ort seine Adresse hat; fahr mit der Maus über den Typ, um die Reise zu sehen, aus der sie stammt. Öffne sie, um die Tour auf einer kleinen Karte zu sehen und „In eine Reise übernehmen“, das daraus eine neue Tour macht. „In Reise kopieren“ nimmt sie als Tour mit, und „Aus Liste entfernen“ entfernt sie wie jeden Ort.',
+    'Behaltene Touren: Eine Tour, die du aus einer Reise behältst oder in der Liste planst, wird zu einem Ort der Liste, an ihrem Start. Ihre Zeile zeigt Tourtyp, Schwierigkeitsgrad und Kennzahlen dort, wo ein Ort seine Adresse hat; fahr mit der Maus über den Typ, um die Reise zu sehen, aus der sie stammt. Öffne sie, um die Tour auf einer kleinen Karte zu sehen und „In eine Reise übernehmen“, das daraus eine neue Tour macht. Am Computer öffnet „Tour bearbeiten“ sie in einer Liste, die du ändern darfst, im Planer; hat jemand sie zwischenzeitlich gespeichert, kannst du deine Fassung als neue Tour behalten. „In Reise kopieren“ nimmt sie als Tour mit, und „Aus Liste entfernen“ entfernt sie wie jeden Ort.',
   'help.guide.move-to-list.title': 'Orte in eine andere Liste verschieben oder duplizieren',
   'help.guide.copy-to-trip.tip.2':
     'Orte, die schon in der Reise sind, werden übersprungen, und TREK zeigt dir, wie viele es waren.',
