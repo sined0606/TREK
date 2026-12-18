@@ -3,10 +3,12 @@ import type {
   CollectionTourDetailResponse,
   CollectionTourListResponse,
   CollectionTourMapResponse,
+  CollectionTourPlanInput,
   CollectionTourSaveRequest,
   CollectionTourSaveResponse,
   CollectionTourTakeOverRequest,
   TourCreateResponse,
+  TourDetailResponse,
 } from '@trek/shared';
 import { collectionsApi } from '../api/collections';
 import { collectionToursApi } from '../api/collectionTours';
@@ -46,6 +48,24 @@ export const collectionToursRepo = {
   async save(collectionId: number, body: CollectionTourSaveRequest): Promise<CollectionTourSaveResponse> {
     requireOnline();
     return await collectionToursApi.save(collectionId, body);
+  },
+
+  /** A tour planned in the list itself, with no trip to come from. */
+  async plan(collectionId: number, payload: CollectionTourPlanInput): Promise<TourCreateResponse> {
+    requireOnline();
+    return await collectionToursApi.plan(collectionId, payload);
+  },
+
+  /** A kept tour as the planner opens it for editing. */
+  async planDetail(collectionId: number, tourId: number, signal?: AbortSignal): Promise<TourDetailResponse> {
+    requireOnline();
+    return await collectionToursApi.planDetail(collectionId, tourId, signal);
+  },
+
+  /** The planner's changes over a kept tour, naming the revision they were made at. */
+  async update(collectionId: number, tourId: number, payload: CollectionTourPlanInput): Promise<TourDetailResponse> {
+    requireOnline();
+    return await collectionToursApi.update(collectionId, tourId, payload);
   },
 
   async takeOver(tripId: number, body: CollectionTourTakeOverRequest): Promise<TourCreateResponse> {

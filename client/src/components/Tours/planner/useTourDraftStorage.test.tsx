@@ -109,4 +109,19 @@ describe('useTourDraftStorage', () => {
     act(() => result.current.forget());
     expect(repo.forget).toHaveBeenCalledTimes(2);
   });
+
+  it('keeps no draft for a planner without a trip: no read, keep, flush or forget', async () => {
+    const onRestored = vi.fn();
+    const { result, unmount } = renderHook(() => useTourDraftStorage(null, onRestored));
+    await act(async () => {});
+    act(() => result.current.keep(draft));
+    act(() => result.current.forget());
+    fireEvent(window, new Event('pagehide'));
+    unmount();
+    expect(repo.read).not.toHaveBeenCalled();
+    expect(repo.keep).not.toHaveBeenCalled();
+    expect(repo.flush).not.toHaveBeenCalled();
+    expect(repo.forget).not.toHaveBeenCalled();
+    expect(onRestored).not.toHaveBeenCalled();
+  });
 });

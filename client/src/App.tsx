@@ -71,6 +71,7 @@ const JourneyPage = lazyWithRetry(() => import('./pages/JourneyPage'))
 const JourneyDetailPage = lazyWithRetry(() => import('./pages/JourneyDetailPage'))
 const JourneyStudioPage = lazyWithRetry(() => import('./pages/JourneyStudioPage'))
 const CollectionsPage = lazyWithRetry(() => import('./pages/CollectionsPage'))
+const CollectionTourEditorPage = lazyWithRetry(() => import('./pages/CollectionTourEditorPage'))
 const JourneyPublicPage = lazyWithRetry(() => import('./pages/JourneyPublicPage'))
 const JourneyFollowPage = lazyWithRetry(() => import('./pages/JourneyFollowPage'))
 const SharedTripPage = lazyWithRetry(() => import('./pages/SharedTripPage'))
@@ -647,13 +648,14 @@ export default function App() {
                 journey, not navigated away to. */}
             <Route path="studio" element={<JourneyStudioPage />} />
           </Route>
-          {['/places', '/places/saved', '/places/:id'].map(path => (
+          {/* A list's tour editor (its /tours/ paths) is the desktop's; a phone shows the list there. */}
+          {['/places', '/places/saved', '/places/:id', '/places/:id/tours/new', '/places/:id/tours/:tourId/edit'].map(path => (
             <Route
               key={path}
               path={path}
               element={
                 <ProtectedRoute addonId="collections">
-                  <ViewportRoute phone={MCollectionsScreen} desktop={CollectionsPage} />
+                  <ViewportRoute phone={MCollectionsScreen} desktop={path.includes('/tours/') ? CollectionTourEditorPage : CollectionsPage} />
                 </ProtectedRoute>
               }
             />

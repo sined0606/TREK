@@ -24,6 +24,8 @@ import type { Category, Place } from '../../types'
 import { filterPlaces, sortPlaces, tourListIds, statusCounts, distinctStatusCounts, mappablePlaces, presentCategories, presentLabels } from './collectionsModel'
 import type { CollectionLabelUpdateRequest } from '@trek/shared'
 import { useCollectionTourMap } from '../../components/Tours/collection/useCollectionTourMap'
+import { useAddonStore } from '../../store/addonStore'
+import { collectionTourEditorPath } from '../collectionTourEditor/collectionTourEditorModel'
 
 /** Quiet time after the last collections:* event before the page reloads. */
 const WS_RELOAD_SETTLE_MS = 400
@@ -230,6 +232,11 @@ export function useCollections({ placeLinkState }: { placeLinkState?: unknown } 
     [collections, activeId],
   )
   const isAllSaved = activeId === ALL_SAVED
+  // A tour is planned inside a list only while Tours is on; the desktop's Add menu offers it.
+  const toursOn = useAddonStore(s => s.isEnabled('tours'))
+  const openTourEditor = useCallback(() => {
+    if (typeof activeId === 'number') void navigate(collectionTourEditorPath(activeId))
+  }, [activeId, navigate])
   // All saved shows a place kept in several lists once; a single list shows its own.
   const shownPlaces = useMemo(() => (isAllSaved ? distinctPlaces(places) : places), [isAllSaved, places])
   // Each saved place with all its copies, so an action on the one row reaches every list.
@@ -667,6 +674,7 @@ export function useCollections({ placeLinkState }: { placeLinkState?: unknown } 
     collections, ownedLists, sharedLists, activeCollection, isAllSaved, isOwner, libraryCount,
     copyCarryOptions,
     myRole, canEdit, canDelete, reorderEnabled, reorderBlocked, commitOrder,
+    toursOn, openTourEditor,
     canShare, shareMemberCount,
     activeId, places: shownPlaces, visiblePlaces, mappable, hasMappable, members, incomingInvites, routeInvite, orderedInvites, counts,
     view, statusFilter, categoryFilter, categoryOptions, ratingFilter, sortMode, search, selectedPlaceId, selectMode, selectedIds,

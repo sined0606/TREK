@@ -15,7 +15,7 @@ import { FERRY_CSS_COLOR } from './walkRoutePaint';
 
 type Planner = Pick<
   TourPlannerController,
-  'walkFerries' | 'waypoints' | 'setSelectedWaypointId' | 'canEdit' | 'isSaving'
+  'tripId' | 'walkFerries' | 'waypoints' | 'setSelectedWaypointId' | 'canEdit' | 'isSaving'
 >;
 
 /** A leg's two stations as the stop list shows them: by name, the trip place they stand for, else their number. */
@@ -27,7 +27,7 @@ interface LegStop {
 
 function useLegStops(planner: Planner): (leg: number) => { from: LegStop; to: LegStop } {
   const { t } = useTranslation();
-  const placeOf = useLinkedPlaceOf();
+  const placeOf = useLinkedPlaceOf(planner.tripId !== null);
   const numbers = stopNumbersOf(planner.waypoints);
   const stopOf = (point: TourPlannerWaypoint | null): LegStop => {
     const number = point ? (numbers.get(point.id) ?? 0) : 0;

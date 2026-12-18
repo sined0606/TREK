@@ -14,9 +14,10 @@ const NO_ASSIGNMENTS: AssignmentsMap = {};
 const NO_STATIONS: TourPlannerWaypoint[] = [];
 const NO_FERRIES: WalkFerryLeg[] = [];
 
-/** PR1-10: the trip place a point stands for, while the trip still has it. */
-export function useLinkedPlaceOf(): (point: Pick<TourPlannerWaypoint, 'linkedPlaceId'>) => Place | null {
-  const places = useTripStore((state) => state.places) ?? NO_PLACES;
+/** PR1-10: the trip place a point stands for, while the trip still has it; none for a planner without a trip (`ofTrip` false). */
+export function useLinkedPlaceOf(ofTrip = true): (point: Pick<TourPlannerWaypoint, 'linkedPlaceId'>) => Place | null {
+  const tripPlaces = useTripStore((state) => state.places) ?? NO_PLACES;
+  const places = ofTrip ? tripPlaces : NO_PLACES;
   const byId = useMemo(() => new Map(places.map((place) => [place.id, place])), [places]);
   return useCallback(
     (point: Pick<TourPlannerWaypoint, 'linkedPlaceId'>) =>
@@ -57,12 +58,23 @@ export interface PlannerWalkSchedule {
 export function usePlannerWalkSchedule(
   planner: Pick<
     TourPlannerController,
-    'tourType' | 'editingPlaceId' | 'waypoints' | 'route' | 'routeCurrent' | 'walkingDurationMinutes' | 'walkFerries'
+    | 'tripId'
+    | 'tourType'
+    | 'editingPlaceId'
+    | 'waypoints'
+    | 'route'
+    | 'routeCurrent'
+    | 'walkingDurationMinutes'
+    | 'walkFerries'
   >,
   placeOf: LinkedPlaceOf
 ): PlannerWalkSchedule {
-  const days = useTripStore((state) => state.days) ?? NO_DAYS;
-  const assignments = useTripStore((state) => state.assignments) ?? NO_ASSIGNMENTS;
+  // Without a trip there are no days to walk it on: the store may still hold the last trip opened.
+  const ofTrip = planner.tripId !== null;
+  const tripDays = useTripStore((state) => state.days) ?? NO_DAYS;
+  const tripAssignments = useTripStore((state) => state.assignments) ?? NO_ASSIGNMENTS;
+  const days = ofTrip ? tripDays : NO_DAYS;
+  const assignments = ofTrip ? tripAssignments : NO_ASSIGNMENTS;
   const { tourType, editingPlaceId, waypoints, route, routeCurrent, walkingDurationMinutes, walkFerries } = planner;
   const enabled = tourType === 'walk';
   const choice = useWalkDay(enabled ? (editingPlaceId ?? null) : null, days, assignments, null);

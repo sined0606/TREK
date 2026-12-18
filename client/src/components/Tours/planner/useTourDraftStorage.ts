@@ -10,9 +10,10 @@ import { draftFromText, type DraftPayload } from './tourPlannerDraft';
  * else); one that does not pass the check is left alone. Keeping writes once
  * the edits settle, and a draft still waiting goes out when the planner
  * closes; forgetting throws the account's draft away once it is saved or
- * discarded.
+ * discarded. A planner without a trip (a list's) keeps no draft: it reads,
+ * keeps and forgets nothing.
  */
-export function useTourDraftStorage(tripId: number | string, onRestored: (draft: DraftPayload) => void) {
+export function useTourDraftStorage(tripId: number | string | null, onRestored: (draft: DraftPayload) => void) {
   // Set by a keep or a forget: a read that comes back afterwards is older than what the planner holds.
   const touchedRef = useRef(false);
   // Whether the account may hold a draft of this trip, so a forget without one sends nothing.
@@ -24,6 +25,7 @@ export function useTourDraftStorage(tripId: number | string, onRestored: (draft:
   }, [onRestored]);
 
   useEffect(() => {
+    if (tripId === null) return;
     let cancelled = false;
     touchedRef.current = false;
     heldRef.current = true;
@@ -51,6 +53,7 @@ export function useTourDraftStorage(tripId: number | string, onRestored: (draft:
   const keep = useCallback(
     (draft: DraftPayload) => {
       touchedRef.current = true;
+      if (tripId === null) return;
       heldRef.current = true;
       tourDraftRepo.keep(tripId, JSON.stringify(draft));
     },
@@ -59,7 +62,7 @@ export function useTourDraftStorage(tripId: number | string, onRestored: (draft:
 
   const forget = useCallback(() => {
     touchedRef.current = true;
-    if (!heldRef.current) return;
+    if (tripId === null || !heldRef.current) return;
     heldRef.current = false;
     void tourDraftRepo.forget(tripId).then(
       () => true,

@@ -6,18 +6,19 @@ import { TourNotice } from '../tourParts';
 import { stageStartKeysOf } from './tourStages';
 import { stageDaysOf } from './useTourStageDays';
 
-type DayLossPlanner = Pick<TourPlannerController, 'mode' | 'waypoints'>;
+type DayLossPlanner = Pick<TourPlannerController, 'tripId' | 'mode' | 'waypoints'>;
 
 /**
  * MDT-02: before a change is saved, the stages on a day of the trip that the
  * change takes away (their stage end gone, the tour a day tour again) are
  * counted, since the save takes them off their days. Said while there are
- * any, so nothing leaves the day plan unannounced.
+ * any, so nothing leaves the day plan unannounced. A planner without a trip
+ * has no days, whatever trip the store still holds.
  */
 export function TourStageDayNotice({ planner }: { planner: DayLossPlanner }) {
   const { t } = useTranslation();
   const assignments = useTripStore((state) => state.assignments);
-  if (planner.mode.type !== 'edit-saved') return null;
+  if (planner.tripId === null || planner.mode.type !== 'edit-saved') return null;
   const kept = new Set(stageStartKeysOf(planner.waypoints));
   const lost = [...stageDaysOf(planner.mode.placeId, assignments ?? {}).keys()].filter((key) => !kept.has(key)).length;
   if (lost === 0) return null;

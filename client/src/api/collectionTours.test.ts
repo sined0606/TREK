@@ -1,7 +1,8 @@
-// FE-API-COLLECTION-TOURS-001 to FE-API-COLLECTION-TOURS-002
+// FE-API-COLLECTION-TOURS-001 to FE-API-COLLECTION-TOURS-003
 //
 // LIB-03: every method pins its verb, its path and its body, and hands back what
 // the server answered.
+import type { CollectionTourPlanInput } from '@trek/shared';
 import { http, HttpResponse, type JsonBodyType } from 'msw';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { server } from '../../tests/helpers/msw/server';
@@ -50,5 +51,30 @@ describe('collectionToursApi', () => {
     const body = { collection_id: 3, collection_tour_id: 4, include_waypoints: false };
     expect((await collectionToursApi.takeOver(6, body)).tour).toEqual({ place_id: 9 });
     expect(calls).toEqual([{ method: 'POST', path: '/api/trips/6/tours/from-collection', body }]);
+  });
+
+  it('FE-API-COLLECTION-TOURS-003: plans a tour in the list, reads a kept one for the planner and saves over it', async () => {
+    server.use(
+      http.post(`${BASE}/planned`, record({ tour: { place_id: 8, revision: 1 }, waypoints: [] })),
+      http.get(`${BASE}/8/plan`, record({ tour: { place_id: 8, revision: 1 }, waypoints: [] })),
+      http.put(`${BASE}/8`, record({ tour: { place_id: 8, revision: 2 }, waypoints: [] }))
+    );
+    const body: CollectionTourPlanInput = {
+      name: 'Ridge',
+      tour_type: 'hike',
+      route_geometry: [[48, 11, 500]],
+      waypoints: [],
+    };
+    expect((await collectionToursApi.plan(3, body)).tour).toEqual({ place_id: 8, revision: 1 });
+    expect((await collectionToursApi.planDetail(3, 8)).tour).toEqual({ place_id: 8, revision: 1 });
+    expect((await collectionToursApi.update(3, 8, { ...body, expected_revision: 1 })).tour).toEqual({
+      place_id: 8,
+      revision: 2,
+    });
+    expect(calls).toEqual([
+      { method: 'POST', path: `${BASE}/planned`, body },
+      { method: 'GET', path: `${BASE}/8/plan`, body: null },
+      { method: 'PUT', path: `${BASE}/8`, body: { ...body, expected_revision: 1 } },
+    ]);
   });
 });

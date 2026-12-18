@@ -576,7 +576,8 @@ function AddPointRow({
   disabled: boolean;
   /** PR1-10: whether the trip's places are unfolded to pick a stop from. */
   placesOpen: boolean;
-  onTogglePlaces: () => void;
+  /** Unfolds the trip's places; a planner without a trip has none to offer and leaves the button out. */
+  onTogglePlaces?: () => void;
 }) {
   const { t } = useTranslation();
   const active = useTourPlaceToolStore((state) => state.placing[state.mode]);
@@ -601,18 +602,20 @@ function AddPointRow({
           <span className="min-w-0 truncate">{t('tours.planner.addPoint')}</span>
         </button>
       </Tooltip>
-      <button
-        type="button"
-        data-testid="tour-planner-add-place"
-        aria-expanded={placesOpen}
-        disabled={disabled}
-        onClick={onTogglePlaces}
-        className={look(placesOpen)}
-        style={fs(12.5, 'body')}
-      >
-        <MapPinned size={14} strokeWidth={2} className="flex-none" />
-        <span className="min-w-0 truncate">{t('tours.placePicker.open')}</span>
-      </button>
+      {onTogglePlaces && (
+        <button
+          type="button"
+          data-testid="tour-planner-add-place"
+          aria-expanded={placesOpen}
+          disabled={disabled}
+          onClick={onTogglePlaces}
+          className={look(placesOpen)}
+          style={fs(12.5, 'body')}
+        >
+          <MapPinned size={14} strokeWidth={2} className="flex-none" />
+          <span className="min-w-0 truncate">{t('tours.placePicker.open')}</span>
+        </button>
+      )}
     </div>
   );
 }
@@ -703,7 +706,11 @@ export default function TourWaypointList({
   const [menuOwner, setMenuOwner] = useState<string | null>(null);
   const addRows = canEdit && (
     <>
-      <AddPointRow disabled={isSaving} placesOpen={placesOpen} onTogglePlaces={() => setPlacesOpen((open) => !open)} />
+      <AddPointRow
+        disabled={isSaving}
+        placesOpen={placesOpen}
+        onTogglePlaces={planner.tripId === null ? undefined : () => setPlacesOpen((open) => !open)}
+      />
       {placesOpen && !isSaving && <TripPlacePicker picker={tripPlaces} onClose={() => setPlacesOpen(false)} />}
     </>
   );

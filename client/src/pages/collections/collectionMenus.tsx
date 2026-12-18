@@ -1,4 +1,4 @@
-import { DownloadCloud, FileDown, Plus } from 'lucide-react';
+import { DownloadCloud, FileDown, PenLine, Plus } from 'lucide-react';
 import type { MenuEntry } from '../../components/shared/EntryMenu';
 import type { TranslationFn } from '../../types';
 import type { useCollections } from './useCollections';
@@ -7,7 +7,7 @@ type CollectionsView = ReturnType<typeof useCollections>;
 
 export type CollectionMenuSource = Pick<
   CollectionsView,
-  'activeId' | 'canEdit' | 'setShowAddPlace' | 'setShowImport' | 'setShowImportFile'
+  'activeId' | 'canEdit' | 'setShowAddPlace' | 'setShowImport' | 'setShowImportFile' | 'toursOn' | 'openTourEditor'
 >;
 
 export interface CollectionMenus {
@@ -18,7 +18,8 @@ export interface CollectionMenus {
 /**
  * What the Add and Import menus of a saved-places list offer. Only a real list
  * the user can edit has entries: the "All saved" union has no single list to
- * add to. A further entry is one more line in its menu.
+ * add to. A further entry is one more line in its menu. A new tour is planned
+ * in the list only while Tours is on.
  */
 export function collectionMenus(c: CollectionMenuSource, t: TranslationFn): CollectionMenus {
   if (typeof c.activeId !== 'number' || !c.canEdit) return { add: [], import: [] };
@@ -30,6 +31,16 @@ export function collectionMenus(c: CollectionMenuSource, t: TranslationFn): Coll
         label: t('collections.addPlace'),
         run: () => c.setShowAddPlace(true),
       },
+      ...(c.toursOn
+        ? [
+            {
+              key: 'tour',
+              icon: <PenLine size={14} strokeWidth={2} />,
+              label: t('tours.planner.newTour'),
+              run: c.openTourEditor,
+            },
+          ]
+        : []),
     ],
     import: [
       {

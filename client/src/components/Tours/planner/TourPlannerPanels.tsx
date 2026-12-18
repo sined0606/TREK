@@ -55,6 +55,7 @@ import { TourAddMenu } from './TourAddMenu'
 import { type AssignTourToDay, useTourDayAssignment } from '../useTourDayAssignment'
 import WandererMark from '../wanderer/WandererMark'
 import { TourGpxExportBarButton } from '../TourGpxExportButton'
+import type { TourGpxExportTarget } from '../useTourGpxExport'
 import { plannerShareFacts, tourShareFactsOf } from '../tourShareText'
 import { TourSaveToCollectionBarButton } from '../collection/TourSaveToCollectionButton'
 import { TourRemoteChangeNotice, TourRevisionConflictDialog } from './TourRevisionNotice'
@@ -190,6 +191,24 @@ function NeutralRail({
 }
 
 /** Where a recorded track starts, the place its wind is asked for. */
+/**
+ * A saved tour's file and its keeping in a list, in the rail's head. Both belong to a trip's tour:
+ * a planner without a trip (a list's) offers neither, nor does a tour not saved yet.
+ */
+function TripTourBarButtons({ tripId, target, unsaved }: {
+  tripId: number | string | null
+  target: Omit<TourGpxExportTarget, 'tripId'>
+  unsaved: boolean
+}) {
+  if (tripId === null || target.placeId <= 0) return null
+  return (
+    <>
+      <TourGpxExportBarButton target={{ tripId, ...target }} unsaved={unsaved} />
+      <TourSaveToCollectionBarButton target={{ tripId, placeId: target.placeId, name: target.name }} unsaved={unsaved} />
+    </>
+  )
+}
+
 function trackStart(line: readonly (readonly [number, number])[] | undefined): { lat: number; lng: number } | null {
   const first = line?.[0]
   return first ? { lat: first[0], lng: first[1] } : null
@@ -244,12 +263,7 @@ function GpxViewRail({
             sub={tour.name}
             aside={<SoftPill>{hikeSourceBadgeLabel(tour, t)}</SoftPill>}
           />
-          {tour.place_id > 0 && (
-            <>
-              <TourGpxExportBarButton target={{ tripId: planner.tripId, placeId: tour.place_id, name: tour.name, revision: tour.revision, facts: tourShareFactsOf(tour, analysis) }} unsaved={false} />
-              <TourSaveToCollectionBarButton target={{ tripId: planner.tripId, placeId: tour.place_id, name: tour.name }} unsaved={false} />
-            </>
-          )}
+          <TripTourBarButtons tripId={planner.tripId} target={{ placeId: tour.place_id, name: tour.name, revision: tour.revision, facts: tourShareFactsOf(tour, analysis) }} unsaved={false} />
         </div>
         <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-3 py-3">
           {conversion && <TourConversionSection conversion={conversion} />}
@@ -305,7 +319,7 @@ function PaddleEditorCards({ planner, locked, checklist }: {
       {checklist && <PaddleCheckCard checklist={checklist} />}
       <PaddleTimeCard planner={planner} locked={locked} />
       <PaddleWindSection
-        placeId={planner.editingPlaceId}
+        placeId={planner.tripId === null ? null : planner.editingPlaceId}
         start={planner.waypoints[0] ?? null}
         lakes={!locked && crossesLake(planner.paddleRoute) ? { value: planner.paddle.lakeStyle, onChoose: planner.paddle.setLakeStyle } : undefined}
       />
@@ -380,18 +394,12 @@ export function TourPlannerRail({ planner,
       <section className="flex h-full min-h-0 flex-col" aria-label={t('tours.planner.title')}>
         <div className={desktopLayout ? 'flex-none border-b border-edge-faint bg-surface-secondary p-3' : undefined}>
         <div {...(desktopLayout ? { className: 'trek-tour-editor-toolbar mb-2 flex items-center gap-2' } : railHead)}>
-          <BarButton label={t('tours.planner.backToTours')} onClick={() => requestClose()} disabled={isSaving} className="focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent">
+          <BarButton label={t(planner.tripId === null ? 'common.back' : 'tours.planner.backToTours')} onClick={() => requestClose()} disabled={isSaving} className="focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent">
             <ArrowLeft size={16} strokeWidth={2} />
           </BarButton>
           <RailTitle title={t(isSavedEdit ? 'tours.planner.editTitle' : 'tours.planner.newTitle')} aside={<RailStatusBadges planner={planner} />} />
-          {planner.mode.type === 'edit-saved' && planner.mode.placeId > 0 && (
-            <>
-              <TourGpxExportBarButton target={{ tripId: planner.tripId, placeId: planner.mode.placeId, name: planner.name, facts: plannerShareFacts(planner) }} unsaved={planner.hasUnsavedChanges} />
-              <TourSaveToCollectionBarButton
-                target={{ tripId: planner.tripId, placeId: planner.mode.placeId, name: planner.name }}
-                unsaved={planner.hasUnsavedChanges}
-              />
-            </>
+          {planner.mode.type === 'edit-saved' && (
+            <TripTourBarButtons tripId={planner.tripId} target={{ placeId: planner.mode.placeId, name: planner.name, facts: plannerShareFacts(planner) }} unsaved={planner.hasUnsavedChanges} />
           )}
           <BarButton label={t('tours.planner.undo')} onClick={() => { if (canEdit && !isSaving) planner.undo() }} disabled={locked || !planner.canUndo}>
             <Undo2 size={15} strokeWidth={2} />

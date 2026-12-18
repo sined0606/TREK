@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { hikingPreferencesOf, isClosedLoop, paddleSpeedKmhSchema, tourWebsiteSchema, type BikeProfile, type HikingPreferences, type PlannableTourType, type RunProfile, type TourCreateResponse, type TourListItem, type TourMaxHikingDifficulty } from '@trek/shared'
 import { paddleRouteRepo } from '../../../repo/paddleRouteRepo'
-import { tourRepo } from '../../../repo/tourRepo'
 import { randomId } from '../../../utils/randomId'
 import { analyzeRouteGeometry, type RouteProfileFocus } from '../../../utils/routeGeometry'
 import { hasCompleteElevation, useTourRoute } from './useTourRoute'
@@ -9,6 +8,7 @@ import { normalizePlannerWaypoints, plannerWaypointsOf, ridablePoints, routeInpu
 import { openedTourFields, tourPlannerFacts } from './tourPlannerFacts'
 import { usePlannerHistory } from './usePlannerHistory'
 import { useTourDraftStorage } from './useTourDraftStorage'
+import { tourPlannerSourceOf, type TourPlannerOwner } from './tourPlannerSource'
 import { useTourRevisionGuard } from './useTourRevisionGuard'
 import { useRouteShaping } from './useRouteShaping'
 import { useLegVariants } from './useLegVariants'
@@ -57,11 +57,6 @@ function derivedFromField(placeId: number | null, derivedFrom: number | null): {
   return placeId === null && derivedFrom !== null ? { derived_from_place_id: derivedFrom } : {}
 }
 
-/** SKI-02: the line a ski tour was saved with, as this device keeps it; a tour of another type has none to read. */
-async function savedSkiLineOf(tripId: number | string, tour: TourListItem): Promise<string | null> {
-  return tour.tour_type === 'ski' ? await tourRepo.savedLine(tripId, tour.place_id) : null
-}
-
 function trimmedOrNull(value: string): string | null {
   return value.trim() || null
 }
@@ -70,8 +65,8 @@ function parsedWebsiteOrNull(value: string) {
   return value.trim() ? tourWebsiteSchema.parse(value) : null
 }
 
-export interface UseTourPlannerOptions extends TourPermissionProps {
-  tripId: number | string
+/** A planner of a trip, or of a list (`tripId: null`), which keeps no draft and reads nothing of a trip. */
+export type UseTourPlannerOptions = TourPermissionProps & TourPlannerOwner & {
   active?: boolean
   onSaved?: (result: TourCreateResponse) => void | Promise<void>
 }
@@ -95,8 +90,10 @@ export function selectTourPlannerMode(state: {
   return { type: 'neutral' }
 }
 
-export function useTourPlanner({ tripId, active = true, onSaved, canEdit: editPermission, canAssign: assignPermission }: UseTourPlannerOptions) {
-  const { canEdit, canAssign } = useTourPermissions({ tripId, canEdit: editPermission, canAssign: assignPermission })
+export function useTourPlanner(options: UseTourPlannerOptions) {
+  const { tripId, list, active = true, onSaved, canEdit: editPermission, canAssign: assignPermission } = options
+  const { canEdit, canAssign } = useTourPermissions({ tripId: tripId ?? undefined, canEdit: editPermission, canAssign: assignPermission })
+  const source = useMemo(() => tourPlannerSourceOf(tripId, list), [tripId, list])
   const editPermissionRef = useRef(canEdit)
   editPermissionRef.current = canEdit
   const [name, setNameState] = useState('')
@@ -617,14 +614,14 @@ export function useTourPlanner({ tripId, active = true, onSaved, canEdit: editPe
     setOpeningTourId(tour.place_id)
     setError(null)
     try {
-      const result = await tourRepo.detail(tripId, tour.place_id, controller.signal)
+      const result = await source.detail(tour.place_id, controller.signal)
       if (superseded()) return false
       if (result.waypoints.length < 2) {
         setError('open')
         return false
       }
       // SKI-02: a saved ski tour opens with the line it was saved with, read from this device.
-      const skiLine = await savedSkiLineOf(tripId, result.tour)
+      const skiLine = await source.savedSkiLine(result.tour)
       if (superseded()) return false
 
       interruptRouting()
@@ -677,7 +674,7 @@ export function useTourPlanner({ tripId, active = true, onSaved, canEdit: editPe
       }
     }
   }, [adoptRevision, clearHistory, clearRoute, interruptRouting, loadChoices, loadPaddle, loadRunPace, loadSki, forgetDraft, openSavedSkiRoute,
-    tripId])
+    source, tripId])
 
   const retry = useCallback(() => {
     if (waypointsRef.current.length < 2) return
@@ -780,8 +777,8 @@ export function useTourPlanner({ tripId, active = true, onSaved, canEdit: editPe
       && draftRevisionRef.current === submittedRevision
     try {
       const result = targetPlaceId === null
-        ? await tourRepo.create(tripId, payload)
-        : await tourRepo.update(tripId, targetPlaceId, payload)
+        ? await source.create(payload)
+        : await source.update(targetPlaceId, payload)
       if (stillCurrent()) {
         // CW-03: the keys the server gave new points stay with them, so the next save keeps their visits.
         const keyed = withSavedKeys(waypointsRef.current, result.waypoints)
@@ -821,7 +818,7 @@ export function useTourPlanner({ tripId, active = true, onSaved, canEdit: editPe
     }
   }, [adoptRevision, refuseRevision, revisionBaseRef, clearHistory, savedBreakAdditionalMinutes, canSave,
     derivedFromPlaceId,
-    description, savedDurationSeconds, editingPlaceId, enrichedGeometry, invalidateDetailRequest, name, onSaved, plannedDurationMinutes, forgetDraft, tourType, tripId, typeFields, waypoints, website])
+    description, savedDurationSeconds, editingPlaceId, enrichedGeometry, invalidateDetailRequest, name, onSaved, plannedDurationMinutes, forgetDraft, source, tourType, tripId, typeFields, waypoints, website])
 
   return {
     tripId, canEdit, canAssign,

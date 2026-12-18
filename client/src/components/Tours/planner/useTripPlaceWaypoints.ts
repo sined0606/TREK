@@ -45,11 +45,15 @@ function distanceFrom(place: Place, line: Array<[number, number]>): number | nul
  * point never touches the place.
  */
 export function useTripPlaceWaypoints(planner: TourPlannerController, tourPlaceIds: ReadonlySet<number>) {
-  const places = useTripStore((state) => state.places) ?? NO_PLACES;
-  const categories = useTripStore((state) => state.categories) ?? NO_CATEGORIES;
+  // A planner without a trip offers none: the store may still hold the last trip opened.
+  const ofTrip = planner.tripId !== null;
+  const tripPlaces = useTripStore((state) => state.places) ?? NO_PLACES;
+  const tripCategories = useTripStore((state) => state.categories) ?? NO_CATEGORIES;
+  const places = ofTrip ? tripPlaces : NO_PLACES;
+  const categories = ofTrip ? tripCategories : NO_CATEGORIES;
   const { editWaypoints, setSelectedWaypointId, waypoints, route } = planner;
 
-  const linkedPlaceOf = useLinkedPlaceOf();
+  const linkedPlaceOf = useLinkedPlaceOf(ofTrip);
 
   const candidates = useMemo((): TripPlaceCandidate[] => {
     const line = tourLine({ route, waypoints });

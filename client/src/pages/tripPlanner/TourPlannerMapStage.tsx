@@ -18,6 +18,7 @@ import { PaddleObstaclePlaceButton } from '../../components/Tours/paddle/PaddleO
 import LegVariantsOverlay from '../../components/Tours/planner/LegVariantsCard';
 import RoundHikeOverlay from '../../components/Tours/planner/RoundHikeCard';
 import { useShapingClick } from '../../components/Tours/planner/useShapingClick';
+import type { TourPlannerController } from '../../components/Tours/planner/useTourPlanner';
 import TourPoiOverlay from '../../components/Tours/poi/TourPoiCard';
 import { usePoiInsertionPreview, withPreviewLine } from '../../components/Tours/poi/usePoiInsertionPreview';
 import { useTourPoiMarkers } from '../../components/Tours/poi/useTourPoiMarkers';
@@ -67,10 +68,20 @@ type Planner = ReturnType<typeof useTripPlanner>;
 const NO_POINTS: readonly { id: string; lat: number; lng: number }[] = [];
 type PageState = ReturnType<typeof useTripPlannerPage>;
 
+type PageTourMap = PageState['tourMap'];
+/** What the stage draws of the tour in view; the trip's other tours (its overview) belong to a trip's planner only. */
+export type TourStageMap = Pick<
+  PageTourMap,
+  'route' | 'routeWalking' | 'routeColors' | 'variantLines' | 'previewPoints' | 'focusPoints' | 'focusKey'
+> &
+  Partial<Pick<PageTourMap, 'overviewPlaces' | 'openOverviewTour'>>;
+
 export interface TourPlannerMapStageProps
-  extends
-    Pick<Planner, 'tripId' | 'mapTileUrl' | 'leftHidden' | 'rightHidden' | 't'>,
-    Pick<PageState, 'tourPlanner' | 'tourMap' | 'locationSearch'> {
+  extends Pick<Planner, 'mapTileUrl' | 'leftHidden' | 'rightHidden' | 't'>, Pick<PageState, 'locationSearch'> {
+  /** The trip whose via ferratas the map caches; null for a planner without a trip, whose map asks for none. */
+  tripId: number | null;
+  tourPlanner: TourPlannerController;
+  tourMap: TourStageMap;
   canPlaceEdit: boolean;
   leftPanelPx: number;
   rightPanelPx: number;
@@ -85,8 +96,13 @@ export interface TourPlannerMapStageProps
   >;
 }
 
+/** The trip the flat map reads its trip layers for; a planner without a trip has none. */
+function mapTripOf(tripId: number | null): number | undefined {
+  return tripId ?? undefined;
+}
+
 /** What the map reads of the tour on screen: a GPX file viewed as it came in has its analysis and no points. */
-function viewedTourOf(tourPlanner: PageState['tourPlanner']) {
+function viewedTourOf(tourPlanner: TourPlannerController) {
   const viewingGpx = tourPlanner.mode.type === 'view-gpx';
   return {
     analysis: viewingGpx ? tourPlanner.readOnlyGpxAnalysis : tourPlanner.routeAnalysis,
@@ -280,7 +296,7 @@ export function TourPlannerMapStage({
           </Suspense>
         ) : (
           <MapView
-            tripId={tripId}
+            tripId={mapTripOf(tripId)}
             places={tourMap.overviewPlaces}
             onMarkerClick={tourMap.openOverviewTour}
             route={lines.route}
@@ -426,7 +442,7 @@ export function TourPlannerMapStage({
  * saving, a GPX shown read only, or no right to edit).
  */
 function paddlePlaceFromCard(
-  tourPlanner: PageState['tourPlanner'],
+  tourPlanner: TourPlannerController,
   canPlaceEdit: boolean
 ): ((lat: number, lng: number) => void) | undefined {
   if (!canPlaceEdit || !tourPlanner.isPaddle || tourPlanner.isSaving || tourPlanner.mode.type === 'view-gpx')
