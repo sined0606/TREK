@@ -38,7 +38,7 @@ const as = (userId: number) => ({ Cookie: sessionCookie(userId) });
 interface Page {
   entries: { key: string; name: string; rating?: { average: number | null } }[];
   total: number;
-  counts: { all: number; trip: number; list: number };
+  counts: { all: number; trip: number; list: number; kept_tours?: number };
   next_cursor: string | null;
 }
 
@@ -93,11 +93,11 @@ describe('the rating filter of All places', () => {
     const four = await page(s.me.id, { min_rating: 4 });
     expect(names(four).sort()).toEqual(['Alpha', 'Beta']);
     expect(four.total).toBe(2);
-    expect(four.counts).toEqual({ all: 2, trip: 2, list: 0 });
+    expect(four.counts).toEqual({ all: 2, trip: 2, list: 0, kept_tours: 0 });
 
     const two = await page(s.me.id, { min_rating: '2' });
     expect(names(two).sort()).toEqual(['Alpha', 'Beta', 'Delta']);
-    expect(two.counts).toEqual({ all: 3, trip: 2, list: 1 });
+    expect(two.counts).toEqual({ all: 3, trip: 2, list: 1, kept_tours: 0 });
     // Without the filter the unrated place is there too.
     expect((await page(s.me.id, {})).counts.all).toBe(4);
   });

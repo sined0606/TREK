@@ -89,7 +89,7 @@ describe('Places library e2e (real guards + temp SQLite)', () => {
     const res = await request(server).get(BASE).set(as(f.me.id));
     expect(res.status).toBe(200);
     expect(res.body.entries.map((entry: { key: string }) => entry.key)).toEqual(expectedKeysByName(f));
-    expect(res.body.counts).toEqual({ all: 10, trip: 5, list: 7 });
+    expect(res.body.counts).toEqual({ all: 10, trip: 5, list: 7, kept_tours: 0 });
 
     const first = await request(server).get(BASE).query({ limit: '4' }).set(as(f.me.id));
     expect(first.body.entries).toHaveLength(4);

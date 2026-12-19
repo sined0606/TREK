@@ -160,6 +160,7 @@ interface LibraryCounts {
   all: number;
   trip: number;
   list: number;
+  kept_tours: number;
 }
 
 interface PlaceFactsRow {
@@ -630,7 +631,21 @@ export class PlacesLibraryRepository {
           .as('list'),
       ])
       .executeTakeFirstOrThrow();
-    return { all: Number(row.all), trip: Number(row.trip), list: Number(row.list) };
+    // The kept tours the listing leaves out, each a saved place of one list.
+    const tours = await db
+      .selectFrom(this.entries(db, arms, match))
+      .where('u.from_list', '=', 1)
+      .where((eb) =>
+        eb.exists(
+          eb
+            .selectFrom('collection_tours as lt')
+            .select('lt.collection_place_id')
+            .whereRef('lt.collection_place_id', '=', 'u.use_id'),
+        ),
+      )
+      .select((eb) => eb.fn.count<number>('u.use_id').distinct().as('n'))
+      .executeTakeFirstOrThrow();
+    return { all: Number(row.all), trip: Number(row.trip), list: Number(row.list), kept_tours: Number(tours.n) };
   }
 
   /** Up to `limit` entries in the list's order, after `after` when given. */

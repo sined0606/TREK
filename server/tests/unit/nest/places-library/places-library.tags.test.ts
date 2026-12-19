@@ -128,7 +128,7 @@ describe('PlacesLibraryService: the tag filter', () => {
     const coffee = await page({ tags: 'coffee' });
     expect(keys(coffee).sort()).toEqual([`list:${f.saved.lunch.id}`, `trip:${f.places.cafe.id}`].sort());
     expect(coffee.total).toBe(2);
-    expect(coffee.counts).toEqual({ all: 2, trip: 1, list: 2 });
+    expect(coffee.counts).toEqual({ all: 2, trip: 1, list: 2, kept_tours: 0 });
     // The trip's View and the list's view are one name, matched on a trip place and on a saved place.
     const view = await page({ tags: ['VIEW'] });
     expect(keys(view).sort()).toEqual([`list:${f.saved.pantheon.id}`, `trip:${f.places.cafe.id}`].sort());

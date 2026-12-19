@@ -59,7 +59,7 @@ describe('PlacesLibraryMcp', () => {
   it('PLIB-MCP-001: list_all_places pages through the user’s places as REST lists them', async () => {
     const page = read(await mcp.listAllPlaces({}, ctx(f.me.id)));
     expect(page.entries.map((entry: { key: string }) => entry.key)).toEqual(expectedKeysByName(f));
-    expect(page.counts).toEqual({ all: 10, trip: 5, list: 7 });
+    expect(page.counts).toEqual({ all: 10, trip: 5, list: 7, kept_tours: 0 });
     expect(read(await mcp.listAllPlaces({ kind: 'trip', trip_id: f.rome.id }, ctx(f.me.id))).entries).toHaveLength(1);
   });
 

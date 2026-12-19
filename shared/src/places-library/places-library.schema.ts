@@ -278,6 +278,12 @@ export const placesLibraryCountsSchema = z.object({
   all: z.number().int().nonnegative(),
   trip: z.number().int().nonnegative(),
   list: z.number().int().nonnegative(),
+  /**
+   * The kept tours of the lists the user reaches (#2937). They are places of
+   * their lists but no entries here, so `list` leaves them out; All saved
+   * shows them, and counts them on top of `list`.
+   */
+  kept_tours: z.number().int().nonnegative().optional(),
 });
 export type PlacesLibraryCounts = z.infer<typeof placesLibraryCountsSchema>;
 

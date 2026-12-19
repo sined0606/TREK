@@ -119,7 +119,7 @@ describe('All places tags e2e (real guards + temp SQLite)', () => {
     const either = await request(server).get(LIBRARY).query({ tags: joined }).set(as(f.me.id));
     expect(either.status).toBe(200);
     expect(keysOf(either.body)).toEqual([cafe, lunch].sort());
-    expect(either.body.counts).toEqual({ all: 2, trip: 1, list: 2 });
+    expect(either.body.counts).toEqual({ all: 2, trip: 1, list: 2, kept_tours: 0 });
     // Nobody else reads the tags of a trip and a list they cannot open.
     const stranger = await request(server).get(LIBRARY).query({ tags: 'View' }).set(as(f.stranger.id));
     expect(stranger.body.total).toBe(0);

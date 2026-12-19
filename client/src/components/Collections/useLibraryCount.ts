@@ -21,7 +21,7 @@ export function useLibraryCount(lists: unknown): LibraryCounts | null {
     const ctrl = new AbortController();
     placesLibraryRepo
       .list({ limit: 1 }, ctrl.signal)
-      .then((page) => setCount({ all: page.counts.all, saved: page.counts.list }))
+      .then((page) => setCount({ all: page.counts.all, saved: page.counts.list + (page.counts.kept_tours ?? 0) }))
       .catch(() => {
         // Offline or refused: the row shows no number rather than a stale or a wrong one.
         if (!ctrl.signal.aborted) setCount(null);

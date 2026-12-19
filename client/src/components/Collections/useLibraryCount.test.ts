@@ -1,4 +1,4 @@
-// FE-COMP-LIBCOUNT-001 to FE-COMP-LIBCOUNT-002: how many places All places holds, for its row beside the lists.
+// FE-COMP-LIBCOUNT-001 to FE-COMP-LIBCOUNT-003: how many places All places holds, for its row beside the lists.
 import { renderHook, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -26,6 +26,14 @@ describe('useLibraryCount', () => {
     expect(list).toHaveBeenCalledTimes(1);
     rerender({ lists: [{ id: 1 }, { id: 2 }] });
     await waitFor(() => expect(result.current).toEqual({ all: 8, saved: 7 }));
+  });
+
+  it('FE-COMP-LIBCOUNT-003: All saved counts the kept tours on top of the saved places', async () => {
+    vi.spyOn(placesLibraryRepo, 'list').mockResolvedValue(
+      libraryPage([libraryEntry()], { counts: { all: 7, trip: 2, list: 6, kept_tours: 3 } })
+    );
+    const { result } = renderHook(() => useLibraryCount([]));
+    await waitFor(() => expect(result.current).toEqual({ all: 7, saved: 9 }));
   });
 
   it('FE-COMP-LIBCOUNT-002: a refused read shows no number', async () => {
