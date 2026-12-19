@@ -104,10 +104,13 @@ describe('useCollectionTourEditor', () => {
     expect(h.toast.error).toHaveBeenCalledWith('tours.collection.offline');
   });
 
-  it('FE-PAGE-COLTOUREDITOR-HOOK-003: a new tour saved is announced as kept in the list, and the list is back', async () => {
+  it('FE-PAGE-COLTOUREDITOR-HOOK-003: a new tour saved is announced as kept in the list, and the list is back with its places read again', async () => {
+    const refreshActive = vi.fn(async () => {});
+    useCollectionStore.setState({ refreshActive });
     renderHook(() => useCollectionTourEditor());
     act(() => plannerOption<(r: unknown) => void>('onSaved')({ tour: { place_id: 9, name: 'Ridge' }, waypoints: [] }));
     expect(h.toast.success).toHaveBeenCalledWith('tours.collection.kept');
+    expect(refreshActive).toHaveBeenCalledTimes(1);
     expect(h.navigate).toHaveBeenCalledWith('/places/3', { replace: true });
   });
 

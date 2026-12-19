@@ -123,6 +123,8 @@ export function useCollectionTourEditor() {
       if (result.tour.place_id !== tourId)
         toast.success(t('tours.collection.kept', { name: result.tour.name, list: listName }));
       else toast.success(t('tours.planner.saved'));
+      // The list stays the active one, so its page would not read its places again: the tour's place is read here.
+      void useCollectionStore.getState().refreshActive();
       backToList();
     },
     [backToList, listName, t, toast, tourId]
