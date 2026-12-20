@@ -199,10 +199,21 @@ describe('SkiRoutingMcp', () => {
     expect(input.safeParse({ tripId: 3, legs: [{ from: A, to: B }] }).success).toBe(false);
     const three = { tripId: 3, legs: [{ from: A, to: B }], discipline: 'alpine', alternatives: 3 };
     expect(input.safeParse(three).success).toBe(false);
-    expect(input.safeParse({ legs: [{ from: A, to: B }], discipline: 'alpine' }).success).toBe(false);
+    // The trip is optional: a tour planned for a collection has none.
+    expect(input.safeParse({ legs: [{ from: A, to: B }], discipline: 'alpine' }).success).toBe(true);
+    expect(input.safeParse({ tripId: 'x', legs: [{ from: A, to: B }], discipline: 'alpine' }).success).toBe(false);
     const drawn = { tripId: 3, legs: [{ from: A, to: B }], discipline: 'alpine', include_geometry: true };
     expect(input.safeParse(drawn).success).toBe(true);
     expect(input.safeParse({ ...drawn, include_geometry: 1 }).success).toBe(false);
+  });
+
+  it('SKIMCP-009: plans without a trip, checking no trip access', async () => {
+    const { mcp, routing, access } = makeMcp(false);
+    const asked = { legs: [{ from: A, to: B }], discipline: 'alpine' as const };
+    const result = (await mcp.planSkiRoute(asked, ctx)) as McpTextResult;
+    expect(access.findAccessible).not.toHaveBeenCalled();
+    expect(routing.route).toHaveBeenCalledWith(skiRouteRequestSchema.parse(asked));
+    expect(result.isError).toBeUndefined();
   });
 
   it('SKIMCP-003: plans for a trip the caller sees, the same request as REST, legs without their points', async () => {

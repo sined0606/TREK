@@ -241,14 +241,19 @@ export class TourSportWritesMcp {
   @Tool({
     name: 'find_horse_routes',
     description:
-      'Find the signposted horse routes OpenStreetMap knows inside a map view, as the horse tour planner shows them: each route (id relation/<n>, name, ref, osm_url, continues when it runs on past the view) with its sections, the stretches a ride can take whole (number, length_m, from and to as [lat, lng], access: the metres of each horse=* value its ways carry, unknown where untagged, and signposted: with or against the direction it is listed in, null both ways). bbox is the view as south,west,north,east; a view too large is refused with the advice to zoom in. Being on a horse route is no permission to ride it. truncated says the view held more than one answer carries. Reading changes nothing; nothing about the trip goes out.',
-    inputSchema: { tripId: idSchema, ...horseRoutesToolRequestSchema.shape },
+      'Find the signposted horse routes OpenStreetMap knows inside a map view, as the horse tour planner shows them: each route (id relation/<n>, name, ref, osm_url, continues when it runs on past the view) with its sections, the stretches a ride can take whole (number, length_m, from and to as [lat, lng], access: the metres of each horse=* value its ways carry, unknown where untagged, and signposted: with or against the direction it is listed in, null both ways). bbox is the view as south,west,north,east; a view too large is refused with the advice to zoom in. Being on a horse route is no permission to ride it. truncated says the view held more than one answer carries. Reading changes nothing; nothing about the trip goes out. tripId is optional: a tour planned for a collection needs none.',
+    inputSchema: {
+      tripId: idSchema
+        .optional()
+        .describe('The trip the tour is for; optional, a tour planned for a collection needs none'),
+      ...horseRoutesToolRequestSchema.shape,
+    },
     annotations: TOOL_ANNOTATIONS_READONLY,
     when: addonGate(ADDON_IDS.TOURS),
     access: { group: 'trips', mode: 'read' },
   })
-  async findHorseRoutes({ tripId, bbox }: { tripId: number } & HorseRoutesToolRequest, ctx: McpContext) {
-    if (!(await this.access.findAccessible(tripId, ctx.userId))) return noAccess();
+  async findHorseRoutes({ tripId, bbox }: { tripId?: number } & HorseRoutesToolRequest, ctx: McpContext) {
+    if (tripId !== undefined && !(await this.access.findAccessible(tripId, ctx.userId))) return noAccess();
     const found = await this.horseRoutes.list(parseHorseRoutesQuery({ bbox }).bbox);
     return ok({ ...found, routes: found.routes.map(routeInBrief) });
   }

@@ -285,6 +285,9 @@ describe('find_horse_routes', () => {
       to: [47.52, 11.22],
     });
     await expect(mcp.findHorseRoutes({ tripId: trip.id, bbox: '40,0,50,20' }, ctx(user.id))).rejects.toThrow();
+    // No trip is needed to look at a map view, as on the REST route.
+    const bare = read(await mcp.findHorseRoutes({ bbox: '47.5,11.2,47.6,11.3' }, ctx(user.id)));
+    expect(bare.routes).toHaveLength(1);
   });
 });
 

@@ -140,7 +140,9 @@ describe('PaddleRoutingMcp', () => {
     expect(input.safeParse({ tripId: 3, legs: [{ from: A, to: B }] }).success).toBe(true);
     expect(input.safeParse({ tripId: 3, legs: [] }).success).toBe(false);
     expect(input.safeParse({ tripId: 3, legs: [{ from: A, to: B }], lake_style: 'zigzag' }).success).toBe(false);
-    expect(input.safeParse({ legs: [{ from: A, to: B }] }).success).toBe(false);
+    // The trip is optional: a tour planned for a collection has none.
+    expect(input.safeParse({ legs: [{ from: A, to: B }] }).success).toBe(true);
+    expect(input.safeParse({ tripId: 'x', legs: [{ from: A, to: B }] }).success).toBe(false);
     expect(input.safeParse({ tripId: 3, legs: [{ from: A, to: B }], include_geometry: true }).success).toBe(true);
     expect(input.safeParse({ tripId: 3, legs: [{ from: A, to: B }], include_geometry: 'yes' }).success).toBe(false);
   });
@@ -167,6 +169,14 @@ describe('PaddleRoutingMcp', () => {
         { status: 'failed', code: 'no_region', at: B },
       ],
     });
+  });
+
+  it('PADROUTE-MCP-006: plans without a trip, checking no trip access', async () => {
+    const { mcp, routing, access } = makeMcp(false);
+    const result = (await mcp.planPaddleRoute({ legs: [{ from: A, to: B }] }, ctx)) as McpTextResult;
+    expect(access.findAccessible).not.toHaveBeenCalled();
+    expect(routing.route).toHaveBeenCalledWith(paddleRouteRequestSchema.parse({ legs: [{ from: A, to: B }] }));
+    expect(result.isError).toBeUndefined();
   });
 
   it('PADROUTE-MCP-004: a trip the caller cannot see is refused before anything is planned', async () => {
