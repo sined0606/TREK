@@ -24,7 +24,6 @@ import { resetTestDb } from '../../helpers/test-db';
 import { createTestModule, type TestModule } from '../../helpers/test-module';
 import { createTestOrm, type TestOrm } from '../../helpers/test-orm';
 import { NotFoundException } from '@nestjs/common';
-import type { CollectionTourPlanInput } from '@trek/shared';
 
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -210,59 +209,6 @@ describe('CollectionToursMcp', () => {
     expect(await countRows(orm, CollectionTours)).toBe(0);
   });
 
-  it('LIB3-MCP-008: plans a tour in the list, reads its plan and saves it again; a viewer is refused, a stale revision is a conflict', async () => {
-    const f = await fixture();
-    const body: CollectionTourPlanInput = {
-      name: 'Planned ridge',
-      route_geometry: [
-        [47, 11, 600],
-        [47.01, 11.01, 650],
-      ],
-      waypoints: [
-        { lat: 47, lng: 11, role: 'start', sequence: 0 },
-        { lat: 47.01, lng: 11.01, role: 'end', sequence: 1 },
-      ],
-    };
-    const planned = read(await mcp.planCollectionTour({ collection_id: f.list.id, ...body }, ctx(f.user.id)));
-    expect(planned.tour).toMatchObject({ name: 'Planned ridge', revision: 1, origin: 'trek' });
-    const id = planned.tour.place_id;
-    const plan = read(
-      await mcp.getCollectionTourPlan({ collection_id: f.list.id, collection_tour_id: id }, ctx(f.viewer.id)),
-    );
-    expect(plan.tour.revision).toBe(1);
-    expect(plan.waypoints).toHaveLength(2);
-
-    await expect(mcp.planCollectionTour({ collection_id: f.list.id, ...body }, ctx(f.viewer.id))).rejects.toMatchObject(
-      { status: 403 },
-    );
-    await expect(
-      mcp.updateCollectionTour(
-        { collection_id: f.list.id, collection_tour_id: id, ...body, name: 'Nope' },
-        ctx(f.viewer.id),
-      ),
-    ).rejects.toMatchObject({ status: 403 });
-
-    const saved = read(
-      await mcp.updateCollectionTour(
-        {
-          collection_id: f.list.id,
-          collection_tour_id: id,
-          ...body,
-          name: 'Renamed',
-          expected_revision: 1,
-        },
-        ctx(f.user.id),
-      ),
-    );
-    expect(saved.tour).toMatchObject({ name: 'Renamed', revision: 2 });
-    const stale = await mcp.updateCollectionTour(
-      { collection_id: f.list.id, collection_tour_id: id, ...body, expected_revision: 1 },
-      ctx(f.user.id),
-    );
-    expect(stale.isError).toBe(true);
-    expect(read(stale).error).toContain('get_collection_tour_plan');
-  });
-
   it('LIB3-MCP-007: the tools are there only while both addons are on, and only for the scopes they need', async () => {
     const options = (name: string) => {
       const entry = getEntry(CollectionToursMcp as unknown as ClassRef, name);
@@ -292,9 +238,5 @@ describe('CollectionToursMcp', () => {
     expect(allowed('takeOverCollectionTour', ['trips:write', 'collections:read'])).toBe(true);
     expect(allowed('takeOverCollectionTour', ['trips:write'])).toBe(false);
     expect(allowed('deleteCollectionTour', [])).toEqual({ group: 'collections', mode: 'write' });
-    for (const name of ['planCollectionTour', 'updateCollectionTour']) {
-      expect(options(name).access).toEqual({ group: 'collections', mode: 'write' });
-    }
-    expect(options('getCollectionTourPlan').access).toEqual({ group: 'collections', mode: 'read' });
   });
 });

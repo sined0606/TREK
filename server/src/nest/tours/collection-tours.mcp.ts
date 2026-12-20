@@ -7,34 +7,26 @@ import {
   TOOL_ANNOTATIONS_DELETE,
   TOOL_ANNOTATIONS_NON_IDEMPOTENT,
   TOOL_ANNOTATIONS_READONLY,
-  TOOL_ANNOTATIONS_WRITE,
   errorResult,
   ok,
   type McpContext,
 } from '../../nest-mcp';
 import { allAddonsGate } from '../addons/addon-gate';
 import { AddonsService } from '../addons/addons.service';
-import { DomainError } from '../common/domain-error';
 import { McpToolGuardsService } from '../mcp-shared/mcp-tool-guards.service';
 import { TripAccessService } from '../trip-membership/trip-access.service';
 import { CollectionToursService } from './collection-tours.service';
 import { NotFoundException } from '@nestjs/common';
 import {
-  TOUR_REVISION_CONFLICT,
-  collectionTourPlanRequestSchema,
   collectionTourSaveRequestSchema,
   collectionTourTakeOverRequestSchema,
   idSchema,
-  tourCreateFieldsSchema,
-  type CollectionTourPlanInput,
   type CollectionTourSaveRequest,
   type CollectionTourTakeOverRequest,
 } from '@trek/shared';
 
 const save = collectionTourSaveRequestSchema.shape;
 const takeOver = collectionTourTakeOverRequestSchema.shape;
-/** The planner's payload of a tour planned in a collection: the trip tour's fields but the import of a trip. */
-const plan = tourCreateFieldsSchema.omit({ derived_from_place_id: true }).shape;
 
 /** A kept tour is a tour that lives in a collection, so both addons have to be on. */
 const keptToursOn = allAddonsGate(ADDON_IDS.TOURS, ADDON_IDS.COLLECTIONS);
@@ -128,73 +120,6 @@ export class CollectionToursMcp {
     } catch (err: unknown) {
       // The copy model refuses a tour with nothing to copy the way LIB-02's take-over does.
       if (err instanceof NotFoundException) return errorResult('Tour not found.');
-      throw err;
-    }
-  }
-
-  @Tool({
-    name: 'plan_collection_tour',
-    description:
-      "Plan a tour in a collection itself, with no trip: it is kept as a tour of the collection (a kept tour, and a place of the collection at its start, with no origin trip or tour) and read back as the planner reads a saved tour. The payload is the one create_tour takes (name, tour_type, waypoints of at least two points, route_geometry, the settings of its type) and is checked the same way. The line is the caller's to supply: plan it first (propose_tour, propose_hike, plan_paddle_route, plan_ski_route and so on, which need no trip for this) and pass its route_geometry and waypoints; nothing is routed here. The answer is the tour as saved, with its revision. Needs edit rights on the collection (a viewer is refused). Plan it only after the traveller said yes.",
-    inputSchema: { collection_id: idSchema.describe('The collection to plan the tour in'), ...plan },
-    annotations: TOOL_ANNOTATIONS_NON_IDEMPOTENT,
-    when: keptToursOn,
-    access: { group: 'collections', mode: 'write' },
-  })
-  async planCollectionTour(input: { collection_id: number } & CollectionTourPlanInput, ctx: McpContext) {
-    const { collection_id, ...body } = input;
-    return ok(await this.kept.createPlanned(ctx.userId, collection_id, collectionTourPlanRequestSchema.parse(body)));
-  }
-
-  @Tool({
-    name: 'get_collection_tour_plan',
-    description:
-      'A tour kept in a collection as the planner reads a saved tour: the tour with its revision, its line and its waypoints in order. Read it before update_collection_tour: tour.revision is the expected_revision that edit needs.',
-    inputSchema: {
-      collection_id: idSchema.describe('The collection the tour is kept in'),
-      collection_tour_id: idSchema.describe('The kept tour, as list_collection_tours gives it'),
-    },
-    annotations: TOOL_ANNOTATIONS_READONLY,
-    when: keptToursOn,
-    access: { group: 'collections', mode: 'read' },
-  })
-  async getCollectionTourPlan(input: { collection_id: number; collection_tour_id: number }, ctx: McpContext) {
-    return ok(await this.kept.planDetail(ctx.userId, input.collection_id, input.collection_tour_id));
-  }
-
-  @Tool({
-    name: 'update_collection_tour',
-    description:
-      'Save a tour kept in a collection again, as the planner does: the whole plan as plan_collection_tour takes it, replacing the kept tour in its list only (the tour it was saved from is not changed). expected_revision is tour.revision from get_collection_tour_plan; a tour changed since is refused as a conflict, read it again with get_collection_tour_plan. Needs edit rights on the collection (a viewer is refused). Change it only after the traveller said yes.',
-    inputSchema: {
-      collection_id: idSchema.describe('The collection the tour is kept in'),
-      collection_tour_id: idSchema.describe('The kept tour to change'),
-      ...plan,
-    },
-    annotations: TOOL_ANNOTATIONS_WRITE,
-    when: keptToursOn,
-    access: { group: 'collections', mode: 'write' },
-  })
-  async updateCollectionTour(
-    input: { collection_id: number; collection_tour_id: number } & CollectionTourPlanInput,
-    ctx: McpContext,
-  ) {
-    const { collection_id, collection_tour_id, ...body } = input;
-    try {
-      return ok(
-        await this.kept.updatePlanned(
-          ctx.userId,
-          collection_id,
-          collection_tour_id,
-          collectionTourPlanRequestSchema.parse(body),
-        ),
-      );
-    } catch (err: unknown) {
-      if (err instanceof DomainError && err.code === TOUR_REVISION_CONFLICT) {
-        return errorResult(
-          'The tour was changed since it was read (conflict). Read it again with get_collection_tour_plan and send its current revision as expected_revision.',
-        );
-      }
       throw err;
     }
   }
